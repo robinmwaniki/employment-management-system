@@ -1,6 +1,6 @@
 # Employee Management System
 
-A role-based HR and workforce management application built with **Java 21, Spring Boot, Spring Security, PostgreSQL, and Thymeleaf**. It combines server-rendered pages with REST endpoints for client integrations.
+A role-based HR and workforce management backend built with **Java 21, Spring Boot, Spring Security, PostgreSQL, and Liquibase**. The service exposes REST APIs for the separately maintained React client.
 
 > **Project status: IN PROGRESS.** The Employee Management System backend, React frontend and standalone reactive API Gateway are under active development. Feature work integrates through `develop`; each feature has its own issue and pull request, and merges are gated on passing CI.
 >
@@ -44,7 +44,7 @@ See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the detailed change log
 - PDF-oriented report views and system activity logs.
 - Employee dashboard, profile, attendance, leave, payroll, notifications, and password-change workflows.
 - JWT authentication, request validation, DTOs, and role-based authorization.
-- PostgreSQL persistence with Flyway migrations.
+- PostgreSQL persistence with Liquibase-managed migrations.
 - Docker image, Docker Compose, Actuator health endpoints, and OpenAPI integration.
 
 ## Architecture
@@ -53,10 +53,8 @@ The application follows a layered Spring architecture: controllers handle HTTP r
 
 ```mermaid
 flowchart TD
-    U[Staff / Employee] --> UI[Thymeleaf Web UI]
     C[React Client] --> API[REST API]
-    UI --> SEC[Spring Security]
-    API --> SEC
+    API --> SEC[Spring Security]
     SEC --> CTRL[Controllers]
     CTRL --> SVC[Service Layer]
     SVC --> REPO[Spring Data JPA]
@@ -81,7 +79,7 @@ sequenceDiagram
     Controller->>Service: Execute business operation
     Service->>DB: Read or write data
     DB-->>Service: Result
-    Service-->>Client: DTO, response, or rendered view
+    Service-->>Client: DTO or response
 ```
 
 ## Technology stack
@@ -90,11 +88,11 @@ sequenceDiagram
 | --- | --- |
 | Language | Java 21 |
 | Framework | Spring Boot 4.1.1 |
-| Web | Spring MVC, Thymeleaf |
+| Web | Spring MVC REST API |
 | Security | Spring Security, JJWT |
 | Persistence | Spring Data JPA, Hibernate |
-| Database | PostgreSQL 17 |
-| Migrations | Flyway |
+| Database | PostgreSQL 18 |
+| Migrations | Liquibase |
 | API docs | Springdoc OpenAPI |
 | Operations | Spring Boot Actuator |
 | Build / containers | Maven Wrapper, Docker, Docker Compose |
@@ -169,7 +167,7 @@ Compose configures the database URL for its internal network. For a locally inst
 
 ## Database migrations
 
-Flyway migration scripts live in `src/main/resources/db/migration/`. Flyway owns schema changes; Hibernate is configured with `ddl-auto: validate` and checks the mapped schema. Add a migration whenever the database structure changes.
+Liquibase changesets live in `src/main/resources/db/changelog/`; the master changelog is `db.changelog-master.xml`. Hibernate uses `ddl-auto: validate` and never creates or updates the schema. Add a new Liquibase changeset for every schema change. Existing databases previously managed by Flyway must already be at Flyway V7 before deploying this cutover. The changelog detects that history and records the equivalent Liquibase changesets as executed without replaying the SQL. Keep `flyway_schema_history` as historical audit data; do not delete it as part of the cutover.
 
 ## Security model
 
@@ -199,7 +197,7 @@ Do not commit real credentials, JWT secrets, SMTP passwords, or production token
 .\mvnw.cmd test
 ```
 
-The repository includes security-rule, migration, page-rendering, and Spring Boot tests, plus Testcontainers-based PostgreSQL test support. Docker is required for tests that start database containers.
+The repository includes security-rule, migration, and Spring Boot integration tests backed by disposable PostgreSQL 18 Testcontainers. Docker is required for the database integration tests.
 
 ## API documentation and health
 
@@ -256,7 +254,7 @@ src/
 │   ├── repository/   # Persistence interfaces
 │   └── service/      # Business logic
 ├── main/resources/
-│   ├── db/migration/ # Flyway migrations
+│   ├── db/changelog/ # Liquibase master changelog, changesets and SQL
 │   ├── static/       # Static assets
 │   └── templates/    # Thymeleaf pages
 └── test/             # Automated tests
