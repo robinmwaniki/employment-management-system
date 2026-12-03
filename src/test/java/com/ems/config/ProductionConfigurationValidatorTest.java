@@ -1,0 +1,81 @@
+package com.ems.config;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Base64;
+
+import org.junit.jupiter.api.Test;
+
+class ProductionConfigurationValidatorTest {
+
+    private static final String VALID_SECRET = Base64.getEncoder().encodeToString(new byte[32]);
+
+    @Test
+    void acceptsCompleteSafeProductionConfiguration() {
+        Map<String, String> properties = validProperties();
+
+        assertDoesNotThrow(() -> ProductionConfigurationValidator.validate(properties::get));
+    }
+
+    @Test
+    void rejectsMissingRequiredSecretsWithoutEchoingValues() {
+        Map<String, String> properties = validProperties();
+        properties.remove("JWT_SECRET");
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+
+        assertTrue(exception.getMessage().contains("JWT_SECRET is required"));
+        assertTrue(!exception.getMessage().contains(VALID_SECRET));
+    }
+
+    @Test
+    void rejectsWeakOrMalformedJwtSecret() {
+        Map<String, String> properties = validProperties();
+        properties.put("JWT_SECRET", Base64.getEncoder().encodeToString(new byte[16]));
+
+        assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+
+        properties.put("JWT_SECRET", "not-base64");
+        assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+    }
+
+    @Test
+    void rejectsLocalDatabaseAndNonHttpsCorsOrigin() {
+        Map<String, String> properties = validProperties();
+        properties.put("DB_URL", "jdbc:postgresql://localhost:5432/ems");
+        properties.put("CORS_ALLOWED_ORIGIN", "http://localhost:5173");
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+
+        assertTrue(exception.getMessage().contains("DB_URL"));
+        assertTrue(exception.getMessage().contains("CORS_ALLOWED_ORIGIN"));
+    }
+
+    @Test
+    void rejectsSwaggerWhenExplicitlyEnabled() {
+        Map<String, String> properties = validProperties();
+        properties.put("SWAGGER_ENABLED", "true");
+
+        assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+    }
+
+    private static Map<String, String> validProperties() {
+        Map<String, String> properties = new HashMap<>();
+        properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems");
+        properties.put("DB_USERNAME", "ems_app");
+        properties.put("DB_PASSWORD", "managed-secret");
+        properties.put("JWT_SECRET", VALID_SECRET);
+        properties.put("CORS_ALLOWED_ORIGIN", "https://ems.example.com");
+        properties.put("SWAGGER_ENABLED", "false");
+        return properties;
+    }
+}
