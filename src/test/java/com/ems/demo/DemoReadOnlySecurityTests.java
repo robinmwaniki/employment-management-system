@@ -172,8 +172,10 @@ class DemoReadOnlySecurityTests {
 
     @Test
     void demoProfileDoesNotExposeLegacyThymeleafPages() throws Exception {
+        // The request is anonymous; the API-only security chain rejects it
+        // before authorization, using the standard JSON 401 response.
         mockMvc.perform(get("/dashboard"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
