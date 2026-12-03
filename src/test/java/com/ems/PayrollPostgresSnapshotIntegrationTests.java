@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -40,6 +41,7 @@ class PayrollPostgresSnapshotIntegrationTests {
     private KenyanPayrollCalculator payrollCalculator;
 
     @Test
+    @Transactional
     void payrollCalculationAndYearMonthPersistAsEmployeeSnapshot() {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         Department department = departmentRepository.saveAndFlush(Department.builder()
