@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,7 +37,6 @@ class AttendancePostgresIntegrityIntegrationTests {
     private EmployeeRepository employeeRepository;
 
     @Test
-    @Transactional
     void attendanceIsUniquePerEmployeeAndCalendarDateButNotAcrossEmployees() {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         Department department = departmentRepository.saveAndFlush(Department.builder()
@@ -57,6 +55,8 @@ class AttendancePostgresIntegrityIntegrationTests {
                 attendanceRepository.saveAndFlush(attendance(firstEmployee, date)))
                 .isInstanceOf(DataIntegrityViolationException.class);
 
+        // Each repository operation owns its transaction. The rejected insert
+        // therefore cannot poison the reads that verify both original rows.
         assertThat(attendanceRepository.findByEmployeeAndAttendanceDate(firstEmployee, date))
                 .isPresent();
         assertThat(attendanceRepository.findByEmployeeAndAttendanceDate(secondEmployee, date))
