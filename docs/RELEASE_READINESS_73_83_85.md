@@ -92,7 +92,13 @@ Pool sizing is a per-instance setting. For example, three backend replicas with 
 
 - All code changes target `develop`; `master` and production remain untouched.
 - CI and Docker builds must pass before merge.
-- Close #85 only after gateway deployment and authenticated workflow verification.
-- Close #83 only after distributed staging measurements establish and document capacity.
-- Close #73 only after complete React E2E parity and verified Thymeleaf retirement.
-- A passing unit/integration CI run alone does not satisfy these external acceptance gates.
+- Development-phase issue tracking is closed by the React-only cutover PR after the Thymeleaf retirement and API-only security changes pass CI.
+- The separate testing phase must still deploy and verify the gateway, exercise complete React browser workflows, and collect distributed load-test measurements.
+- A passing unit/integration CI run does not represent live-deployment or capacity-test evidence.
+
+
+## React-only cutover (development phase)
+
+The Thymeleaf UI retirement is implemented in the React-only cutover PR: the backend is API-only, the legacy `com.ems.web` page controllers and templates are removed, the Thymeleaf starter is removed, and the remaining security chain is stateless JWT with a deny-by-default rule for non-API routes. The React frontend remains the only user interface.
+
+Gateway deployment, private upstream networking, live browser workflow verification, and measured distributed capacity are assigned to the dedicated testing phase. Closing the development issues does not represent a claim that those live deployment or capacity tests have already passed.

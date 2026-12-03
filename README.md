@@ -275,3 +275,8 @@ No license file is currently declared. Unless a license is added, standard copyr
 ## Maintainer
 
 **Robin Mwaniki** · [GitHub](https://github.com/robinmwaniki)
+
+
+## Frontend architecture
+
+The React application in [ems_frontend](https://github.com/robinmwaniki/ems_frontend) is the only user interface. This Spring Boot service is an API-only backend: it exposes JWT-protected REST endpoints, file/PDF responses, API documentation (when enabled), and health probes. Server-rendered Thymeleaf pages, form login, and HTTP-session UI authentication have been retired. Configure the React application's `VITE_API_URL` to the backend API origin (or the API gateway when deployed).
