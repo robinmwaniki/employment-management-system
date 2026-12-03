@@ -31,7 +31,7 @@ The system separates administration and HR workflows from employee self-service.
 | OpenAPI documentation | Planned | Issue #31 |
 | Gateway containerization and deployment documentation | On hold | Issue #32 — deployment remains paused |
 
-See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the detailed change log and next steps. The gateway implementation details are in [gateway/README.md](gateway/README.md).
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the detailed change log and next steps. The gateway implementation details are in [gateway/README.md](gateway/README.md). The coordinated remaining acceptance gates for gateway deployment (#85), capacity validation (#83) and React/Thymeleaf retirement (#73) are tracked in [docs/RELEASE_READINESS_73_83_85.md](docs/RELEASE_READINESS_73_83_85.md).
 
 ## Features
 
