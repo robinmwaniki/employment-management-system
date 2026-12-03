@@ -1,6 +1,12 @@
 package com.ems;
 
-import org.flywaydb.core.Flyway;
+import liquibase.Liquibase;
+import liquibase.Contexts;
+import liquibase.LabelExpression;
+import liquibase.database.Database;
+import liquibase.database.DatabaseFactory;
+import liquibase.database.jvm.JdbcConnection;
+import liquibase.resource.ClassLoaderResourceAccessor;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -22,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Recreates the shape of a database that Hibernate built with ddl-auto=update
- * before Flyway was introduced, fills it with data, and checks that the
- * migrations convert it without losing anything.
+ * before managed migrations were introduced, fills it with data, and checks
+ * that Liquibase converts it without losing anything.
  */
 class LegacySchemaMigrationTests {
 
@@ -47,20 +53,19 @@ class LegacySchemaMigrationTests {
 
         createLegacySchemaWithData();
 
-        Flyway flyway = Flyway.configure()
-                .dataSource(
-                        postgres.getJdbcUrl(),
-                        postgres.getUsername(),
-                        postgres.getPassword())
-                .locations("classpath:db/migration")
-                .baselineOnMigrate(true)
-                .baselineVersion("0")
-                .load();
+        try (Connection migrationConnection = connection()) {
+            Database database = DatabaseFactory.getInstance()
+                    .findCorrectDatabaseImplementation(new JdbcConnection(migrationConnection));
+            Liquibase liquibase = new Liquibase(
+                    "db/changelog/db.changelog-master.xml",
+                    new ClassLoaderResourceAccessor(),
+                    database);
 
-        flyway.migrate();
+            liquibase.update(new Contexts(), new LabelExpression());
 
-        // Running the migrations again must change nothing and must not fail.
-        flyway.migrate();
+            // A second update must be a no-op and must not fail.
+            liquibase.update(new Contexts(), new LabelExpression());
+        }
 
         // The serialised YearMonth became readable text.
         assertThat(query("SELECT payroll_month FROM payroll")).isEqualTo("2026-10");
