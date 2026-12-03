@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+
+    <!--
+      Existing Flyway installations must already be at V7 before cutover.
+      The versioned changesets below are then recorded as executed without
+      replaying DDL or data updates. Fresh and pre-Flyway Hibernate databases
+      execute the original SQL unchanged.
+    -->
+    <changeSet id="flyway-v7-cutover-guard" author="robin">
+        <preConditions onFail="HALT" onError="HALT">
+            <or>
+                <not>
+                    <tableExists tableName="flyway_schema_history"/>
+                </not>
+                <sqlCheck expectedResult="7">
+                    SELECT COALESCE(MAX(version::integer), 0)
+                    FROM flyway_schema_history
+                    WHERE success = true
+                </sqlCheck>
+            </or>
+        </preConditions>
+        <sql>SELECT 1;</sql>
+    </changeSet>
+
+    <include file="db/changelog/changes/001-baseline-and-reconcile.xml"/>
+    <include file="db/changelog/changes/002-employee-photos.xml"/>
+    <include file="db/changelog/changes/003-attendance-working-hours-type.xml"/>
+    <include file="db/changelog/changes/004-workflow-concurrency-controls.xml"/>
+    <include file="db/changelog/changes/005-hr-workflow-concurrency-controls.xml"/>
+    <include file="db/changelog/changes/006-kenyan-statutory-payroll.xml"/>
+    <include file="db/changelog/changes/007-statutory-employee-and-company-details.xml"/>
+</databaseChangeLog>
