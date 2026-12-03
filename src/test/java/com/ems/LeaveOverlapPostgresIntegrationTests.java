@@ -111,11 +111,13 @@ class LeaveOverlapPostgresIntegrationTests {
                 .code("LO" + suffix.toUpperCase())
                 .build());
 
+        String phoneSuffix = String.format("%08d", Math.floorMod(UUID.randomUUID().hashCode(), 100_000_000));
+
         return employeeRepository.saveAndFlush(Employee.builder()
                 .firstName("Integration")
                 .lastName("Leave")
                 .email("leave-overlap-" + suffix + "@example.test")
-                .phoneNumber("+254700000801")
+                .phoneNumber("+2547" + phoneSuffix)
                 .salary(new BigDecimal("65000.00"))
                 .hireDate(LocalDate.of(2025, 1, 1))
                 .department(department)
