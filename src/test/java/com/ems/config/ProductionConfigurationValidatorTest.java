@@ -60,6 +60,19 @@ class ProductionConfigurationValidatorTest {
     }
 
     @Test
+    void rejectsDevelopmentSigningKeyAndCorsPath() {
+        Map<String, String> properties = validProperties();
+        properties.put("JWT_SECRET", "ZGV2LW9ubHktand0LWtleS1kby1ub3QtdXNlLWluLXByb2R1Y3Rpb24tMDEyMzQ1Njc4OQ==");
+        assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+
+        properties.put("JWT_SECRET", VALID_SECRET);
+        properties.put("CORS_ALLOWED_ORIGIN", "https://ems.example.com/untrusted-path");
+        assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+    }
+
+    @Test
     void rejectsSwaggerWhenExplicitlyEnabled() {
         Map<String, String> properties = validProperties();
         properties.put("SWAGGER_ENABLED", "true");
