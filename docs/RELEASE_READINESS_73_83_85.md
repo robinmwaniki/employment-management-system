@@ -103,6 +103,32 @@ Before production release, verify the effective environment configuration and ho
 
 Do not use development profile defaults in a shared or production environment. Do not expose Actuator, Swagger or management endpoints without an explicit access policy.
 
+
+### Application smoke-test plan — staging only
+
+These are the minimum functional checks to execute against an isolated staging deployment before release. Record the build, environment, test account role, result and evidence for each check. Do not use production employee data.
+
+| Area | Smoke test | Expected result |
+| --- | --- | --- |
+| Login | Sign in with a valid account and attempt an invalid password | Valid credentials return an authenticated session/token; invalid credentials are rejected without disclosing account existence |
+| Role authorization | Call admin, HR-manager and employee endpoints with each role | Each role can access only its permitted routes; forbidden requests return 403 and unauthenticated requests return 401 |
+| Employee CRUD | Create, read, update and deactivate a synthetic employee using an authorized HR/admin account | Valid changes persist; invalid input is rejected; unauthorized role cannot mutate employee records |
+| Leave workflow | Submit a synthetic employee leave request, then approve/reject it as an authorized manager | State transitions and balances follow business rules; employee cannot approve their own request |
+| Payroll permissions | Read payroll/payslip as an authorized role and attempt write operations as an employee | Authorized payroll reads work; employee access is restricted to own records; payroll writes require the correct staff role |
+| Health | Check backend and gateway liveness/readiness endpoints | Health probes return healthy only when their required components are available; no sensitive details are exposed |
+| Gateway routing | Exercise representative auth, employee, leave, payroll, upload and PDF routes through the gateway | Requests reach the intended backend route; headers, binary responses and error status codes are preserved |
+
+These checks are planned, not yet executed. CI tests and MockMvc coverage do not count as staging smoke-test evidence.
+
+### Rollback and recovery expectations
+
+- Before any staging or production migration rehearsal, take a database backup and prove restoration into a separate isolated database.
+- Keep the previous application and gateway image references and deployment configuration available for redeployment.
+- If startup validation, Liquibase migration, health checks or smoke tests fail, stop the rollout; do not continue traffic cutover.
+- Application rollback is permitted only when the previous application version is compatible with the current schema. Use expand/contract migrations for changes that cross application versions.
+- Do not attempt an improvised reverse SQL migration or delete Liquibase/Flyway history. For an incompatible or failed database migration, restore the verified backup into an isolated recovery database, validate it, and obtain an explicit recovery decision before redirecting any environment.
+- Record the incident, migration ID, backup/restore evidence, deployed image references, operator and recovery decision. Production restoration or traffic changes require an explicit release decision.
+
 ## Merge and closure policy
 
 - All code changes target `develop`; `master` and production remain untouched until explicitly authorized.
