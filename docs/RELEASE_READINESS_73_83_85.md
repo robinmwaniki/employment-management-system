@@ -1,8 +1,34 @@
-# Release readiness: gateway, capacity and React cutover
+# Release readiness: gateway, capacity, React cutover and database
 
-**Status: IN PROGRESS — no production cutover is authorized by this document.**
+**Status: IN PROGRESS — this document does not authorize a production cutover.**
 
-This record coordinates the remaining acceptance gates for issues #85, #83 and #73. It deliberately separates code that can be verified in CI from work that requires an isolated staging environment, hosting decisions or browser-level tests.
+This record separates code/CI evidence from work that requires an isolated staging environment, hosting decisions, database rehearsal or browser-level verification. All development changes target `develop`; `master` and production remain untouched until an explicit release decision.
+
+## Database migration — Flyway to Liquibase
+
+PR #137 replaced Flyway with Liquibase on `develop`. This merge is code delivery, not proof that a live database has been safely cut over.
+
+### Code/CI gate
+
+- [x] Liquibase is the only active Spring Boot migration runner.
+- [x] Existing PostgreSQL migration SQL is retained in ordered Liquibase changesets.
+- [x] Existing Flyway-managed databases are guarded: successful Flyway V7 history is required.
+- [x] Existing Flyway databases are baselined without replaying the old migration SQL.
+- [x] `flyway_schema_history` is retained as an audit record.
+- [x] Hibernate remains configured with `ddl-auto: validate`.
+- [x] PostgreSQL Testcontainers migration tests and Docker image build pass in PR #137 CI.
+
+### External staging gate — still required
+
+- [ ] Identify the actual schema/migration state of each target database without changing it.
+- [ ] Take a fresh backup and prove that it can be restored to an isolated database.
+- [ ] Rehearse Liquibase startup against a production-like copy of a database at successful Flyway V7.
+- [ ] Verify Liquibase `DATABASECHANGELOG` entries and confirm no legacy migration SQL was replayed.
+- [ ] Verify application startup, Hibernate validation and critical HR read/write workflows against the rehearsed database.
+- [ ] Exercise failure recovery on a disposable copy; document operator actions and stop conditions.
+- [ ] Schedule production cutover only after review of the rehearsal evidence, backup/restore result and rollback plan.
+
+Do not point CI or local tests at production. Do not delete `flyway_schema_history`, `DATABASECHANGELOG` or `DATABASECHANGELOGLOCK` as a troubleshooting shortcut. A schema below Flyway V7 must not be guessed into a baseline; halt and reconcile it separately.
 
 ## Issue #85 — single public API entry point
 
@@ -11,7 +37,7 @@ The existing `gateway/` module is the selected gateway. Do not create or deploy 
 ### Code/CI gate
 
 - [x] Standalone reactive gateway module and Docker image.
-- [x] Explicit routes for the EMS API areas, including employee self-service.
+- [x] Explicit routes for EMS API areas, including employee self-service.
 - [x] Shared JWT validation and defense-in-depth role checks.
 - [x] Redis-backed rate limiting, bounded metrics, health probes and resilience controls.
 - [x] Gateway automated tests and Docker image build in CI.
@@ -26,7 +52,7 @@ The existing `gateway/` module is the selected gateway. Do not create or deploy 
 - [ ] Verify 401/403, 413, 429, Redis outage, backend outage, timeouts, circuit breakers, CORS and correlation IDs.
 - [ ] Only after all checks pass, update the frontend API origin and verify browser traffic no longer calls the backend origin directly.
 
-**Hosting constraint:** the current backend is documented as a Render Free web service. Render Free web services cannot receive private-network traffic, so the strict private-upstream requirement cannot be met by simply adding a gateway while retaining that backend plan. A hosting/resource decision is required. Do not silently downgrade the requirement to a publicly reachable backend.
+**Hosting constraint:** the backend has previously been documented as a Render Free web service. Render Free web services cannot receive private-network traffic, so the strict private-upstream requirement cannot be met by simply adding a gateway while retaining that backend plan. Confirm current hosting and choose a compatible topology; do not silently downgrade the requirement to a publicly reachable backend.
 
 ## Issue #83 — measurable capacity
 
@@ -45,60 +71,41 @@ One million registered users is a scale objective; one million simultaneous acti
 - [ ] Run progressive distributed k6 stages only after each prior stage is stable.
 - [ ] Record run IDs, environment, VUs, achieved RPS, p50/p95/p99, errors, CPU, memory, JVM GC, Hikari active/pending connections, slow queries/locks and Redis latency.
 - [ ] Run soak, spike, dependency-failure and recovery tests.
-- [ ] Publish the highest measured capacity and limitations. Never extrapolate a million-user result from a five-VU smoke test.
+- [ ] Publish the highest measured capacity and limitations. Never extrapolate a million-user result from a small smoke test.
 
 Do not run stress tests against production or public Render services. Do not disable authorization or rate limits to improve benchmark numbers.
 
 ## Issue #73 — React-only UI and Thymeleaf retirement
 
-The backend already has broad JWT/MockMvc integration coverage for employee ownership and staff role boundaries. That is necessary but not equivalent to browser-driven end-to-end verification.
-
-### Verified backend coverage
-
-- [x] JWT bearer filter and role boundary tests.
-- [x] Employee ownership tests for payroll, leave, attendance, notifications, profile and other self-service areas.
-- [x] Payslip response contract and statutory report/CSV authorization tests.
-- [x] Staff user lifecycle, photo and notification API tests.
+The backend React-only cutover was merged in PR #131. This establishes the API-only backend direction; it does not prove complete browser workflow parity in a live environment.
 
 ### Remaining parity and release gate
 
 - [ ] Run browser-driven React-to-backend E2E tests against an isolated non-production deployment for every staff and employee workflow.
 - [ ] Verify validation/error behavior, employee photo upload/display, profile updates, payroll CRUD, PDF downloads, user lifecycle, notifications and role-specific screens.
-- [ ] Inventory every remaining `com.ems.web` page handler and Thymeleaf template; map it to a verified React workflow and REST contract.
-- [ ] Verify the production deployment and rollback plan without changing the live `master` branch as part of this development PR.
-- [ ] Only after parity evidence is reviewed, remove page controllers/templates, session/form-login security and the Thymeleaf dependency in a separate, narrowly scoped PR.
-- [ ] Confirm the backend remains stateless for API traffic and all existing JWT ownership/authorization tests pass after the removal.
+- [ ] Verify production deployment and rollback plans without changing the live `master` branch as part of this development work.
 
-**Do not remove Thymeleaf in this change.** The legacy web filter chain still serves real routes, and source-level React/API mapping does not prove browser workflow parity.
+Do not claim live workflow parity based only on unit or MockMvc tests. Record test evidence, environment and known limitations.
 
-## Database pool tuning
+## Production configuration and operations
 
-The backend Hikari settings are environment-configurable:
+Before production release, verify the effective environment configuration and hosting secret settings:
 
-| Variable | Default | Guidance |
-| --- | ---: | --- |
-| `DB_POOL_SIZE` | 10 | Maximum connections per backend instance. Multiply by maximum replica count before comparing with the database connection budget. |
-| `DB_MIN_IDLE` | 2 | Idle connections retained per instance. |
-| `DB_CONNECTION_TIMEOUT_MS` | 20000 | Maximum wait for a connection. |
-| `DB_VALIDATION_TIMEOUT_MS` | 5000 | Must remain below the connection timeout. |
-| `DB_IDLE_TIMEOUT_MS` | 600000 | Applies when the pool can shrink below its maximum size. |
-| `DB_MAX_LIFETIME_MS` | 1500000 | Keep below the database/proxy connection lifetime. |
-| `DB_KEEPALIVE_TIME_MS` | 300000 | Must be lower than max lifetime. |
-| `DB_LEAK_DETECTION_THRESHOLD_MS` | 0 | Disabled by default; use temporarily during diagnosis, not as a substitute for fixing leaks. |
+- [ ] `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` point only to the intended managed PostgreSQL instance.
+- [ ] `JWT_SECRET` is a strong Base64 HMAC key and is configured consistently for backend and gateway; it is not present in frontend build variables.
+- [ ] `CORS_ALLOWED_ORIGIN` and `EMS_CORS_ALLOWED_ORIGINS` contain only the intended HTTPS frontend origin(s).
+- [ ] `EMS_MANAGEMENT_API_KEY` is a separate secret and is not exposed to browsers.
+- [ ] Mail and Sentry credentials are optional and supplied only when those integrations are enabled.
+- [ ] Database pool maximums are budgeted across the maximum number of backend replicas.
+- [ ] HTTPS, trusted proxy settings, upload persistence, health probes and log redaction are verified.
+- [ ] Backups, restore procedure, migration failure handling and rollback owner are documented and tested.
+- [ ] Automated production-profile configuration validation is added and passes before release.
 
-Pool sizing is a per-instance setting. For example, three backend replicas with a maximum pool size of ten can consume up to thirty backend database connections, before accounting for migrations, administration and other applications. The right value must come from the actual PostgreSQL connection budget and measured pool wait time.
+Do not use development profile defaults in a shared or production environment. Do not expose Actuator, Swagger or management endpoints without an explicit access policy.
 
 ## Merge and closure policy
 
-- All code changes target `develop`; `master` and production remain untouched.
-- CI and Docker builds must pass before merge.
-- Development-phase issue tracking is closed by the React-only cutover PR after the Thymeleaf retirement and API-only security changes pass CI.
-- The separate testing phase must still deploy and verify the gateway, exercise complete React browser workflows, and collect distributed load-test measurements.
-- A passing unit/integration CI run does not represent live-deployment or capacity-test evidence.
-
-
-## React-only cutover (development phase)
-
-The Thymeleaf UI retirement is implemented in the React-only cutover PR: the backend is API-only, the legacy `com.ems.web` page controllers and templates are removed, the Thymeleaf starter is removed, and the remaining security chain is stateless JWT with a deny-by-default rule for non-API routes. The React frontend remains the only user interface.
-
-Gateway deployment, private upstream networking, live browser workflow verification, and measured distributed capacity are assigned to the dedicated testing phase. Closing the development issues does not represent a claim that those live deployment or capacity tests have already passed.
+- All code changes target `develop`; `master` and production remain untouched until explicitly authorized.
+- CI, integration tests and Docker builds must pass before merge.
+- A passing CI run is not a substitute for staging, browser workflow, database migration, backup/restore or capacity evidence.
+- Keep the project marked IN PROGRESS until required release gates have been completed and reviewed.
