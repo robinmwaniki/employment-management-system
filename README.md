@@ -26,6 +26,7 @@ flowchart TD
 - Current delivery record: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 - External testing and release gates: [docs/RELEASE_READINESS_73_83_85.md](docs/RELEASE_READINESS_73_83_85.md)
 - Database migration and cutover procedure: [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)
+- Production configuration guardrails: [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md)
 
 ## Functional scope
 
@@ -112,7 +113,7 @@ The Compose stack starts PostgreSQL, the backend, Redis and the gateway. Check t
 | `SENTRY_DSN` | No | Error-reporting DSN; disabled when empty |
 | `SWAGGER_ENABLED` | No | Enables OpenAPI/Swagger in trusted environments |
 
-The backend also supports environment-based Hikari pool sizing and tracing settings. See `application.yml` and the deployment configuration for the complete list. Supply production secrets through the host's secret manager, not source control or frontend build variables.
+The backend also supports environment-based Hikari pool sizing and tracing settings. See `application.yml` and the deployment configuration for the complete list. When the `prod` profile starts, automated validation rejects missing database/JWT settings, weak or development JWT keys, local database URLs, non-HTTPS CORS origins and enabled Swagger. See [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md). Supply production secrets through the host's secret manager, not source control or frontend build variables.
 
 ## Database migrations
 
