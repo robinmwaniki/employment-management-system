@@ -115,7 +115,7 @@ class LeaveOverlapPostgresIntegrationTests {
                 .firstName("Integration")
                 .lastName("Leave")
                 .email("leave-overlap-" + suffix + "@example.test")
-                .phoneNumber("+2547" + suffix.substring(0, 8))
+                .phoneNumber("+254700000801")
                 .salary(new BigDecimal("65000.00"))
                 .hireDate(LocalDate.of(2025, 1, 1))
                 .department(department)
