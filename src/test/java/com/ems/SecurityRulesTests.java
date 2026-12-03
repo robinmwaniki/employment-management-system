@@ -38,7 +38,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -96,11 +95,14 @@ class SecurityRulesTests {
     }
 
     @Test
-    void anonymousUserIsSentToLoginFromStaffPages() throws Exception {
+    void legacyHtmlRoutesAreNotExposedByTheApiBackend() throws Exception {
 
+        mockMvc.perform(get("/"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/dashboard"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -360,25 +362,10 @@ class SecurityRulesTests {
 
     @Test
     @WithMockUser(roles = "HR_MANAGER")
-    void hrManagerCannotOpenAdministratorPages() throws Exception {
+    void authenticatedUsersCannotAccessLegacyHtmlRoutes() throws Exception {
 
         mockMvc.perform(get("/users")).andExpect(status().isForbidden());
         mockMvc.perform(get("/system-logs")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void deleteActionsRejectGetRequests() throws Exception {
-
-        mockMvc.perform(get("/employees/delete/1"))
-                .andExpect(status().isMethodNotAllowed());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void logoutRequiresACsrfToken() throws Exception {
-
-        mockMvc.perform(post("/logout"))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/dashboard")).andExpect(status().isForbidden());
     }
 }

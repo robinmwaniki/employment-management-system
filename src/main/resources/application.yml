@@ -27,8 +27,7 @@ spring:
     hibernate:
       # Flyway owns the schema; Hibernate only checks that it matches the entities.
       ddl-auto: validate
-    # Kept enabled until the integration tests exist; templates and mappers still
-    # rely on lazy loading while pages render.
+    # Kept enabled pending the API serialization audit; independent of the retired UI.
     open-in-view: true
 
   flyway:
