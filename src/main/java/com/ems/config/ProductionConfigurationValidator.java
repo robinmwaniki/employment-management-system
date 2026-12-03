@@ -99,6 +99,10 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
         if (value == null) {
             return;
         }
+        if (value.equals("ZGV2LW9ubHktand0LWtleS1kby1ub3QtdXNlLWluLXByb2R1Y3Rpb24tMDEyMzQ1Njc4OQ==")) {
+            errors.add("JWT_SECRET must not use the development-profile signing key");
+            return;
+        }
         try {
             byte[] decoded = Base64.getDecoder().decode(value);
             if (decoded.length < 32) {
@@ -117,6 +121,7 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
             URI uri = URI.create(value);
             if (!"https".equalsIgnoreCase(uri.getScheme())
                     || uri.getHost() == null
+                    || (uri.getRawPath() != null && !uri.getRawPath().isEmpty())
                     || "*".equals(value)
                     || uri.getRawQuery() != null
                     || uri.getRawFragment() != null) {
