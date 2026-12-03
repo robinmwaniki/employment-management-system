@@ -50,7 +50,7 @@ class PayrollGenerationPostgresIntegrationTests {
     @MockitoBean
     private EmailService emailService;
 
-    @MockBean
+    @MockitoBean
     private SystemLogService systemLogService;
 
     @Test
