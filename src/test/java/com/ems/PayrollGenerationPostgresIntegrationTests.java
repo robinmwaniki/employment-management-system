@@ -120,6 +120,7 @@ class PayrollGenerationPostgresIntegrationTests {
                 eq("HR Admin"), eq("ADMIN"), eq("GENERATE PAYROLL"), contains("Payroll Generation"));
         verify(emailService).sendEmail(
                 eq(employee.getEmail()), eq("Payroll Generated"), contains("Net Salary"));
-        assertThat(payrollRepository.findByEmployee(\n                employeeRepository.findById(employee.getId()).orElseThrow())).hasSize(1);
+        assertThat(payrollRepository.findByEmployee(
+                employeeRepository.findById(employee.getId()).orElseThrow())).hasSize(1);
     }
 }
