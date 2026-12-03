@@ -25,18 +25,13 @@ spring:
 
   jpa:
     hibernate:
-      # Flyway owns the schema; Hibernate only checks that it matches the entities.
+      # Liquibase owns the schema; Hibernate only checks that it matches the entities.
       ddl-auto: validate
     # Kept enabled pending the API serialization audit; independent of the retired UI.
     open-in-view: true
 
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
-    # A database created earlier by Hibernate has tables but no Flyway history:
-    # baseline it at version 0 so V1 (which is safe to re-run) reconciles it.
-    baseline-on-migrate: true
-    baseline-version: 0
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
 
   servlet:
     multipart:
