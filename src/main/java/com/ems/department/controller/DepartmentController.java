@@ -1,7 +1,7 @@
 package com.ems.department.controller;
 
-import com.ems.dto.request.DepartmentRequest;
-import com.ems.dto.response.DepartmentResponse;
+import com.ems.department.dto.request.DepartmentRequest;
+import com.ems.department.dto.response.DepartmentResponse;
 import com.ems.service.interfaces.DepartmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
