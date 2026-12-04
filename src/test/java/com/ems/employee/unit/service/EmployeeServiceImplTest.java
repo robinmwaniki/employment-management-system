@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.employee.unit.service;
 
 import com.ems.dto.request.EmployeeRequest;
 import com.ems.dto.response.EmployeeResponse;
@@ -7,6 +7,7 @@ import com.ems.entity.Employee;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.department.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
+import com.ems.service.impl.EmployeeServiceImpl;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,9 +27,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests for employee creation, updates, and deletion business rules.
- */
+/** Unit tests for employee creation, updates, and deletion business rules. */
 @ExtendWith(MockitoExtension.class)
 class EmployeeServiceImplTest {
 
