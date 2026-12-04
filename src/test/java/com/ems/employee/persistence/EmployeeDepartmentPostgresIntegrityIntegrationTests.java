@@ -1,8 +1,9 @@
-package com.ems;
+package com.ems.employee.persistence;
 
+import com.ems.TestcontainersConfiguration;
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
-import com.ems.department.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;

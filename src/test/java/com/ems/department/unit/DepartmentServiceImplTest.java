@@ -1,8 +1,9 @@
-package com.ems.department.service;
+package com.ems.department.unit;
 
 import com.ems.department.dto.request.DepartmentRequest;
 import com.ems.department.dto.response.DepartmentResponse;
 import com.ems.department.repository.DepartmentRepository;
+import com.ems.department.service.DepartmentServiceImpl;
 import com.ems.entity.Department;
 import com.ems.exception.DuplicateResourceException;
 import com.ems.exception.ResourceNotFoundException;
