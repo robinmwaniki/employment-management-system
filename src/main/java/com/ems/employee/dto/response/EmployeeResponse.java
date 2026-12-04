@@ -1,10 +1,11 @@
-package com.ems.dto.response;
+package com.ems.employee.dto.response;
 
 import lombok.Builder;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Stable response contract returned by employee operations and employee reports. */
 @Data
 @Builder
 public class EmployeeResponse {

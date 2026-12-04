@@ -1,7 +1,7 @@
 package com.ems.service.impl;
 
 import com.ems.dto.response.AttendanceResponse;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.dto.response.LeaveResponse;
 import com.ems.dto.response.PayrollResponse;
 import com.ems.dto.response.PerformanceResponse;

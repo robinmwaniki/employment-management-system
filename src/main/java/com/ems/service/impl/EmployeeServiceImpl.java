@@ -1,9 +1,9 @@
 package com.ems.service.impl;
 
 import com.ems.department.repository.DepartmentRepository;
-import com.ems.dto.request.EmployeeRequest;
+import com.ems.employee.dto.request.EmployeeRequest;
 import com.ems.dto.request.ProfileUpdateRequest;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.employee.mapper.EmployeeMapper;

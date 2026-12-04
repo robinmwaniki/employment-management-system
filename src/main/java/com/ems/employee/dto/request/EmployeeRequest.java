@@ -1,10 +1,11 @@
-package com.ems.dto.request;
+package com.ems.employee.dto.request;
 
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Validated request contract for creating and updating employees. */
 @Data
 public class EmployeeRequest {
     @NotBlank(message = "First name is required") private String firstName;

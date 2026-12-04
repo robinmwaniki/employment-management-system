@@ -5,7 +5,7 @@ import com.ems.dto.request.ProfileUpdateRequest;
 import com.ems.dto.response.AnnouncementResponse;
 import com.ems.dto.response.PerformanceResponse;
 import com.ems.dto.response.AttendanceResponse;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.dto.response.LeaveResponse;
 import com.ems.dto.response.NotificationResponse;
 import com.ems.dto.response.PayrollResponse;

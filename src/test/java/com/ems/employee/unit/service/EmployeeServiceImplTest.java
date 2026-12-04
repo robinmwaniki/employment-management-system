@@ -1,7 +1,7 @@
 package com.ems.employee.unit.service;
 
-import com.ems.dto.request.EmployeeRequest;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.request.EmployeeRequest;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.exception.ResourceNotFoundException;
