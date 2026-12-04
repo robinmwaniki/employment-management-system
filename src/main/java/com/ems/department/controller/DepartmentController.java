@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.department.controller;
 
 import com.ems.dto.request.DepartmentRequest;
 import com.ems.dto.response.DepartmentResponse;
@@ -21,24 +21,19 @@ public class DepartmentController {
     @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DepartmentResponse createDepartment(
-            @Valid @RequestBody DepartmentRequest request) {
-
+    public DepartmentResponse createDepartment(@Valid @RequestBody DepartmentRequest request) {
         return departmentService.createDepartment(request);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER','EMPLOYEE')")
     @GetMapping
     public List<DepartmentResponse> getAllDepartments() {
-
         return departmentService.getAllDepartments();
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER','EMPLOYEE')")
     @GetMapping("/{id}")
-    public DepartmentResponse getDepartmentById(
-            @PathVariable Long id) {
-
+    public DepartmentResponse getDepartmentById(@PathVariable Long id) {
         return departmentService.getDepartmentById(id);
     }
 
@@ -47,16 +42,13 @@ public class DepartmentController {
     public DepartmentResponse updateDepartment(
             @PathVariable Long id,
             @Valid @RequestBody DepartmentRequest request) {
-
         return departmentService.updateDepartment(id, request);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteDepartment(
-            @PathVariable Long id) {
-
+    public void deleteDepartment(@PathVariable Long id) {
         departmentService.deleteDepartment(id);
     }
 }
