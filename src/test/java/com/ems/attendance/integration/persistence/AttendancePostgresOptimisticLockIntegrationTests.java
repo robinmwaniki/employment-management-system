@@ -1,5 +1,6 @@
 package com.ems.attendance.integration.persistence;
 
+import com.ems.TestcontainersConfiguration;
 import com.ems.entity.Attendance;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
