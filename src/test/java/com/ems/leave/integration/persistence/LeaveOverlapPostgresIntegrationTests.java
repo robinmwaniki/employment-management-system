@@ -1,5 +1,6 @@
-package com.ems;
+package com.ems.leave.integration.persistence;
 
+import com.ems.TestcontainersConfiguration;
 import com.ems.dto.request.LeaveRequest;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
