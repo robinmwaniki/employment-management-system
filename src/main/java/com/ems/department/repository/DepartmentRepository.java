@@ -1,7 +1,5 @@
 package com.ems.department.repository;
 
-import com.ems.repository.DepartmentRepository;
-
 /**
  * Department-domain Spring Data repository.
  *
