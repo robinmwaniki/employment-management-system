@@ -5,7 +5,7 @@ import com.ems.dto.response.EmployeeResponse;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.repository.DepartmentRepository;
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.BeforeEach;
