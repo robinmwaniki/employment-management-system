@@ -1,20 +1,12 @@
 package com.ems.department.repository;
 
-import com.ems.entity.Department;
-import org.springframework.data.jpa.repository.JpaRepository;
+import com.ems.repository.DepartmentRepository;
 
-import java.util.List;
-import java.util.Optional;
-
-public interface DepartmentRepository extends JpaRepository<Department, Long> {
-
-    Optional<Department> findByName(String name);
-
-    Optional<Department> findByCode(String code);
-
-    boolean existsByName(String name);
-
-    boolean existsByCode(String code);
-
-    List<Department> findByNameContainingIgnoreCase(String keyword);
+/**
+ * Department-domain Spring Data repository.
+ *
+ * The legacy contract is retained as a non-bean base interface until remaining
+ * integration tests and consumers complete the package migration.
+ */
+public interface DepartmentRepository extends com.ems.repository.DepartmentRepository {
 }
