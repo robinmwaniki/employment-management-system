@@ -2,7 +2,7 @@ package com.ems.department.controller;
 
 import com.ems.department.dto.request.DepartmentRequest;
 import com.ems.department.dto.response.DepartmentResponse;
-import com.ems.service.interfaces.DepartmentService;
+import com.ems.department.service.DepartmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

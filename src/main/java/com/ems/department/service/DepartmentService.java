@@ -1,10 +1,13 @@
-package com.ems.service.interfaces;
+package com.ems.department.service;
 
 import com.ems.department.dto.request.DepartmentRequest;
 import com.ems.department.dto.response.DepartmentResponse;
 
 import java.util.List;
 
+/**
+ * Application service contract owned by the department domain.
+ */
 public interface DepartmentService {
 
     DepartmentResponse createDepartment(DepartmentRequest request);

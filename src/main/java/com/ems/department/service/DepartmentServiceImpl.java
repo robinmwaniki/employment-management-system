@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.department.service;
 
 import com.ems.department.dto.request.DepartmentRequest;
 import com.ems.department.dto.response.DepartmentResponse;
@@ -7,7 +7,6 @@ import com.ems.department.repository.DepartmentRepository;
 import com.ems.entity.Department;
 import com.ems.exception.DuplicateResourceException;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.service.interfaces.DepartmentService;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
