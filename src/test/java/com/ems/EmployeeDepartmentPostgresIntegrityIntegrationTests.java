@@ -2,7 +2,7 @@ package com.ems;
 
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
-import com.ems.repository.DepartmentRepository;
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
