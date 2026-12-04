@@ -8,8 +8,8 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
- * Enforces the initial Department domain boundaries while the modular-monolith
- * migration is performed incrementally.
+ * Enforces package boundaries for domains migrated to the modular-monolith
+ * structure. Rules are added incrementally as each domain is migrated.
  */
 @AnalyzeClasses(
         packages = "com.ems",
@@ -40,4 +40,11 @@ class DepartmentArchitectureTest {
                             "com.ems.department.service..",
                             "com.ems.department.repository..",
                             "com.ems.department.controller..");
+
+    @ArchTest
+    static final ArchRule employeeControllersMustNotAccessRepositories =
+            noClasses()
+                    .that().resideInAPackage("com.ems.employee.controller..")
+                    .should().dependOnClassesThat()
+                    .resideInAPackage("com.ems.repository..");
 }

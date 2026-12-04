@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.employee.controller;
 
 import com.ems.dto.request.EmployeeRequest;
 import com.ems.dto.response.EmployeeResponse;
@@ -26,7 +26,6 @@ public class EmployeeController {
     @ResponseStatus(HttpStatus.CREATED)
     public EmployeeResponse createEmployee(
             @Valid @RequestBody EmployeeRequest request) {
-
         return employeeService.createEmployee(request);
     }
 
@@ -34,7 +33,6 @@ public class EmployeeController {
     public Page<EmployeeResponse> getAllEmployees(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-
         return employeeService.getAllEmployees(page, size);
     }
 
@@ -43,14 +41,11 @@ public class EmployeeController {
             @RequestParam String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-
         return employeeService.searchEmployees(keyword, page, size);
     }
 
     @GetMapping("/{id}")
-    public EmployeeResponse getEmployeeById(
-            @PathVariable Long id) {
-
+    public EmployeeResponse getEmployeeById(@PathVariable Long id) {
         return employeeService.getEmployeeById(id);
     }
 
@@ -58,40 +53,28 @@ public class EmployeeController {
     public EmployeeResponse updateEmployee(
             @PathVariable Long id,
             @Valid @RequestBody EmployeeRequest request) {
-
         return employeeService.updateEmployee(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteEmployee(
-            @PathVariable Long id) {
-
+    public void deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
     }
 
-    @PostMapping(
-            value = "/{id}/photo",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-    )
+    @PostMapping(value = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String uploadEmployeePhoto(
             @PathVariable Long id,
             @RequestParam("file") MultipartFile file) {
-
         photoService.storePhoto(id, file);
-
         return "Profile photo uploaded successfully.";
     }
 
     @GetMapping("/{id}/photo")
-    public ResponseEntity<byte[]> getEmployeePhoto(
-            @PathVariable Long id) {
-
+    public ResponseEntity<byte[]> getEmployeePhoto(@PathVariable Long id) {
         var photo = photoService.findPhoto(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee does not have a profile photo."));
-
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee does not have a profile photo."));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(photo.contentType()))
                 .body(photo.data());
