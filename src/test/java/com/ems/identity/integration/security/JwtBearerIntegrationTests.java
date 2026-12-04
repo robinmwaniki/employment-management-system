@@ -1,4 +1,6 @@
-package com.ems;
+package com.ems.identity.integration.security;
+
+import com.ems.TestcontainersConfiguration;
 
 import com.ems.entity.Role;
 import com.ems.entity.User;
