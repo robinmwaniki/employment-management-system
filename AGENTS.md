@@ -32,19 +32,15 @@ Always run `mvn verify` before opening a pull request. CI runs the same command 
 
 ## Architecture
 
-Follow the existing layered structure and package layout:
+The backend is a modular monolith organized by business domain. Follow `docs/DOMAIN_ARCHITECTURE.md` for the target production package map, domain ownership/dependency rules, test package taxonomy and incremental migration sequence.
 
-```
-Controller  ->  Service  ->  Repository  ->  PostgreSQL
-(HTTP, validation)  (business rules)  (Spring Data JPA)
-```
-
-- **Controllers** handle HTTP concerns only: mapping, request validation and status codes. No business logic.
-- **Services** hold business rules and transaction boundaries (`@Transactional` where data changes).
-- **Repositories** are Spring Data JPA interfaces. Keep queries simple and parameterized. Never build SQL by string concatenation.
-- Use **DTOs** for requests and responses. Never expose JPA entities directly from controllers, and never return password hashes or other sensitive fields.
-- Use **constructor injection**. Do not use field injection with `@Autowired`.
-- Handle errors through the existing global exception handler. Return consistent error responses with correct HTTP status codes.
+- Put domain controllers, DTOs, entities, mappers, repositories and application services under the owning domain package (for example `com.ems.employee.*` or `com.ems.leave.*`).
+- Keep cross-cutting security, configuration, observability, audit infrastructure and common error handling outside business domains.
+- Do not access another domain's repository directly. Use a narrow application-service contract or read-only projection; avoid cyclic service dependencies.
+- Preserve the current API routes, JSON contracts, authorization and persistence mappings during package moves.
+- Move tests with their domain under the matching `src/test/java/com/ems/<domain>/` package and group them by purpose (`unit`, `integration`, `security`, `persistence`) where useful.
+- Keep shared PostgreSQL Testcontainers setup, deterministic fixtures and reusable security test helpers in `com.ems.testsupport`; keep domain-specific fixtures beside the domain tests.
+- Migrate one domain at a time. Do not combine package moves with broad business-logic, authorization or schema rewrites.
 
 ## Security rules (important)
 
