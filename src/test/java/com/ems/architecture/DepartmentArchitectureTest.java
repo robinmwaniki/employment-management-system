@@ -47,4 +47,14 @@ class DepartmentArchitectureTest {
                     .that().resideInAPackage("com.ems.employee.controller..")
                     .should().dependOnClassesThat()
                     .resideInAPackage("com.ems.repository..");
+
+    @ArchTest
+    static final ArchRule employeeMappersMustNotDependOnApplicationServices =
+            noClasses()
+                    .that().resideInAPackage("com.ems.employee.mapper..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.ems.employee.service..",
+                            "com.ems.employee.repository..",
+                            "com.ems.employee.controller..");
 }
