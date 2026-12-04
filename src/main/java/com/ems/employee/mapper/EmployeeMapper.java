@@ -1,10 +1,12 @@
-package com.ems.mapper;
+package com.ems.employee.mapper;
 
 import com.ems.dto.response.EmployeeResponse;
 import com.ems.entity.Employee;
 
+/** Maps Employee persistence entities to the public employee response contract. */
 public class EmployeeMapper {
     private EmployeeMapper() {}
+
     public static EmployeeResponse toResponse(Employee employee) {
         return EmployeeResponse.builder()
                 .id(employee.getId())
