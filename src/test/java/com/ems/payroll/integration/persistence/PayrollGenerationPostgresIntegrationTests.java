@@ -1,4 +1,6 @@
-package com.ems;
+package com.ems.payroll.integration.persistence;
+
+import com.ems.TestcontainersConfiguration;
 
 import com.ems.dto.request.PayrollRequest;
 import com.ems.entity.Department;
