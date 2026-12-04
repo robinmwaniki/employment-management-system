@@ -3,10 +3,10 @@ package com.ems.service.impl;
 import com.ems.department.dto.request.DepartmentRequest;
 import com.ems.department.dto.response.DepartmentResponse;
 import com.ems.department.mapper.DepartmentMapper;
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.entity.Department;
 import com.ems.exception.DuplicateResourceException;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.repository.DepartmentRepository;
 import com.ems.service.interfaces.DepartmentService;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
@@ -28,36 +28,25 @@ public class DepartmentServiceImpl implements DepartmentService {
         if (departmentRepository.existsByName(request.getName())) {
             throw new DuplicateResourceException("Department name already exists.");
         }
-
         if (departmentRepository.existsByCode(request.getCode())) {
             throw new DuplicateResourceException("Department code already exists.");
         }
 
-        Department department = DepartmentMapper.toEntity(request);
-        Department savedDepartment = departmentRepository.save(department);
-
-        systemLogService.saveLog(
-                "Administrator",
-                "ADMIN",
-                "CREATE DEPARTMENT",
+        Department savedDepartment = departmentRepository.save(DepartmentMapper.toEntity(request));
+        systemLogService.saveLog("Administrator", "ADMIN", "CREATE DEPARTMENT",
                 "Created department: " + savedDepartment.getName());
-
         return DepartmentMapper.toResponse(savedDepartment);
     }
 
     @Override
     public List<DepartmentResponse> getAllDepartments() {
-        return departmentRepository.findAll()
-                .stream()
-                .map(DepartmentMapper::toResponse)
-                .toList();
+        return departmentRepository.findAll().stream().map(DepartmentMapper::toResponse).toList();
     }
 
     @Override
     public DepartmentResponse getDepartmentById(Long id) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
-
         return DepartmentMapper.toResponse(department);
     }
 
@@ -65,18 +54,11 @@ public class DepartmentServiceImpl implements DepartmentService {
     public DepartmentResponse updateDepartment(Long id, DepartmentRequest request) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
-
         department.setName(request.getName());
         department.setCode(request.getCode());
-
         Department updatedDepartment = departmentRepository.save(department);
-
-        systemLogService.saveLog(
-                "Administrator",
-                "ADMIN",
-                "UPDATE DEPARTMENT",
+        systemLogService.saveLog("Administrator", "ADMIN", "UPDATE DEPARTMENT",
                 "Updated department: " + updatedDepartment.getName());
-
         return DepartmentMapper.toResponse(updatedDepartment);
     }
 
@@ -84,14 +66,9 @@ public class DepartmentServiceImpl implements DepartmentService {
     public void deleteDepartment(Long id) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
-
         String departmentName = department.getName();
         departmentRepository.delete(department);
-
-        systemLogService.saveLog(
-                "Administrator",
-                "ADMIN",
-                "DELETE DEPARTMENT",
+        systemLogService.saveLog("Administrator", "ADMIN", "DELETE DEPARTMENT",
                 "Deleted department: " + departmentName);
     }
 }

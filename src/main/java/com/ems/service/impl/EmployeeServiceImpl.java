@@ -1,5 +1,6 @@
 package com.ems.service.impl;
 
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.dto.request.EmployeeRequest;
 import com.ems.dto.request.ProfileUpdateRequest;
 import com.ems.dto.response.EmployeeResponse;
@@ -7,7 +8,6 @@ import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.EmployeeMapper;
-import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.SystemLogService;
@@ -73,7 +73,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setSalary(request.getSalary());
         employee.setHireDate(request.getHireDate());
         employee.setDepartment(department);
-        // Null means an older client omitted the new field; preserve it. Empty explicitly clears it.
         if (request.getKraPin() != null) employee.setKraPin(normalizeIdentifier(request.getKraPin()));
         if (request.getNssfNumber() != null) employee.setNssfNumber(normalizeIdentifier(request.getNssfNumber()));
         if (request.getShaNumber() != null) employee.setShaNumber(normalizeIdentifier(request.getShaNumber()));

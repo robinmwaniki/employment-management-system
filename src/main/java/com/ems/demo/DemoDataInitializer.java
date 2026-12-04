@@ -2,6 +2,7 @@ package com.ems.demo;
 
 import com.ems.entity.*;
 import com.ems.repository.*;
+import com.ems.department.repository.DepartmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

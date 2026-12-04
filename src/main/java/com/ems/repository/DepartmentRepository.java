@@ -2,10 +2,17 @@ package com.ems.repository;
 
 import com.ems.entity.Department;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.NoRepositoryBean;
 
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Temporary compatibility contract for integrations and tests during the
+ * department repository package migration. The concrete Spring Data repository
+ * lives in the department domain package.
+ */
+@NoRepositoryBean
 public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
     Optional<Department> findByName(String name);
@@ -17,5 +24,4 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     boolean existsByCode(String code);
 
     List<Department> findByNameContainingIgnoreCase(String keyword);
-
 }
