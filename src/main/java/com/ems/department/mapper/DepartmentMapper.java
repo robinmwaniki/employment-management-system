@@ -1,13 +1,15 @@
-package com.ems.mapper;
+package com.ems.department.mapper;
 
-import com.ems.dto.request.DepartmentRequest;
-import com.ems.dto.response.DepartmentResponse;
+import com.ems.department.dto.request.DepartmentRequest;
+import com.ems.department.dto.response.DepartmentResponse;
 import com.ems.entity.Department;
 
-public class DepartmentMapper {
+public final class DepartmentMapper {
+
+    private DepartmentMapper() {
+    }
 
     public static Department toEntity(DepartmentRequest request) {
-
         return Department.builder()
                 .name(request.getName())
                 .code(request.getCode())
@@ -15,7 +17,6 @@ public class DepartmentMapper {
     }
 
     public static DepartmentResponse toResponse(Department department) {
-
         return DepartmentResponse.builder()
                 .id(department.getId())
                 .name(department.getName())

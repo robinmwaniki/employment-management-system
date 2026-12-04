@@ -1,11 +1,11 @@
 package com.ems.service.impl;
 
-import com.ems.dto.request.DepartmentRequest;
-import com.ems.dto.response.DepartmentResponse;
+import com.ems.department.dto.request.DepartmentRequest;
+import com.ems.department.dto.response.DepartmentResponse;
+import com.ems.department.mapper.DepartmentMapper;
 import com.ems.entity.Department;
 import com.ems.exception.DuplicateResourceException;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.mapper.DepartmentMapper;
 import com.ems.repository.DepartmentRepository;
 import com.ems.service.interfaces.DepartmentService;
 import com.ems.service.interfaces.SystemLogService;
@@ -17,7 +17,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-    @Transactional
+@Transactional
 public class DepartmentServiceImpl implements DepartmentService {
 
     private final DepartmentRepository departmentRepository;
@@ -25,22 +25,16 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     public DepartmentResponse createDepartment(DepartmentRequest request) {
-
         if (departmentRepository.existsByName(request.getName())) {
-            throw new DuplicateResourceException(
-                    "Department name already exists.");
+            throw new DuplicateResourceException("Department name already exists.");
         }
 
         if (departmentRepository.existsByCode(request.getCode())) {
-            throw new DuplicateResourceException(
-                    "Department code already exists.");
+            throw new DuplicateResourceException("Department code already exists.");
         }
 
-        Department department =
-                DepartmentMapper.toEntity(request);
-
-        Department savedDepartment =
-                departmentRepository.save(department);
+        Department department = DepartmentMapper.toEntity(request);
+        Department savedDepartment = departmentRepository.save(department);
 
         systemLogService.saveLog(
                 "Administrator",
@@ -53,7 +47,6 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     public List<DepartmentResponse> getAllDepartments() {
-
         return departmentRepository.findAll()
                 .stream()
                 .map(DepartmentMapper::toResponse)
@@ -62,32 +55,21 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     public DepartmentResponse getDepartmentById(Long id) {
-
-        Department department =
-                departmentRepository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Department not found with id: " + id));
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
 
         return DepartmentMapper.toResponse(department);
     }
 
     @Override
-    public DepartmentResponse updateDepartment(
-            Long id,
-            DepartmentRequest request) {
-
-        Department department =
-                departmentRepository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Department not found with id: " + id));
+    public DepartmentResponse updateDepartment(Long id, DepartmentRequest request) {
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
 
         department.setName(request.getName());
         department.setCode(request.getCode());
 
-        Department updatedDepartment =
-                departmentRepository.save(department);
+        Department updatedDepartment = departmentRepository.save(department);
 
         systemLogService.saveLog(
                 "Administrator",
@@ -100,15 +82,10 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     public void deleteDepartment(Long id) {
-
-        Department department =
-                departmentRepository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Department not found with id: " + id));
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
 
         String departmentName = department.getName();
-
         departmentRepository.delete(department);
 
         systemLogService.saveLog(

@@ -1,7 +1,7 @@
 package com.ems.service.interfaces;
 
-import com.ems.dto.request.DepartmentRequest;
-import com.ems.dto.response.DepartmentResponse;
+import com.ems.department.dto.request.DepartmentRequest;
+import com.ems.department.dto.response.DepartmentResponse;
 
 import java.util.List;
 

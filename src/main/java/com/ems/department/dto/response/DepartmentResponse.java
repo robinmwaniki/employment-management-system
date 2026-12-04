@@ -1,17 +1,17 @@
-package com.ems.dto.request;
+package com.ems.department.dto.response;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class DepartmentRequest {
+public class DepartmentResponse {
 
+    private Long id;
     private String name;
-
     private String code;
-
 }
