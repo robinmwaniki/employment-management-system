@@ -1,4 +1,6 @@
-package com.ems;
+package com.ems.notification.integration.security;
+
+import com.ems.TestcontainersConfiguration;
 
 import com.ems.entity.Notification;
 import com.ems.entity.Role;
