@@ -1,7 +1,7 @@
 package com.ems.employee.controller;
 
-import com.ems.dto.request.EmployeeRequest;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.request.EmployeeRequest;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.PhotoService;
