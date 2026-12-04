@@ -1,6 +1,6 @@
 package com.ems.employee.mapper;
 
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.entity.Employee;
 
 /** Maps Employee persistence entities to the public employee response contract. */
