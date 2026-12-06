@@ -81,7 +81,7 @@ class PdfServiceImplTest {
             assertTrue(document.getNumberOfPages() >= 1);
             String pageText = PdfTextExtractor.getTextFromPage(document.getPage(1));
             assertTrue(pageText.contains("EMPLOYEE PAYSLIP"));
-            assertTrue(pageText.contains("DATA INTEGRATED"));
+            assertTrue(pageText.contains("Data Integrated"));
             assertTrue(pageText.contains("Jane Doe"));
             assertTrue(pageText.contains("2026-11"));
             assertTrue(pageText.contains("54,087.50"));
