@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" role="img" aria-labelledby="title">
+  <title id="title">Data Integrated</title>
+  <rect width="760" height="170" rx="12" fill="#fff"/>
+  <g fill="#050505">
+    <path d="M42 0h82c53 0 87 35 87 85s-34 85-87 85H42v-34h82c32 0 52-19 52-51s-20-51-52-51H42z"/>
+    <path d="M0 47h112v28H0zm68 48h112v28H68z"/>
+    <path d="M145 0h34v66h-34zm0 104h34v66h-34z"/>
+  </g>
+  <g fill="#050505" font-family="Arial,Helvetica,sans-serif" font-weight="700">
+    <text x="245" y="67" font-size="66" letter-spacing="1">DATA</text>
+    <text x="245" y="145" font-size="66" letter-spacing="1">INTEGRATED</text>
+  </g>
+</svg>
