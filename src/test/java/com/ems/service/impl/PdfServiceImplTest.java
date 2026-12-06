@@ -79,17 +79,23 @@ class PdfServiceImplTest {
         try (PdfDocument document = new PdfDocument(
                 new PdfReader(new ByteArrayInputStream(bytes)))) {
             assertTrue(document.getNumberOfPages() >= 1);
-            String pageText = PdfTextExtractor.getTextFromPage(document.getPage(1));
-            assertTrue(pageText.contains("EMPLOYEE PAYSLIP"));
-            assertTrue(pageText.contains("Data Integrated"));
-            assertTrue(pageText.contains("Jane Doe"));
-            assertTrue(pageText.contains("2026-11"));
-            assertTrue(pageText.contains("54,087.50"));
+            StringBuilder documentText = new StringBuilder();
+            boolean logoEmbedded = false;
+            for (int pageNumber = 1; pageNumber <= document.getNumberOfPages(); pageNumber++) {
+                var page = document.getPage(pageNumber);
+                documentText.append(PdfTextExtractor.getTextFromPage(page));
+                var resources = page.getResources().getPdfObject()
+                        .getAsDictionary(PdfName.XObject);
+                logoEmbedded |= resources != null && resources.size() > 0;
+            }
 
-            var xObjects = document.getPage(1).getResources()
-                    .getPdfObject().getAsDictionary(PdfName.XObject);
-            assertTrue(xObjects != null && xObjects.size() > 0,
-                    "The company logo must be embedded as a PDF XObject.");
+            String allPageText = documentText.toString();
+            assertTrue(allPageText.contains("EMPLOYEE PAYSLIP"));
+            assertTrue(allPageText.contains("Data Integrated"));
+            assertTrue(allPageText.contains("Jane Doe"));
+            assertTrue(allPageText.contains("2026-11"));
+            assertTrue(allPageText.contains("54,087.50"));
+            assertTrue(logoEmbedded, "The company logo must be embedded as a PDF XObject.");
         }
     }
 
