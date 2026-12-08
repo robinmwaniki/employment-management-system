@@ -136,4 +136,4 @@ cors:
 # Company identity printed on employee payslips. Set EMS_COMPANY_NAME in Render for the legal name.
 ems:
   company:
-    name: ${EMS_COMPANY_NAME:EMS Workforce}
+    name: ${EMS_COMPANY_NAME:Data Integrated}
