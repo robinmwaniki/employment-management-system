@@ -8,8 +8,7 @@
     <!--
       Existing Flyway installations must already be at V7 before cutover.
       The versioned changesets below are then recorded as executed without
-      replaying DDL or data updates. Fresh and pre-Flyway Hibernate databases
-      execute the original SQL unchanged.
+      replaying changes against the existing schema.
     -->
     <changeSet id="flyway-v7-cutover-guard" author="robin">
         <preConditions onFail="HALT" onError="HALT">
@@ -34,4 +33,5 @@
     <include file="db/changelog/changes/005-hr-workflow-concurrency-controls.xml"/>
     <include file="db/changelog/changes/006-kenyan-statutory-payroll.xml"/>
     <include file="db/changelog/changes/007-statutory-employee-and-company-details.xml"/>
+    <include file="db/changelog/changes/008-access-bundles-and-permissions.xml"/>
 </databaseChangeLog>
