@@ -21,7 +21,7 @@ public class S3StorageConfiguration {
     S3Client employeePhotoS3Client(
             @Value("${ems.storage.s3.region:af-south-1}") String region,
             @Value("${ems.storage.s3.endpoint:}") String endpoint) {
-        S3Client.Builder builder = S3Client.builder()
+        S3ClientBuilder builder = S3Client.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.create())
                 .httpClientBuilder(UrlConnectionHttpClient.builder())
