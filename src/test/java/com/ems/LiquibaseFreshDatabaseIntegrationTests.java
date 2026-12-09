@@ -55,9 +55,9 @@ class LiquibaseFreshDatabaseIntegrationTests {
         }
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
-                .isEqualTo("8");
+                .isEqualTo("9");
         assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'EXECUTED'"))
-                .isEqualTo("8");
+                .isEqualTo("9");
 
         assertTableExists("departments");
         assertTableExists("employees");
@@ -68,6 +68,14 @@ class LiquibaseFreshDatabaseIntegrationTests {
         assertTableExists("notifications");
         assertTableExists("employee_photos");
         assertTableExists("company_profile");
+        assertTableExists("permissions");
+        assertTableExists("access_bundles");
+        assertTableExists("access_roles");
+        assertTableExists("user_access_roles");
+
+        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("31");
+        assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
+        assertThat(query("SELECT count(*) FROM access_role_bundles")).isEqualTo("3");
 
         assertThat(query("""
                 SELECT count(*) FROM information_schema.columns
