@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,6 +23,7 @@ public class EmployeeController {
     private final EmployeeService employeeService;
     private final PhotoService photoService;
 
+    @PreAuthorize("hasAuthority('employee.create')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EmployeeResponse createEmployee(
@@ -29,6 +31,7 @@ public class EmployeeController {
         return employeeService.createEmployee(request);
     }
 
+    @PreAuthorize("hasAuthority('employee.read')")
     @GetMapping
     public Page<EmployeeResponse> getAllEmployees(
             @RequestParam(defaultValue = "0") int page,
@@ -36,6 +39,7 @@ public class EmployeeController {
         return employeeService.getAllEmployees(page, size);
     }
 
+    @PreAuthorize("hasAuthority('employee.read')")
     @GetMapping("/search")
     public Page<EmployeeResponse> searchEmployees(
             @RequestParam String keyword,
@@ -44,11 +48,13 @@ public class EmployeeController {
         return employeeService.searchEmployees(keyword, page, size);
     }
 
+    @PreAuthorize("hasAuthority('employee.read')")
     @GetMapping("/{id}")
     public EmployeeResponse getEmployeeById(@PathVariable Long id) {
         return employeeService.getEmployeeById(id);
     }
 
+    @PreAuthorize("hasAuthority('employee.update')")
     @PutMapping("/{id}")
     public EmployeeResponse updateEmployee(
             @PathVariable Long id,
@@ -56,12 +62,14 @@ public class EmployeeController {
         return employeeService.updateEmployee(id, request);
     }
 
+    @PreAuthorize("hasAuthority('employee.delete')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
     }
 
+    @PreAuthorize("hasAuthority('employee.update')")
     @PostMapping(value = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String uploadEmployeePhoto(
             @PathVariable Long id,
@@ -70,6 +78,7 @@ public class EmployeeController {
         return "Profile photo uploaded successfully.";
     }
 
+    @PreAuthorize("hasAuthority('employee.read')")
     @GetMapping("/{id}/photo")
     public ResponseEntity<byte[]> getEmployeePhoto(@PathVariable Long id) {
         var photo = photoService.findPhoto(id)
