@@ -23,6 +23,7 @@
         <springdoc.version>3.1.1</springdoc.version>
         <itext.version>9.2.0</itext.version>
         <lombok.version>1.18.42</lombok.version>
+        <aws.sdk.version>2.31.78</aws.sdk.version>
     </properties>
 
     <dependencies>
@@ -152,6 +153,17 @@
             <artifactId>archunit-junit5</artifactId>
             <version>1.4.1</version>
             <scope>test</scope>
+        </dependency>
+        <!-- S3-compatible private object storage (AWS S3, MinIO, R2, etc.) -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>url-connection-client</artifactId>
+            <version>${aws.sdk.version}</version>
         </dependency>
     </dependencies>
 
