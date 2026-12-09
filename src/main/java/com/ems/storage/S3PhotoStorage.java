@@ -23,6 +23,9 @@ public class S3PhotoStorage implements PhotoStorage {
 
     public S3PhotoStorage(S3Client client, @Value("${ems.storage.s3.bucket}") String bucket) {
         this.client = client;
+        if (bucket == null || bucket.isBlank()) {
+            throw new IllegalStateException("EMS_STORAGE_S3_BUCKET is required when S3 storage is selected.");
+        }
         this.bucket = bucket;
     }
 
@@ -33,7 +36,6 @@ public class S3PhotoStorage implements PhotoStorage {
                         .bucket(bucket)
                         .key(key)
                         .contentType(contentType)
-                        .metadata(java.util.Map.of("employee-id", employeeId.toString()))
                         .build(),
                 RequestBody.fromBytes(data));
     }
