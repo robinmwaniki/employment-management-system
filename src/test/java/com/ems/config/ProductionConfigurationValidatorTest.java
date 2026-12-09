@@ -81,6 +81,40 @@ class ProductionConfigurationValidatorTest {
                 () -> ProductionConfigurationValidator.validate(properties::get));
     }
 
+    @Test
+    void rejectsS3StorageWithoutBucketAndInsecureEndpoint() {
+        Map<String, String> properties = validProperties();
+        properties.put("EMS_STORAGE_PROVIDER", "s3");
+        properties.put("EMS_STORAGE_S3_ENDPOINT", "http://objects.example.com");
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+
+        assertTrue(exception.getMessage().contains("EMS_STORAGE_S3_BUCKET"));
+        assertTrue(exception.getMessage().contains("EMS_STORAGE_S3_ENDPOINT"));
+    }
+
+    @Test
+    void acceptsS3StorageWithPrivateBucketAndHttpsEndpoint() {
+        Map<String, String> properties = validProperties();
+        properties.put("EMS_STORAGE_PROVIDER", "s3");
+        properties.put("EMS_STORAGE_S3_BUCKET", "ems-private-files");
+        properties.put("EMS_STORAGE_S3_ENDPOINT", "https://objects.example.com");
+
+        assertDoesNotThrow(() -> ProductionConfigurationValidator.validate(properties::get));
+    }
+
+    @Test
+    void requiresAbsoluteLocalStoragePathInProduction() {
+        Map<String, String> properties = validProperties();
+        properties.put("EMS_STORAGE_PROVIDER", "local");
+        properties.put("EMS_STORAGE_LOCAL_DIRECTORY", "./uploads");
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+        assertTrue(exception.getMessage().contains("EMS_STORAGE_LOCAL_DIRECTORY"));
+    }
+
     private static Map<String, String> validProperties() {
         Map<String, String> properties = new HashMap<>();
         properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems");
