@@ -158,6 +158,26 @@ class SecurityRulesTests {
 
     @Test
     @WithMockUser(roles = "EMPLOYEE")
+    void employeeCannotCreateUpdateOrDeleteStaffEmployeeRecords() throws Exception {
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/employees/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/employees/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
     void employeeCannotOpenStaffPagesOrTheStaffApi() throws Exception {
 
         mockMvc.perform(get("/employees")).andExpect(status().isForbidden());
@@ -330,7 +350,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(roles = "HR_MANAGER")
+    @WithMockUser(roles = "HR_MANAGER", authorities = {"employee.read"})
     void hrManagerCanReadEmployeePhotoForStaffWorkflows() throws Exception {
 
         Department department = departmentRepository.save(Department.builder()
