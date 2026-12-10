@@ -350,7 +350,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(roles = "HR_MANAGER", authorities = {"employee.read"})
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "employee.read"})
     void hrManagerCanReadEmployeePhotoForStaffWorkflows() throws Exception {
 
         Department department = departmentRepository.save(Department.builder()
