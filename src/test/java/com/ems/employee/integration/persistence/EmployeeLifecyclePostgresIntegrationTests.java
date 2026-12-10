@@ -10,6 +10,7 @@ import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
+import com.ems.security.service.AccessRoleAssignmentService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,9 @@ class EmployeeLifecyclePostgresIntegrationTests {
     @Autowired
     private EntityManager entityManager;
 
+    @Autowired
+    private AccessRoleAssignmentService accessRoleAssignmentService;
+
     @Test
     @Transactional
     void hrAdministratorCanCreateUpdateAndDeleteEmployeeWithoutLosingOmittedStatutoryIdentifiers()
@@ -75,12 +79,14 @@ class EmployeeLifecyclePostgresIntegrationTests {
                 .code("ELTG")
                 .build());
 
-        User administrator = userRepository.saveAndFlush(User.builder()
+        User administrator = User.builder()
                 .username("employee-lifecycle-admin@example.test")
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_ADMIN)
                 .enabled(true)
-                .build());
+                .build();
+        accessRoleAssignmentService.synchronizeBuiltInRole(administrator);
+        administrator = userRepository.saveAndFlush(administrator);
         String token = "Bearer " + jwtService.generateToken(
                 userDetailsService.loadUserByUsername(administrator.getUsername()));
 

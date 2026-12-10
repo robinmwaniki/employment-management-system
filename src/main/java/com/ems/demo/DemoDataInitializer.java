@@ -20,6 +20,7 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.UUID;
 import com.ems.service.impl.KenyanPayrollCalculator;
+import com.ems.security.service.AccessRoleAssignmentService;
 
 /**
  * Creates repeatable synthetic demo data. Never runs outside the demo profile.
@@ -44,6 +45,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     private final CompanyProfileRepository companyProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final KenyanPayrollCalculator payrollCalculator;
+    private final AccessRoleAssignmentService accessRoleAssignmentService;
 
     @Override
     @Transactional
@@ -111,16 +113,18 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     private void demoUser(String username, Role role, Employee employee) {
-        if (userRepository.existsByUsername(username)) {
-            return;
-        }
-        userRepository.save(User.builder()
-                .username(username)
-                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
-                .role(role)
-                .employee(employee)
-                .enabled(true)
-                .build());
+        User user = userRepository.findByUsername(username).orElseGet(() ->
+                User.builder()
+                        .username(username)
+                        .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                        .role(role)
+                        .employee(employee)
+                        .enabled(true)
+                        .build());
+        user.setRole(role);
+        user.setEmployee(employee);
+        accessRoleAssignmentService.synchronizeBuiltInRole(user);
+        userRepository.save(user);
     }
 
     private void seedAnnouncements() {

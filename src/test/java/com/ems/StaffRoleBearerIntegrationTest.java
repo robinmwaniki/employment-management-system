@@ -5,6 +5,7 @@ import com.ems.entity.User;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
+import com.ems.security.service.AccessRoleAssignmentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,6 +34,9 @@ class StaffRoleBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleAssignmentService accessRoleAssignmentService;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -93,12 +97,14 @@ class StaffRoleBearerIntegrationTest {
     }
 
     private void createUser(String username, Role role) {
-        userRepository.saveAndFlush(User.builder()
+        User user = User.builder()
                 .username(username)
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(role)
                 .enabled(true)
-                .build());
+                .build();
+        accessRoleAssignmentService.synchronizeBuiltInRole(user);
+        userRepository.saveAndFlush(user);
     }
 
     private String tokenFor(String username) {
