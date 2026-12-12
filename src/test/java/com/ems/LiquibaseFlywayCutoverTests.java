@@ -77,7 +77,7 @@ class LiquibaseFlywayCutoverTests {
         // changesets and the guard are recorded normally.
         assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'MARK_RAN'"))
                 .isEqualTo("7");
-        assertThat(query("SELECT count(*) FROM databasechangelog")).isEqualTo("11");
+        assertThat(query("SELECT count(*) FROM databasechangelog")).isEqualTo("12");
         assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("40");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
 
