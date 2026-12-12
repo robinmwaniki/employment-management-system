@@ -70,6 +70,10 @@ class StaffNotificationsBearerIntegrationTest {
                 .andExpect(jsonPath("$[?(@.title == 'Staff notification one')]").exists())
                 .andExpect(jsonPath("$[?(@.title == 'Staff notification two')]").exists());
 
+        mockMvc.perform(post("/api/notifications/public/{publicId}/read", first.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hrToken)))
+                .andExpect(status().isNoContent());
+
         mockMvc.perform(post("/api/notifications/{id}/read", first.getId())
                         .header(HttpHeaders.AUTHORIZATION, bearer(hrToken)))
                 .andExpect(status().isNoContent());
