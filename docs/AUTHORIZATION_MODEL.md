@@ -22,7 +22,7 @@ The initial catalogue covers employees, departments, attendance, leave, payroll,
 - The built-in HR Manager role receives the HR operations bundle.
 - The built-in Employee role receives only self-service permissions.
 
-There is no implicit deny override in this first phase: effective permissions are additive. A later policy extension must define explicit deny precedence before deny rules are introduced. Built-in roles and bundles are protected templates; custom roles and bundles are managed through authorized backend administration workflows in a subsequent change.
+There is no implicit deny override in this first phase: effective permissions are additive. A later policy extension must define explicit deny precedence before deny rules are introduced. Built-in roles and bundles are protected templates; custom roles and bundles are managed through the access administration API.
 
 ## Security boundary
 
@@ -33,3 +33,19 @@ This foundation does not yet replace the existing route-level role checks. The n
 ## Audit and administration
 
 Access role, bundle, and assignment mutation endpoints must be administrator-only and must write an audit record with actor, target, timestamp, and before/after state. Do not expose mutation endpoints until those audit guarantees and authorization checks are implemented.
+
+
+## Public identifiers for access resources
+
+Access bundles and access roles retain their internal BIGINT primary keys and join-table foreign keys. Each resource also has an immutable, unique UUID `publicId`, backfilled by Liquibase changeset `011-access-control-public-uuids`. New records receive a UUID from the entity lifecycle callback and the PostgreSQL column default.
+
+Access bundle and role response objects expose `publicId`. Existing numeric update/delete routes and numeric request fields remain temporarily available for compatibility. New integrations should use UUIDs:
+
+- `GET /api/access/bundles/by-public-id/{publicId}`
+- `PUT /api/access/bundles/by-public-id/{publicId}`
+- `DELETE /api/access/bundles/by-public-id/{publicId}`
+- `GET /api/access/roles/by-public-id/{publicId}`
+- `PUT /api/access/roles/by-public-id/{publicId}`
+- `DELETE /api/access/roles/by-public-id/{publicId}`
+
+Role creation/update requests may reference bundles using `bundlePublicIds`; user role assignment requests may use `rolePublicIds`. Numeric fields are retained during the compatibility phase. UUIDs are identifiers, not authentication credentials or authorization grants.
