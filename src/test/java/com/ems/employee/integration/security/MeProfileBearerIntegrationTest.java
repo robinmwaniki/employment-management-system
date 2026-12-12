@@ -180,6 +180,81 @@ class MeProfileBearerIntegrationTest {
                 .andExpect(jsonPath("$.permissions[0]").value("employee.read"));
     }
 
+    @Test
+    @Transactional
+    void employeeWithAccessManageCanReadAndManageAccessCatalogue() throws Exception {
+
+        Permission permission = permissionRepository.findById("access.manage")
+                .orElseThrow();
+
+        AccessBundle bundle = new AccessBundle();
+        bundle.setCode("TEST_ACCESS_MANAGER_BUNDLE");
+        bundle.setName("Test access manager");
+        bundle.setBuiltIn(false);
+        bundle.setPermissions(Set.of(permission));
+        accessBundleRepository.saveAndFlush(bundle);
+
+        AccessRole role = new AccessRole();
+        role.setCode("TEST_ACCESS_MANAGER_ROLE");
+        role.setName("Test access manager role");
+        role.setBuiltIn(false);
+        role.setBundles(Set.of(bundle));
+        accessRoleRepository.saveAndFlush(role);
+
+        userRepository.saveAndFlush(User.builder()
+                .username("employee-access-manager@example.test")
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_EMPLOYEE)
+                .enabled(true)
+                .accessRoles(Set.of(role))
+                .build());
+
+        String token = tokenFor("employee-access-manager@example.test");
+
+        mockMvc.perform(get("/api/access/roles")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.code == 'TEST_ACCESS_MANAGER_ROLE')]").exists());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/access/bundles")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "TEST_CREATED_BUNDLE",
+                                  "name": "Test created bundle",
+                                  "description": "Created by a permission-authorized employee",
+                                  "permissionCodes": ["employee.read"]
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("TEST_CREATED_BUNDLE"));
+    }
+
+    @Test
+    @Transactional
+    void employeeWithoutAccessPermissionCannotReadAccessCatalogue() throws Exception {
+
+        Department department = departmentRepository.saveAndFlush(
+                Department.builder()
+                        .name("Access Denial Department")
+                        .code("ADID")
+                        .build());
+        Employee employee = createEmployee(
+                department,
+                "Access",
+                "Denied",
+                "access-denied@example.test",
+                "+254700000691");
+        createEmployeeUser(employee, "access-denied@example.test");
+
+        mockMvc.perform(get("/api/access/roles")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("access-denied@example.test")))
+                .andExpect(status().isForbidden());
+    }
+
     private Employee createEmployee(
             Department department,
             String firstName,

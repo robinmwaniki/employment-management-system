@@ -24,13 +24,13 @@ public class AccessAdministrationController {
     private final AccessAdministrationService accessAdministrationService;
 
     @GetMapping("/permissions")
-    @PreAuthorize("hasAuthority('access.read')")
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<PermissionResponse> getPermissions() {
         return accessAdministrationService.getPermissions();
     }
 
     @GetMapping("/bundles")
-    @PreAuthorize("hasAuthority('access.read')")
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessBundleResponse> getBundles() {
         return accessAdministrationService.getBundles();
     }
@@ -51,7 +51,7 @@ public class AccessAdministrationController {
     }
 
     @GetMapping("/roles")
-    @PreAuthorize("hasAuthority('access.read')")
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessRoleResponse> getRoles() {
         return accessAdministrationService.getRoles();
     }
@@ -72,7 +72,7 @@ public class AccessAdministrationController {
     }
 
     @GetMapping("/users/{userPublicId}/roles")
-    @PreAuthorize("hasAuthority('access.read')")
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessRoleResponse> getUserRoles(@PathVariable UUID userPublicId) {
         return accessAdministrationService.getUserRoles(userPublicId);
     }
