@@ -13,6 +13,8 @@ public interface AccessBundleRepository extends JpaRepository<AccessBundle, Long
 
     Optional<AccessBundle> findByPublicId(UUID publicId);
 
+    java.util.List<AccessBundle> findAllByPublicIdIn(java.util.Set<UUID> publicIds);
+
     @EntityGraph(attributePaths = "permissions")
     Optional<AccessBundle> findWithPermissionsByPublicId(UUID publicId);
 
