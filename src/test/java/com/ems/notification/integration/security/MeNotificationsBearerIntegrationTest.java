@@ -114,6 +114,18 @@ class MeNotificationsBearerIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
                 .andExpect(status().isNotFound());
 
+        UUID otherPublicId = notificationRepository.findAll().stream()
+                .filter(notification -> notification.getEmployee().getId().equals(other.getId()))
+                .findFirst().orElseThrow().getPublicId();
+
+        mockMvc.perform(post("/api/me/notifications/public/{publicId}/read", otherPublicId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/api/me/notifications/public/{publicId}/read", ownerNotification.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isNoContent());
+
         mockMvc.perform(post("/api/me/notifications/{id}/read", ownerNotification.getId())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
                 .andExpect(status().isNoContent());
