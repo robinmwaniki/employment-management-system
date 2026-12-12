@@ -16,6 +16,7 @@ public class LeaveController {
 
     private final LeaveService leaveService;
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.create')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveResponse applyLeave(
@@ -24,6 +25,7 @@ public class LeaveController {
         return leaveService.applyLeave(request);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.read')")
     @GetMapping
     public Page<LeaveResponse> getAllLeaves(
 
@@ -34,6 +36,7 @@ public class LeaveController {
         return leaveService.getAllLeaves(page, size);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.read')")
     @GetMapping("/{id}")
     public LeaveResponse getLeaveById(
             @PathVariable Long id) {
@@ -41,6 +44,7 @@ public class LeaveController {
         return leaveService.getLeaveById(id);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.approve')")
     @PutMapping("/{id}/approve")
     public LeaveResponse approveLeave(
             @PathVariable Long id) {
@@ -48,6 +52,7 @@ public class LeaveController {
         return leaveService.approveLeave(id);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.approve')")
     @PutMapping("/{id}/reject")
     public LeaveResponse rejectLeave(
             @PathVariable Long id) {
@@ -55,6 +60,7 @@ public class LeaveController {
         return leaveService.rejectLeave(id);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.manage')")
     @PutMapping("/{id}/cancel")
     public LeaveResponse cancelLeave(
             @PathVariable Long id) {
@@ -71,21 +77,25 @@ public class LeaveController {
         return leaveService.getEmployeeLeavesByPublicId(employeePublicId, page, size);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.read')")
     @GetMapping("/public/{publicId}")
     public LeaveResponse getLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.getLeaveByPublicId(publicId);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.approve')")
     @PutMapping("/public/{publicId}/approve")
     public LeaveResponse approveLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.approveLeaveByPublicId(publicId);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.approve')")
     @PutMapping("/public/{publicId}/reject")
     public LeaveResponse rejectLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.rejectLeaveByPublicId(publicId);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.manage')")
     @PutMapping("/public/{publicId}/cancel")
     public LeaveResponse cancelLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.cancelLeaveByPublicId(publicId);
