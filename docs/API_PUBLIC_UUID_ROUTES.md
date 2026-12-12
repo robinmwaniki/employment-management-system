@@ -7,14 +7,18 @@ Public UUIDs are stable resource identifiers, not credentials. Existing numeric 
 | Domain | Method | Route | Permission / behavior |
 |---|---|---|---|
 | Attendance | GET | `/api/attendance/public/{publicId}` | Existing attendance read authorization |
+| Attendance | GET | `/api/attendance/employee/public/{employeePublicId}` | `attendance.read`; paginated employee attendance |
 | Leave | GET | `/api/leaves/public/{publicId}` | Existing leave read authorization |
+| Leave | GET | `/api/leaves/employee/public/{employeePublicId}` | `leave.read`; paginated employee leave history |
 | Leave | PUT | `/api/leaves/public/{publicId}/approve` | Existing approval authorization and pending-state rule |
 | Leave | PUT | `/api/leaves/public/{publicId}/reject` | Existing rejection authorization and pending-state rule |
 | Leave | PUT | `/api/leaves/public/{publicId}/cancel` | Existing staff cancellation authorization and status rule |
 | Payroll | GET | `/api/payroll/public/{publicId}` | Existing payroll read authorization |
+| Payroll | GET | `/api/payroll/employee/public/{employeePublicId}` | `payroll.read`; paginated employee payroll history |
 | Payroll | PUT | `/api/payroll/public/{publicId}` | Existing payroll update authorization |
 | Payroll | DELETE | `/api/payroll/public/{publicId}` | Existing payroll delete authorization |
 | Performance | GET | `/api/performance/public/{publicId}` | `performance.read` |
+| Performance | GET | `/api/performance/employee/public/{employeePublicId}` | `performance.read`; paginated employee reviews |
 | Performance | PUT | `/api/performance/public/{publicId}` | `performance.update` |
 | Performance | DELETE | `/api/performance/public/{publicId}` | `performance.delete` |
 
@@ -49,6 +53,7 @@ The leave workflow uses a pessimistic employee-row lock for both numeric and UUI
 - UUID lookups use the unique `public_id` database column.
 - Mutating UUID routes delegate to the same service operations as numeric routes, preserving validation, state transitions, notifications, logging and permission checks.
 - Public UUIDs are identifiers only; they must never be treated as authentication tokens or authorization grants.
-- Employee-scoped list operations and complete gateway/frontend caller migration remain follow-up work.
+- Employee-scoped list routes use the employee's public UUID and are paginated with `page` and `size` query parameters (defaults: 0 and 10).
+- Complete gateway/frontend caller migration remains follow-up work.
 
 Employee, department and user UUID routes are documented in the main API README.

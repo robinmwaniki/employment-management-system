@@ -148,6 +148,19 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .map(AttendanceMapper::toResponse);
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AttendanceResponse> getEmployeeAttendanceByPublicId(
+            UUID employeePublicId, int page, int size) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        Pageable pageable = PageRequest.of(page, size);
+        return attendanceRepository.findByEmployee(employee, pageable)
+                .map(AttendanceMapper::toResponse);
+    }
+
     @Override
     public AttendanceResponse getAttendanceById(Long id) {
 

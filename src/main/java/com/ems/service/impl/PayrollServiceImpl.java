@@ -268,6 +268,19 @@ public Page<PayrollResponse> getEmployeePayrolls(
 }
 
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PayrollResponse> getEmployeePayrolls(
+            UUID employeePublicId, int page, int size) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        Pageable pageable = PageRequest.of(page, size);
+        return payrollRepository.findByEmployee(employee, pageable)
+                .map(PayrollMapper::toResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public PayrollResponse getPayrollByPublicId(java.util.UUID publicId) {

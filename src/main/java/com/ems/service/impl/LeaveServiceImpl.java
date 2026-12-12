@@ -223,6 +223,19 @@ public class LeaveServiceImpl implements LeaveService {
                 .map(LeaveMapper::toResponse);
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<LeaveResponse> getEmployeeLeavesByPublicId(
+            UUID employeePublicId, int page, int size) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        Pageable pageable = PageRequest.of(page, size);
+        return leaveRepository.findByEmployee(employee, pageable)
+                .map(LeaveMapper::toResponse);
+    }
+
     private LeaveRequestEntity findLeave(Long id) {
 
         return leaveRepository.findById(id)

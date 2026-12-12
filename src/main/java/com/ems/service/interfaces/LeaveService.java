@@ -16,6 +16,11 @@ public interface LeaveService {
             int page,
             int size);
 
+    Page<LeaveResponse> getEmployeeLeavesByPublicId(
+            UUID employeePublicId,
+            int page,
+            int size);
+
     LeaveResponse getLeaveById(Long id);
 
     LeaveResponse approveLeave(Long id);

@@ -19,6 +19,11 @@ public interface AttendanceService {
             Long employeeId,
             int page,
             int size);
+
+    Page<AttendanceResponse> getEmployeeAttendanceByPublicId(
+            UUID employeePublicId,
+            int page,
+            int size);
     AttendanceResponse getAttendanceByPublicId(UUID publicId);
 
 }

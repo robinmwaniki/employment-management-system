@@ -76,6 +76,16 @@ public class PerformanceController {
 
         performanceService.deleteReview(id);
     }
+
+    @PreAuthorize("hasAuthority('performance.read')")
+    @GetMapping("/employee/public/{employeePublicId}")
+    public Page<PerformanceResponse> getEmployeeReviewsByPublicId(
+            @PathVariable java.util.UUID employeePublicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return performanceService.getEmployeeReviews(employeePublicId, page, size);
+    }
+
     @PreAuthorize("hasAuthority('performance.read')")
     @GetMapping("/public/{publicId}")
     public PerformanceResponse getReviewByPublicId(@PathVariable java.util.UUID publicId) {
