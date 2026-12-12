@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -100,6 +102,36 @@ class MePayrollBearerIntegrationTest {
                 .andExpect(jsonPath("$.content[0].id").value(ownPayroll.getId()))
                 .andExpect(jsonPath("$.content[0].employeeId").value(owner.getId()))
                 .andExpect(jsonPath("$.content[0].netSalary").value(72000.00));
+    }
+
+    @Test
+    @Transactional
+    void employeeWithoutStaffPayrollPermissionsIsDeniedStaffEndpoints() throws Exception {
+        Department department = departmentRepository.saveAndFlush(
+                Department.builder().name("Payroll Permission Denial").code("PPD").build());
+        Employee employee = createEmployee(
+                department,
+                "Payroll",
+                "Permission",
+                "payroll-permission-denied@example.test",
+                "+254700000391");
+        createEmployeeUser(employee, "payroll-permission-denied@example.test");
+        String token = tokenFor("payroll-permission-denied@example.test");
+
+        mockMvc.perform(get("/api/payroll")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/payroll")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "employeePublicId": "%s",
+                                  "payrollMonth": "2026-12"
+                                }
+                                """.formatted(employee.getPublicId())))
+                .andExpect(status().isForbidden());
     }
 
     private Employee createEmployee(
