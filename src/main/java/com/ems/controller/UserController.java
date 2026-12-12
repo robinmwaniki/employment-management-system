@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
@@ -40,6 +41,11 @@ public class UserController {
     public UserResponse create(@Valid @RequestBody UserRequest request) {
 
         return systemUserService.createUser(request);
+    }
+
+    @GetMapping("/public/{publicId}")
+    public UserResponse getByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.getUserByPublicId(publicId);
     }
 
     @PutMapping("/{id}")
