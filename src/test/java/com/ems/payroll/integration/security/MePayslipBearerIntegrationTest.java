@@ -105,6 +105,25 @@ class MePayslipBearerIntegrationTest {
         verify(pdfService).generatePayslip(ownPayroll.getId());
         clearInvocations(pdfService);
 
+        mockMvc.perform(get("/api/me/payroll/public/{payrollPublicId}/payslip", ownPayroll.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("payslip-owner@example.test")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\\"Payslip-" + ownPayroll.getPublicId() + ".pdf\\""))
+                .andExpect(content().bytes(PDF_BYTES));
+
+        verify(pdfService).generatePayslip(ownPayroll.getId());
+        clearInvocations(pdfService);
+
+        mockMvc.perform(get("/api/me/payroll/public/{payrollPublicId}/payslip", otherPayroll.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("payslip-owner@example.test")))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(pdfService);
+
         mockMvc.perform(get("/api/me/payroll/{payrollId}/payslip", otherPayroll.getId())
                         .header(HttpHeaders.AUTHORIZATION,
                                 "Bearer " + tokenFor("payslip-owner@example.test")))
