@@ -71,6 +71,20 @@ public class AccessAdministrationController {
         return accessAdministrationService.updateRole(id, request);
     }
 
+    @DeleteMapping("/bundles/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public void deleteBundle(@PathVariable Long id) {
+        accessAdministrationService.deleteBundle(id);
+    }
+
+    @DeleteMapping("/roles/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public void deleteRole(@PathVariable Long id) {
+        accessAdministrationService.deleteRole(id);
+    }
+
     @GetMapping("/users/{userPublicId}/roles")
     @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessRoleResponse> getUserRoles(@PathVariable UUID userPublicId) {

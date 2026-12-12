@@ -162,6 +162,42 @@ class AccessAdministrationServiceTest {
     }
 
     @Test
+    void rejectsDeletionOfBuiltInBundle() {
+        AccessBundle bundle = new AccessBundle();
+        bundle.setCode("EMPLOYEE_SELF_SERVICE");
+        bundle.setBuiltIn(true);
+        when(accessBundleRepository.findWithPermissionsById(5L))
+                .thenReturn(Optional.of(bundle));
+
+        assertThrows(IllegalArgumentException.class, () -> service.deleteBundle(5L));
+    }
+
+    @Test
+    void rejectsDeletionOfBundleStillAssignedToARole() {
+        AccessBundle bundle = new AccessBundle();
+        bundle.setCode("CUSTOM_BUNDLE");
+        bundle.setBuiltIn(false);
+        when(accessBundleRepository.findWithPermissionsById(5L))
+                .thenReturn(Optional.of(bundle));
+        when(accessRoleRepository.isBundleAssignedToRole(5L)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () -> service.deleteBundle(5L));
+    }
+
+    @Test
+    void rejectsDeletionOfRoleStillAssignedToAUser() {
+        AccessRole role = new AccessRole();
+        role.setCode("CUSTOM_ROLE");
+        role.setBuiltIn(false);
+        role.setBundles(Set.of());
+        when(accessRoleRepository.findWithBundlesById(8L))
+                .thenReturn(Optional.of(role));
+        when(userRepository.isAccessRoleAssignedToUser(8L)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () -> service.deleteRole(8L));
+    }
+
+    @Test
     void rejectsUnknownUserWhenReadingRoleAssignments() {
         UUID publicId = UUID.randomUUID();
         when(userRepository.findWithAccessControlByPublicId(publicId))
