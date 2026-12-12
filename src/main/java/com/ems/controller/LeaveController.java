@@ -17,7 +17,7 @@ public class LeaveController {
 
     private final LeaveService leaveService;
 
-    @PreAuthorize("hasAuthority('leave.create')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.create')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveResponse applyLeave(
@@ -26,7 +26,7 @@ public class LeaveController {
         return leaveService.applyLeave(request);
     }
 
-    @PreAuthorize("hasAuthority('leave.read')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.read')")
     @GetMapping
     public Page<LeaveResponse> getAllLeaves(
 
@@ -37,7 +37,7 @@ public class LeaveController {
         return leaveService.getAllLeaves(page, size);
     }
 
-    @PreAuthorize("hasAuthority('leave.read')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.read')")
     @GetMapping("/{id}")
     public LeaveResponse getLeaveById(
             @PathVariable Long id) {
@@ -45,7 +45,7 @@ public class LeaveController {
         return leaveService.getLeaveById(id);
     }
 
-    @PreAuthorize("hasAuthority('leave.approve')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.approve')")
     @PutMapping("/{id}/approve")
     public LeaveResponse approveLeave(
             @PathVariable Long id) {
@@ -53,7 +53,7 @@ public class LeaveController {
         return leaveService.approveLeave(id);
     }
 
-    @PreAuthorize("hasAuthority('leave.approve')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.approve')")
     @PutMapping("/{id}/reject")
     public LeaveResponse rejectLeave(
             @PathVariable Long id) {
@@ -61,7 +61,7 @@ public class LeaveController {
         return leaveService.rejectLeave(id);
     }
 
-    @PreAuthorize("hasAuthority('leave.manage')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.manage')")
     @PutMapping("/{id}/cancel")
     public LeaveResponse cancelLeave(
             @PathVariable Long id) {
@@ -70,7 +70,7 @@ public class LeaveController {
     }
 
     @GetMapping("/employee/public/{employeePublicId}")
-    @PreAuthorize("hasAuthority('leave.read')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.read')")
     public Page<LeaveResponse> getEmployeeLeavesByPublicId(
             @PathVariable java.util.UUID employeePublicId,
             @RequestParam(defaultValue = "0") int page,
@@ -78,25 +78,25 @@ public class LeaveController {
         return leaveService.getEmployeeLeavesByPublicId(employeePublicId, page, size);
     }
 
-    @PreAuthorize("hasAuthority('leave.read')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.read')")
     @GetMapping("/public/{publicId}")
     public LeaveResponse getLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.getLeaveByPublicId(publicId);
     }
 
-    @PreAuthorize("hasAuthority('leave.approve')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.approve')")
     @PutMapping("/public/{publicId}/approve")
     public LeaveResponse approveLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.approveLeaveByPublicId(publicId);
     }
 
-    @PreAuthorize("hasAuthority('leave.approve')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.approve')")
     @PutMapping("/public/{publicId}/reject")
     public LeaveResponse rejectLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.rejectLeaveByPublicId(publicId);
     }
 
-    @PreAuthorize("hasAuthority('leave.manage')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('leave.manage')")
     @PutMapping("/public/{publicId}/cancel")
     public LeaveResponse cancelLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.cancelLeaveByPublicId(publicId);
