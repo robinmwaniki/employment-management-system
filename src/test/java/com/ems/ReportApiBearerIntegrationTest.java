@@ -138,7 +138,7 @@ class ReportApiBearerIntegrationTest {
     private StatutoryRemittanceReportResponse statutoryReport() {
         BigDecimal amount = new BigDecimal("1250.00");
         CompanyProfileResponse company = new CompanyProfileResponse(
-                "Acme, Kenya Ltd", "P051234567A", "NSSF-EMP-1", "SHA-EMP-1",
+                java.util.UUID.randomUUID(), "Acme, Kenya Ltd", "P051234567A", "NSSF-EMP-1", "SHA-EMP-1",
                 "Nairobi", "+254700000000", "payroll@example.test");
         var employee = new StatutoryRemittanceReportResponse.EmployeeLine(
                 42L, "Amina, Wanjiku", "A123456789Z", "NSSF-42", "SHA-42",

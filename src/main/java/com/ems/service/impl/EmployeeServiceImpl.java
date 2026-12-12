@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -60,6 +61,21 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override @Transactional(readOnly = true)
     public EmployeeResponse getEmployeeById(Long id) { return EmployeeMapper.toResponse(findEmployee(id)); }
 
+    @Override @Transactional(readOnly = true)
+    public EmployeeResponse getEmployeeByPublicId(UUID publicId) {
+        Employee employee = employeeRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return EmployeeMapper.toResponse(employee);
+    }
+
+    @Override
+    public EmployeeResponse updateEmployee(UUID publicId, EmployeeRequest request) {
+        Long internalId = employeeRepository.findByPublicId(publicId)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return updateEmployee(internalId, request);
+    }
+
     @Override
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = findEmployee(id);
@@ -93,6 +109,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setPhoneNumber(request.getPhoneNumber().trim());
         systemLogService.saveLog("System", "EMPLOYEE", "UPDATE PROFILE", "Employee updated their own contact details");
         return EmployeeMapper.toResponse(employee);
+    }
+
+    @Override
+    public void deleteEmployee(UUID publicId) {
+        Long internalId = employeeRepository.findByPublicId(publicId)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        deleteEmployee(internalId);
     }
 
     @Override

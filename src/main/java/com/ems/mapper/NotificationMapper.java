@@ -10,6 +10,7 @@ public class NotificationMapper {
 
         return NotificationResponse.builder()
                 .id(notification.getId())
+                .publicId(notification.getPublicId())
                 .title(notification.getTitle())
                 .message(notification.getMessage())
                 .read(notification.isRead())

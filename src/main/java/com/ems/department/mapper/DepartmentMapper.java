@@ -19,6 +19,7 @@ public final class DepartmentMapper {
     public static DepartmentResponse toResponse(Department department) {
         return DepartmentResponse.builder()
                 .id(department.getId())
+                .publicId(department.getPublicId())
                 .name(department.getName())
                 .code(department.getCode())
                 .build();

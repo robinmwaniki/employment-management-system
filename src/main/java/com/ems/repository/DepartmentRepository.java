@@ -6,6 +6,7 @@ import org.springframework.data.repository.NoRepositoryBean;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Temporary compatibility contract for integrations and tests during the
@@ -16,6 +17,8 @@ import java.util.Optional;
 public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
     Optional<Department> findByName(String name);
+
+    Optional<Department> findByPublicId(UUID publicId);
 
     Optional<Department> findByCode(String code);
 

@@ -56,12 +56,14 @@ public class AuthController {
 
         MeResponse.MeResponseBuilder builder = MeResponse.builder()
                 .userId(user.getId())
+                .userPublicId(user.getPublicId())
                 .username(user.getUsername())
                 .role(user.getRole().name());
 
         if (user.getEmployee() != null) {
             builder
                     .employeeId(user.getEmployee().getId())
+                    .employeePublicId(user.getEmployee().getPublicId())
                     .firstName(user.getEmployee().getFirstName())
                     .lastName(user.getEmployee().getLastName())
                     .profilePhoto(user.getEmployee().getProfilePhoto());

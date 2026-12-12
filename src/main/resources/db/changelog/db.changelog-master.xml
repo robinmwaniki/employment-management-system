@@ -41,4 +41,5 @@
     <include file="db/changelog/changes/007-statutory-employee-and-company-details.xml"/>
     <include file="db/changelog/changes/008-access-bundles-and-permissions.xml"/>
     <include file="db/changelog/changes/009-extend-domain-permission-catalogue.xml"/>
+    <include file="db/changelog/changes/010-stable-public-uuid-identifiers.xml"/>
 </databaseChangeLog>

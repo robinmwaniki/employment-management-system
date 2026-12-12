@@ -3,6 +3,7 @@ package com.ems.dto.response;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -12,6 +13,8 @@ import java.time.LocalDateTime;
 public class SystemLogResponse {
 
     private Long id;
+
+    private UUID publicId;
 
     private String username;
 
