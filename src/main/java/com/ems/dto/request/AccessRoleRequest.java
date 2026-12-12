@@ -16,4 +16,8 @@ public record AccessRoleRequest(
         @Size(max = 500) String description,
         Set<Long> bundleIds,
         Set<UUID> bundlePublicIds) {
+
+    public AccessRoleRequest(String code, String name, String description, Set<Long> bundleIds) {
+        this(code, name, description, bundleIds, Set.of());
+    }
 }
