@@ -48,6 +48,16 @@ public class AttendanceController {
         return attendanceService.getAttendanceById(id);
     }
 
+
+    @GetMapping("/employee/public/{employeePublicId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.read')")
+    public Page<AttendanceResponse> getEmployeeAttendanceByPublicId(
+            @PathVariable java.util.UUID employeePublicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return attendanceService.getEmployeeAttendanceByPublicId(employeePublicId, page, size);
+    }
+
     @GetMapping("/public/{publicId}")
     public AttendanceResponse getAttendanceByPublicId(@PathVariable java.util.UUID publicId) {
         return attendanceService.getAttendanceByPublicId(publicId);
