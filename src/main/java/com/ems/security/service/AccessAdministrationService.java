@@ -94,6 +94,7 @@ public class AccessAdministrationService {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
         requireCustom(bundle.isBuiltIn(), "Built-in access bundles cannot be modified.");
+        requireBundleNotAssignedToCurrentActor(bundle);
         requireSameCode(bundle.getCode(), request.code());
 
         Set<String> before = permissionCodes(bundle.getPermissions());
@@ -134,6 +135,7 @@ public class AccessAdministrationService {
         AccessRole role = accessRoleRepository.findWithBundlesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
         requireCustom(role.isBuiltIn(), "Built-in access roles cannot be modified.");
+        requireNotAssignedToCurrentActor(role);
         requireSameCode(role.getCode(), request.code());
 
         Set<String> before = bundleCodes(role.getBundles());
@@ -215,6 +217,37 @@ public class AccessAdministrationService {
         if (bundles.stream().anyMatch(bundle -> ADMINISTRATOR_BUNDLE.equals(bundle.getCode()))) {
             throw new IllegalArgumentException(
                     "The full administrator bundle can only belong to the built-in administrator role.");
+        }
+    }
+
+
+    private User currentActor() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getName() == null) {
+            return null;
+        }
+        return userRepository.findWithAccessControlByUsername(authentication.getName())
+                .orElse(null);
+    }
+
+    private void requireNotAssignedToCurrentActor(AccessRole role) {
+        User actor = currentActor();
+        if (actor != null && actor.getAccessRoles().stream()
+                .anyMatch(assigned -> role.getId().equals(assigned.getId()))) {
+            throw new IllegalArgumentException("Administrators cannot modify a role assigned to themselves.");
+        }
+    }
+
+    private void requireBundleNotAssignedToCurrentActor(AccessBundle bundle) {
+        User actor = currentActor();
+        if (actor == null) {
+            return;
+        }
+        boolean assignedToActor = actor.getAccessRoles().stream()
+                .flatMap(role -> role.getBundles().stream())
+                .anyMatch(assigned -> bundle.getId().equals(assigned.getId()));
+        if (assignedToActor) {
+            throw new IllegalArgumentException("Administrators cannot modify a bundle assigned to themselves.");
         }
     }
 
