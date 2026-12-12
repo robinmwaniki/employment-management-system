@@ -89,3 +89,7 @@ The leave workflow uses a pessimistic employee-row lock for both numeric and UUI
 - Complete gateway/frontend caller migration remains follow-up work.
 
 Employee, department and user UUID routes are documented in the main API README.
+
+## Full resource inventory
+
+See [API_PUBLIC_UUID_INVENTORY.md](API_PUBLIC_UUID_INVENTORY.md) for the controller/entity audit, resources that still expose numeric identifiers, and the remaining migration and test work.
