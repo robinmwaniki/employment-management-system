@@ -22,7 +22,8 @@ flowchart TD
 ```
 
 - Frontend: [ems_frontend](https://github.com/robinmwaniki/ems_frontend)
-- Gateway implementation and configuration: [gateway/README.md](gateway/README.md)
+- In-repository gateway implementation notes: [gateway/README.md](gateway/README.md)
+- Separately maintained gateway repository: [ems-gateway](https://github.com/robinmwaniki/ems-gateway)
 - Current delivery record: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 - External testing and release gates: [docs/RELEASE_READINESS_73_83_85.md](docs/RELEASE_READINESS_73_83_85.md)
 - Database migration and cutover procedure: [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)
