@@ -160,7 +160,7 @@ class MeControllerPayslipOwnershipTest {
         var response = meController.downloadMyPayslipByPublicId(authentication, payrollPublicId);
 
         assertEquals(200, response.getStatusCode().value());
-        assertEquals("attachment; filename=\\\"Payslip-" + payrollPublicId + ".pdf\\\"",
+        assertEquals("attachment; filename=\"Payslip-" + payrollPublicId + ".pdf\"",
                 response.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION));
         assertArrayEquals(bytes, response.getBody());
         verify(payrollService).getEmployeePayroll(employeeId, payrollPublicId);
