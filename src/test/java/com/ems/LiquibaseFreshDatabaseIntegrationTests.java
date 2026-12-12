@@ -116,6 +116,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
                     'departments_public_id_key',
                     'employees_public_id_key',
                     'users_public_id_key',
+                    'attendance_public_id_key',
                     'announcement_public_id_key',
                     'leave_requests_public_id_key',
                     'notifications_public_id_key',
