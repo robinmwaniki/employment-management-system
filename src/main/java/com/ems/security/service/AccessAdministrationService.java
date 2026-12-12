@@ -381,7 +381,7 @@ public class AccessAdministrationService {
     private AccessRoleResponse toRoleResponse(AccessRole role) {
         Set<AccessBundle> bundles = role.getBundles();
         return new AccessRoleResponse(
-                role.getId(), role.getPublicId(), role.getCode(), role.getName(),
+                role.getId(), role.getPublicId(), role.getCode(), role.getName(), role.getDescription(),
                 role.isBuiltIn(),
                 bundles.stream().map(AccessBundle::getId).collect(Collectors.toCollection(TreeSet::new)),
                 bundles.stream().map(AccessBundle::getPublicId).collect(Collectors.toCollection(TreeSet::new)),
