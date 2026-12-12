@@ -19,6 +19,8 @@ public interface PayrollService {
 
     Page<PayrollResponse> getEmployeePayrolls(Long employeeId, int page, int size);
 
+    Page<PayrollResponse> getEmployeePayrolls(UUID employeePublicId, int page, int size);
+
     PayrollResponse updatePayroll(Long id, PayrollRequest request);
     PayrollResponse getEmployeePayroll(Long employeeId, Long payrollId);
     void deletePayroll(Long id);
