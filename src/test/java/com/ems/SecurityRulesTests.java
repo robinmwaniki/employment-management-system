@@ -477,4 +477,21 @@ class SecurityRulesTests {
         mockMvc.perform(get("/system-logs")).andExpect(status().isForbidden());
         mockMvc.perform(get("/dashboard")).andExpect(status().isForbidden());
     }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void employeeCannotCheckOutAttendanceThroughLegacyEmployeeIdRoute() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/attendance/check-out/999999"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "attendance.manage"})
+    void explicitAttendanceManagerPermissionCanReachLegacyCheckOutRoute() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/attendance/check-out/999999"))
+                .andExpect(status().isNotFound());
+    }
+
 }
