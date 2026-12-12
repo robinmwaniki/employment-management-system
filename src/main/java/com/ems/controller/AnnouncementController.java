@@ -2,12 +2,14 @@ package com.ems.controller;
 
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.dto.response.AnnouncementResponse;
+import com.ems.exception.ResourceNotFoundException;
 import com.ems.service.interfaces.AnnouncementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 @RestController
@@ -38,8 +42,23 @@ public class AnnouncementController {
     }
 
     @GetMapping("/public/{publicId}")
-    public AnnouncementResponse getByPublicId(@PathVariable UUID publicId) {
-        return announcementService.getAnnouncementByPublicId(publicId);
+    public AnnouncementResponse getByPublicId(
+            Authentication authentication,
+            @PathVariable UUID publicId) {
+        AnnouncementResponse announcement = announcementService.getAnnouncementByPublicId(publicId);
+        boolean employee = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_EMPLOYEE".equals(authority.getAuthority()));
+        if (employee) {
+            LocalDate today = LocalDate.now(ZoneId.of("Africa/Nairobi"));
+            boolean notYetPublished = announcement.getPublishDate() != null
+                    && announcement.getPublishDate().isAfter(today);
+            boolean expired = announcement.getExpiryDate() != null
+                    && announcement.getExpiryDate().isBefore(today);
+            if (notYetPublished || expired) {
+                throw new ResourceNotFoundException("Announcement not found");
+            }
+        }
+        return announcement;
     }
 
     @GetMapping("/{id}")
