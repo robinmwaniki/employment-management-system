@@ -107,7 +107,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
                 WHERE table_schema = current_schema()
                   AND column_name = 'public_id'
                   AND is_nullable = 'NO'
-                """)).isEqualTo("10");
+                """)).isEqualTo("11");
 
         assertThat(query("""
                 SELECT count(*) FROM pg_constraint
@@ -125,7 +125,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
                     'system_logs_public_id_key',
                     'company_profile_public_id_key'
                   )
-                """)).isEqualTo("10");
+                """)).isEqualTo("11");
 
         assertThat(query("""
                 SELECT count(*) FROM information_schema.columns
