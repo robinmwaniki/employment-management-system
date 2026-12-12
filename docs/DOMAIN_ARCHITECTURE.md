@@ -122,3 +122,32 @@ All PostgreSQL integration tests must remain part of `mvn verify`. Required suit
 - Tests move with the domain and remain discoverable by Maven.
 - `mvn verify` and all CI checks pass.
 - Documentation reflects the actual migrated package map.
+
+
+## Verified current repository baseline (December 2026)
+
+The source tree is currently a hybrid, not yet fully domain-oriented:
+
+- Shared technical-layer packages still exist for `controller`, `dto`, `entity`, `mapper`, `repository`, and `service`.
+- Cross-cutting packages include `config`, `security`, `observability`, `exception`, and `storage`.
+- Domain packages already exist for `employee` and `department`; domain-focused tests also exist for attendance, department, employee, identity, leave, notification, payroll, and performance.
+- A department architecture test already provides a starting point for package-boundary verification.
+- Root-level tests currently cover application bootstrap, migration/cutover, security, reports and cross-domain workflows. Shared Testcontainers setup remains in a root test-support class.
+
+The package map above is the target, not a claim that these migrations are complete. Do not create empty folders simply to match the diagram.
+
+## Additional dependency guardrails
+
+- A domain must not import another domain's Spring Data repository or mutate another domain's aggregate directly.
+- Cross-domain commands go through a narrow application-facing interface; read-only cross-domain data should use an explicit query/projection.
+- Do not move domain-specific behavior into `common` to bypass a dependency decision.
+- Keep controller authorization and service-level ownership invariants intact during package moves.
+- Keep storage-provider implementations and filesystem/object-store configuration outside business domains; domains depend on the storage port only.
+
+## Migration sequencing detail
+
+Use the existing department package and architecture test as the first reference point. Review and strengthen it before moving another domain. Complete the employee package boundary next, then move attendance and leave separately. Payroll and performance follow as separate changes because of their financial and permission-sensitive behavior. Notification and announcement follow after recipient scoping is verified. Identity/access remain isolated from ordinary business domains.
+
+Every package-move PR must include a before/after package inventory, preserve API and database behavior, move the relevant tests in the same change, and pass the full Maven/PostgreSQL Testcontainers suite plus the production Docker image build. Keep schema, authorization-policy and business-rule changes in separate PRs.
+
+This document is an architecture plan; issue #133 remains open until a domain is migrated end-to-end and the remaining domains are incrementally completed.
