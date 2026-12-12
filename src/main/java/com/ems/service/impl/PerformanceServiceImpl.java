@@ -67,11 +67,7 @@ public class PerformanceServiceImpl
                                 new ResourceNotFoundException(
                                         "Performance review not found"));
 
-        Employee employee = employeeRepository.findById(
-                        request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         review.setEmployee(employee);
         review.setReviewDate(request.getReviewDate());

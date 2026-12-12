@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -76,6 +77,45 @@ class EmployeeServiceImplTest {
         assertEquals("Engineering", response.getDepartmentName());
         verify(systemLogService).saveLog(
                 "HR Admin", "ADMIN", "CREATE EMPLOYEE", "Created employee Jane Doe");
+    }
+
+    @Test
+    void createEmployee_resolvesDepartmentByPublicUuid() {
+        UUID departmentPublicId = UUID.randomUUID();
+        EmployeeRequest request = employeeRequest();
+        request.setDepartmentId(null);
+        request.setDepartmentPublicId(departmentPublicId);
+
+        when(employeeRepository.existsByEmail(request.getEmail())).thenReturn(false);
+        when(employeeRepository.existsByPhoneNumber(request.getPhoneNumber())).thenReturn(false);
+        when(departmentRepository.findByPublicId(departmentPublicId)).thenReturn(Optional.of(department));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(invocation -> {
+            Employee employee = invocation.getArgument(0);
+            employee.setId(10L);
+            return employee;
+        });
+
+        EmployeeResponse response = employeeService.createEmployee(request);
+
+        assertEquals(3L, response.getDepartmentId());
+        verify(departmentRepository).findByPublicId(departmentPublicId);
+        verify(departmentRepository, never()).findById(any());
+    }
+
+    @Test
+    void createEmployee_rejectsBothDepartmentIdentifiers() {
+        EmployeeRequest request = employeeRequest();
+        request.setDepartmentPublicId(UUID.randomUUID());
+
+        when(employeeRepository.existsByEmail(request.getEmail())).thenReturn(false);
+        when(employeeRepository.existsByPhoneNumber(request.getPhoneNumber())).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> employeeService.createEmployee(request));
+
+        verify(departmentRepository, never()).findById(any());
+        verify(departmentRepository, never()).findByPublicId(any());
+        verify(employeeRepository, never()).save(any(Employee.class));
     }
 
     @Test

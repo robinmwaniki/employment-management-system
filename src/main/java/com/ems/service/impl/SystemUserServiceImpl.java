@@ -32,9 +32,7 @@ public class SystemUserServiceImpl implements UserService {
     @Override
     public UserResponse createUser(UserRequest request) {
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Username already exists.");
@@ -73,9 +71,7 @@ public class SystemUserServiceImpl implements UserService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         user.setEmployee(employee);
         user.setUsername(request.getUsername());
@@ -179,4 +175,18 @@ public class SystemUserServiceImpl implements UserService {
                 userRepository.save(user));
     }
 
+    private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
+        if (employeeId != null && employeePublicId != null) {
+            throw new IllegalArgumentException("Provide either employeeId or employeePublicId, not both.");
+        }
+        if (employeeId == null && employeePublicId == null) {
+            throw new IllegalArgumentException("An employee identifier is required.");
+        }
+        if (employeeId != null) {
+            return employeeRepository.findById(employeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        }
+        return employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+    }
 }
