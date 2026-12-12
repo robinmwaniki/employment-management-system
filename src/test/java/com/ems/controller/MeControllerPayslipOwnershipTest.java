@@ -2,6 +2,7 @@ package com.ems.controller;
 
 import com.ems.entity.Employee;
 import com.ems.entity.User;
+import com.ems.dto.response.PayrollResponse;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.AnnouncementService;
@@ -23,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -139,6 +141,46 @@ class MeControllerPayslipOwnershipTest {
                 () -> meController.downloadMyPayslip(authentication, 501L));
 
         verifyNoInteractions(payrollService, pdfService);
+    }
+
+    @Test
+    void employeeCanDownloadOwnPayslipByPublicId() {
+        Long employeeId = 10L;
+        Long payrollId = 501L;
+        UUID payrollPublicId = UUID.randomUUID();
+        Authentication authentication = authenticationFor("employee.user");
+        User user = User.builder().username("employee.user")
+                .employee(Employee.builder().id(employeeId).build()).build();
+        when(userRepository.findByUsername("employee.user")).thenReturn(Optional.of(user));
+        when(payrollService.getEmployeePayroll(employeeId, payrollPublicId))
+                .thenReturn(PayrollResponse.builder().id(payrollId).build());
+        byte[] bytes = new byte[] {'%', 'P', 'D', 'F'};
+        when(pdfService.generatePayslip(payrollId)).thenReturn(bytes);
+
+        var response = meController.downloadMyPayslipByPublicId(authentication, payrollPublicId);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals("attachment; filename=\"Payslip-" + payrollPublicId + ".pdf\"",
+                response.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION));
+        assertArrayEquals(bytes, response.getBody());
+        verify(payrollService).getEmployeePayroll(employeeId, payrollPublicId);
+        verify(pdfService).generatePayslip(payrollId);
+    }
+
+    @Test
+    void employeeCannotDownloadAnotherEmployeesPayslipByPublicId() {
+        Long employeeId = 10L;
+        UUID payrollPublicId = UUID.randomUUID();
+        Authentication authentication = authenticationFor("employee.user");
+        User user = User.builder().username("employee.user")
+                .employee(Employee.builder().id(employeeId).build()).build();
+        when(userRepository.findByUsername("employee.user")).thenReturn(Optional.of(user));
+        when(payrollService.getEmployeePayroll(employeeId, payrollPublicId))
+                .thenThrow(new ResourceNotFoundException("Payroll does not belong to this employee."));
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> meController.downloadMyPayslipByPublicId(authentication, payrollPublicId));
+        verifyNoInteractions(pdfService);
     }
 
     private Authentication authenticationFor(String username) {
