@@ -20,4 +20,8 @@ public class UserRequest {
 
     private Role role;
 
+    @AssertTrue(message = "Provide exactly one of employeeId or employeePublicId.")
+    public boolean isEmployeeIdentifierValid() {
+        return (employeeId == null) != (employeePublicId == null);
+    }
 }
