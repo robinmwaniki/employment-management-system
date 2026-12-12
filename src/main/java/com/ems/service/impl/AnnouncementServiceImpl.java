@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +49,14 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     @Transactional(readOnly = true)
     public AnnouncementResponse getAnnouncementById(Long id) {
         return AnnouncementMapper.toResponse(findAnnouncement(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AnnouncementResponse getAnnouncementByPublicId(UUID publicId) {
+        Announcement announcement = repository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Announcement not found"));
+        return AnnouncementMapper.toResponse(announcement);
     }
 
     @Override
