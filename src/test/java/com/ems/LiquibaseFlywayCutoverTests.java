@@ -102,6 +102,24 @@ class LiquibaseFlywayCutoverTests {
                 .isEqualTo("0");
     }
 
+    @Test
+    void laterSuccessfulFlywayV8AlsoBlocksCutover() throws Exception {
+        createFlywayHistory(false);
+        try (Connection connection = connection();
+             Statement statement = connection.createStatement()) {
+            statement.execute("""
+                    INSERT INTO flyway_schema_history (installed_rank, version, success)
+                    VALUES (8, '8', true)
+                    """);
+        }
+
+        assertThatThrownBy(this::runLiquibase)
+                .isInstanceOf(LiquibaseException.class);
+        assertThat(query("SELECT count(*) FROM databasechangelog "
+                + "WHERE id = 'flyway-v7-cutover-guard'"))
+                .isEqualTo("0");
+    }
+
     private void createFlywayHistory(boolean includeFailedV8) throws Exception {
         try (Connection connection = connection();
              Statement statement = connection.createStatement()) {
