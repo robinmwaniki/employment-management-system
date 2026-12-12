@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/departments")
@@ -35,6 +36,12 @@ public class DepartmentController {
     @GetMapping("/{id}")
     public DepartmentResponse getDepartmentById(@PathVariable Long id) {
         return departmentService.getDepartmentById(id);
+    }
+
+    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
+    @GetMapping("/public/{publicId}")
+    public DepartmentResponse getDepartmentByPublicId(@PathVariable UUID publicId) {
+        return departmentService.getDepartmentByPublicId(publicId);
     }
 
     @PreAuthorize("hasAuthority('department.update')")
