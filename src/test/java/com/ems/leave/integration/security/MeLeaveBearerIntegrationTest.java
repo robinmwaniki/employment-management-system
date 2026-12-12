@@ -2,6 +2,7 @@ package com.ems.leave.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 
+import com.ems.entity.AccessRole;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.entity.LeaveRequestEntity;
@@ -9,6 +10,7 @@ import com.ems.entity.LeaveStatus;
 import com.ems.entity.LeaveType;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
@@ -29,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -58,6 +61,9 @@ class MeLeaveBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleRepository accessRoleRepository;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -159,6 +165,7 @@ class MeLeaveBearerIntegrationTest {
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_ADMIN)
                 .enabled(true)
+                .accessRoles(Set.of(accessRoleRepository.findByCode("ROLE_ADMIN").orElseThrow()))
                 .build());
 
         String requestBody = """
@@ -197,6 +204,7 @@ class MeLeaveBearerIntegrationTest {
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_ADMIN)
                 .enabled(true)
+                .accessRoles(Set.of(accessRoleRepository.findByCode("ROLE_ADMIN").orElseThrow()))
                 .build());
 
         String requestBody = """
