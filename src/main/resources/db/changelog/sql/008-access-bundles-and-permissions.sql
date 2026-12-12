@@ -94,7 +94,7 @@ JOIN permissions p ON p.code IN (
     'employee.read', 'employee.create', 'employee.update',
     'department.read', 'department.create', 'department.update',
     'attendance.read', 'attendance.manage',
-    'leave.read', 'leave.create', 'leave.approve', 'leave.manage',
+    'leave.read', 'leave.approve', 'leave.manage',
     'payroll.read', 'payroll.generate',
     'reports.read'
 )
