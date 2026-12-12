@@ -55,9 +55,9 @@ class LiquibaseFreshDatabaseIntegrationTests {
         }
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
-                .isEqualTo("9");
+                .isEqualTo("10");
         assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'EXECUTED'"))
-                .isEqualTo("9");
+                .isEqualTo("10");
 
         assertTableExists("departments");
         assertTableExists("employees");
@@ -73,7 +73,16 @@ class LiquibaseFreshDatabaseIntegrationTests {
         assertTableExists("access_roles");
         assertTableExists("user_access_roles");
 
-        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("31");
+        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("40");
+        assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
+                + "(SELECT id FROM access_bundles WHERE code = 'ADMINISTRATOR_FULL_ACCESS')"))
+                .isEqualTo("40");
+        assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
+                + "(SELECT id FROM access_bundles WHERE code = 'HR_OPERATIONS')"))
+                .isEqualTo("21");
+        assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
+                + "(SELECT id FROM access_bundles WHERE code = 'EMPLOYEE_SELF_SERVICE')"))
+                .isEqualTo("8");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
         assertThat(query("SELECT count(*) FROM access_role_bundles")).isEqualTo("3");
 

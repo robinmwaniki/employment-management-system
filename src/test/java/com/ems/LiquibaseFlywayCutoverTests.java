@@ -84,10 +84,10 @@ class LiquibaseFlywayCutoverTests {
         // All seven SQL changesets were recorded as MARK_RAN, not executed.
         assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'MARK_RAN'"))
                 .isEqualTo("7");
-        assertThat(query("SELECT count(*) FROM databasechangelog")).isEqualTo("9");
+        assertThat(query("SELECT count(*) FROM databasechangelog")).isEqualTo("10");
 
         // New post-cutover changesets execute against the existing V7 schema.
-        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("31");
+        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("40");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
 
         // The sentinel remains, and V1 was not replayed against this Flyway DB.
