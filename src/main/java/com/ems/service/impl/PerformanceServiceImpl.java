@@ -144,6 +144,19 @@ public class PerformanceServiceImpl
                 .map(PerformanceMapper::toResponse);
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PerformanceResponse> getEmployeeReviews(
+            UUID employeePublicId, int page, int size) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        Pageable pageable = PageRequest.of(page, size);
+        return performanceRepository.findByEmployee(employee, pageable)
+                .map(PerformanceMapper::toResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public PerformanceResponse getReviewByPublicId(java.util.UUID publicId) {
