@@ -71,6 +71,14 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    public AttendanceResponse checkOutByPublicId(UUID employeePublicId) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        return checkOut(employee.getId());
+    }
+
+    @Override
     public AttendanceResponse checkOut(Long employeeId) {
 
         Employee employee = employeeRepository.findById(employeeId)

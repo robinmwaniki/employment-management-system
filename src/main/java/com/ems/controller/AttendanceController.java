@@ -31,6 +31,13 @@ public class AttendanceController {
         return attendanceService.checkOut(employeeId);
     }
 
+    @PutMapping("/check-out/public/{employeePublicId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.manage')")
+    public AttendanceResponse checkOutByPublicId(
+            @PathVariable java.util.UUID employeePublicId) {
+        return attendanceService.checkOutByPublicId(employeePublicId);
+    }
+
     @GetMapping
     public Page<AttendanceResponse> getAllAttendance(
 
