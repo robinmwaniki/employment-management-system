@@ -6,12 +6,17 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Data
 @Builder
 public class LeaveResponse {
 
     private Long id;
+
+    private UUID publicId;
+
+    private UUID employeePublicId;
 
     private Long employeeId;
 
