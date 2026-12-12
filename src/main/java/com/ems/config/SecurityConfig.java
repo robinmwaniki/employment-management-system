@@ -119,13 +119,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/me", "/api/auth/change-password", "/api/me/**").authenticated()
                         .requestMatchers("/api/departments", "/api/departments/**").authenticated()
                         .requestMatchers("/api/access/**").authenticated()
+                        // System-log access is governed by the audit.read method-level permission.
+                        .requestMatchers("/api/system-logs/**").authenticated()
                         // Domain controllers enforce fine-grained authorities at method level.
                         .requestMatchers(
                                 "/api/attendance/**",
                                 "/api/leaves/**",
                                 "/api/payroll/**",
                                 "/api/employees/**",
-                                "/api/performance/**"
+                                "/api/performance/**",
+                                "/api/system-logs/**"
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
                         .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")

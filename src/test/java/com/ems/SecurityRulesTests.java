@@ -470,6 +470,27 @@ class SecurityRulesTests {
     }
 
     @Test
+    @WithMockUser(authorities = {"ROLE_ADMIN", "audit.read"})
+    void administratorWithAuditPermissionCanReadSystemLogs() throws Exception {
+        mockMvc.perform(get("/api/system-logs"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "HR_MANAGER")
+    void hrManagerWithoutAuditPermissionCannotReadSystemLogs() throws Exception {
+        mockMvc.perform(get("/api/system-logs"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "audit.read"})
+    void customAuditReaderCanReadSystemLogsWithoutAdministratorRole() throws Exception {
+        mockMvc.perform(get("/api/system-logs"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @WithMockUser(roles = "HR_MANAGER")
     void authenticatedUsersCannotAccessLegacyHtmlRoutes() throws Exception {
 
