@@ -218,6 +218,20 @@ public class MeController {
      * Generates a payslip only after verifying that the requested payroll
      * record belongs to the employee identified by the authenticated token.
      */
+    @GetMapping("/payroll/public/{payrollPublicId}/payslip")
+    public ResponseEntity<byte[]> downloadMyPayslipByPublicId(
+            Authentication authentication,
+            @PathVariable UUID payrollPublicId) {
+        Long employeeId = currentEmployeeId(authentication);
+        PayrollResponse payroll = payrollService.getEmployeePayroll(employeeId, payrollPublicId);
+        byte[] pdf = pdfService.generatePayslip(payroll.getId());
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(ContentDisposition.attachment()
+                .filename("Payslip-" + payrollPublicId + ".pdf").build());
+        return ResponseEntity.ok().headers(headers).body(pdf);
+    }
+
     @GetMapping("/payroll/{payrollId}/payslip")
     public ResponseEntity<byte[]> downloadMyPayslip(
             Authentication authentication,
