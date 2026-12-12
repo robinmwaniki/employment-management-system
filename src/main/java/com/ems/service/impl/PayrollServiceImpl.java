@@ -250,6 +250,18 @@ public class PayrollServiceImpl implements PayrollService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public PayrollResponse getEmployeePayroll(Long employeeId, UUID payrollPublicId) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+        Payroll payroll = findPayrollByPublicId(payrollPublicId);
+        if (!payroll.getEmployee().getId().equals(employee.getId())) {
+            throw new ResourceNotFoundException("Payroll does not belong to this employee.");
+        }
+        return PayrollMapper.toResponse(payroll);
+    }
+
+    @Override
 @Transactional(readOnly = true)
 public Page<PayrollResponse> getEmployeePayrolls(
         Long employeeId,
