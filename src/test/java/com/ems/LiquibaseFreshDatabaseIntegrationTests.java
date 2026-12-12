@@ -55,9 +55,9 @@ class LiquibaseFreshDatabaseIntegrationTests {
         }
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
-                .isEqualTo("10");
-        assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'EXECUTED'"))
-                .isEqualTo("10");
+                .isEqualTo("11");
+        assertThat(query("undefined"))
+                .isEqualTo("11");
 
         assertTableExists("departments");
         assertTableExists("employees");
@@ -101,6 +101,31 @@ class LiquibaseFreshDatabaseIntegrationTests {
                     'uq_payroll_employee_month'
                   )
                 """)).isEqualTo("2");
+
+        assertThat(query("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND column_name = 'public_id'
+                  AND is_nullable = 'NO'
+                """)).isEqualTo("11");
+
+        assertThat(query("""
+                SELECT count(*) FROM pg_constraint
+                WHERE connamespace = current_schema()::regnamespace
+                  AND conname IN (
+                    'departments_public_id_key',
+                    'employees_public_id_key',
+                    'users_public_id_key',
+                    'attendance_public_id_key',
+                    'announcement_public_id_key',
+                    'leave_requests_public_id_key',
+                    'notifications_public_id_key',
+                    'payroll_public_id_key',
+                    'performance_reviews_public_id_key',
+                    'system_logs_public_id_key',
+                    'company_profile_public_id_key'
+                  )
+                """)).isEqualTo("11");
 
         assertThat(query("""
                 SELECT count(*) FROM information_schema.columns

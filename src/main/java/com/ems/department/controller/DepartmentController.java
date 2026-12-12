@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/departments")
@@ -37,12 +38,33 @@ public class DepartmentController {
         return departmentService.getDepartmentById(id);
     }
 
+    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
+    @GetMapping("/public/{publicId}")
+    public DepartmentResponse getDepartmentByPublicId(@PathVariable UUID publicId) {
+        return departmentService.getDepartmentByPublicId(publicId);
+    }
+
     @PreAuthorize("hasAuthority('department.update')")
     @PutMapping("/{id}")
     public DepartmentResponse updateDepartment(
             @PathVariable Long id,
             @Valid @RequestBody DepartmentRequest request) {
         return departmentService.updateDepartment(id, request);
+    }
+
+    @PreAuthorize("hasAuthority('department.update')")
+    @PutMapping("/public/{publicId}")
+    public DepartmentResponse updateDepartmentByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody DepartmentRequest request) {
+        return departmentService.updateDepartment(publicId, request);
+    }
+
+    @PreAuthorize("hasAuthority('department.delete')")
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDepartmentByPublicId(@PathVariable UUID publicId) {
+        departmentService.deleteDepartment(publicId);
     }
 
     @PreAuthorize("hasAuthority('department.delete')")

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
@@ -40,6 +41,34 @@ public class UserController {
     public UserResponse create(@Valid @RequestBody UserRequest request) {
 
         return systemUserService.createUser(request);
+    }
+
+    @GetMapping("/public/{publicId}")
+    public UserResponse getByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.getUserByPublicId(publicId);
+    }
+
+    @PutMapping("/public/{publicId}")
+    public UserResponse updateByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody UserRequest request) {
+        return systemUserService.updateUser(publicId, request);
+    }
+
+    @PostMapping("/public/{publicId}/enable")
+    public UserResponse enableByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.enableUser(publicId);
+    }
+
+    @PostMapping("/public/{publicId}/disable")
+    public UserResponse disableByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.disableUser(publicId);
+    }
+
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteByPublicId(@PathVariable UUID publicId) {
+        systemUserService.deleteUser(publicId);
     }
 
     @PutMapping("/{id}")

@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -54,12 +55,33 @@ public class EmployeeController {
         return employeeService.getEmployeeById(id);
     }
 
+    @PreAuthorize("hasAuthority('employee.read')")
+    @GetMapping("/public/{publicId}")
+    public EmployeeResponse getEmployeeByPublicId(@PathVariable UUID publicId) {
+        return employeeService.getEmployeeByPublicId(publicId);
+    }
+
     @PreAuthorize("hasAuthority('employee.update')")
     @PutMapping("/{id}")
     public EmployeeResponse updateEmployee(
             @PathVariable Long id,
             @Valid @RequestBody EmployeeRequest request) {
         return employeeService.updateEmployee(id, request);
+    }
+
+    @PreAuthorize("hasAuthority('employee.update')")
+    @PutMapping("/public/{publicId}")
+    public EmployeeResponse updateEmployeeByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody EmployeeRequest request) {
+        return employeeService.updateEmployee(publicId, request);
+    }
+
+    @PreAuthorize("hasAuthority('employee.delete')")
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEmployeeByPublicId(@PathVariable UUID publicId) {
+        employeeService.deleteEmployee(publicId);
     }
 
     @PreAuthorize("hasAuthority('employee.delete')")
