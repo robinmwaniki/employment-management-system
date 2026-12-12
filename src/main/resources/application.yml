@@ -137,3 +137,13 @@ cors:
 ems:
   company:
     name: ${EMS_COMPANY_NAME:Data Integrated}
+  storage:
+    # Keep PostgreSQL photo rows as the default until an explicit migration is performed.
+    provider: ${EMS_STORAGE_PROVIDER:database}
+    migrate-database-photos: ${EMS_STORAGE_MIGRATE_DATABASE_PHOTOS:false}
+    local:
+      directory: ${EMS_STORAGE_LOCAL_DIRECTORY:./var/ems-storage}
+    s3:
+      bucket: ${EMS_STORAGE_S3_BUCKET:}
+      region: ${AWS_REGION:af-south-1}
+      endpoint: ${EMS_STORAGE_S3_ENDPOINT:}
