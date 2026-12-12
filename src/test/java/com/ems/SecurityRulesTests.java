@@ -188,6 +188,45 @@ class SecurityRulesTests {
 
     @Test
     @WithMockUser(roles = "EMPLOYEE")
+    void employeeCannotAccessStaffPerformanceEndpoints() throws Exception {
+        mockMvc.perform(get("/api/performance"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/performance/1"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/performance/employee/1"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/performance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/performance/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/performance/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "performance.read", "performance.create", "performance.update"})
+    void hrManagerCanReadPerformanceButCannotDeleteReviews() throws Exception {
+        mockMvc.perform(get("/api/performance"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/performance/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
     void employeeCannotCreateUpdateOrDeleteStaffEmployeeRecords() throws Exception {
 
         mockMvc.perform(post("/api/employees")
