@@ -292,7 +292,12 @@ class MeAttendanceBearerIntegrationTest {
         Employee employee = createEmployee(
                 department, "Permission", "Denied",
                 "attendance-permission-denied@example.test", "+254700000191");
-        createEmployeeUser(employee, "attendance-permission-denied@example.test");
+        userRepository.saveAndFlush(User.builder()
+                .username("attendance-permission-denied@example.test")
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_HR_MANAGER)
+                .enabled(true)
+                .build());
         String token = tokenFor("attendance-permission-denied@example.test");
 
         mockMvc.perform(get("/api/attendance")
