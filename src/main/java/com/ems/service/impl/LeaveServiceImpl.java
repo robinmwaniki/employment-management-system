@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -35,10 +36,7 @@ public class LeaveServiceImpl implements LeaveService {
     @Override
     public LeaveResponse applyLeave(LeaveRequest request) {
 
-        Employee employee = employeeRepository.findByIdForUpdate(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + request.getEmployeeId()));
+        Employee employee = resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId());
 
         if (request.getEndDate().isBefore(request.getStartDate())) {
             throw new IllegalArgumentException(
