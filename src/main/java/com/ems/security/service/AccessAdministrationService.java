@@ -70,6 +70,13 @@ public class AccessAdministrationService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public AccessBundleResponse getBundle(UUID publicId) {
+        return accessBundleRepository.findWithPermissionsByPublicId(publicId)
+                .map(this::toBundleResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+    }
+
     public AccessBundleResponse createBundle(AccessBundleRequest request) {
         if (accessBundleRepository.existsByCode(request.code())) {
             throw new DuplicateResourceException("Access bundle code already exists.");
@@ -119,6 +126,13 @@ public class AccessAdministrationService {
                         + "; permissions before=" + before
                         + "; after=" + permissionCodes(permissions));
         return toBundleResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public AccessRoleResponse getRole(UUID publicId) {
+        return accessRoleRepository.findWithBundlesByPublicId(publicId)
+                .map(this::toRoleResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
     }
 
     public AccessRoleResponse createRole(AccessRoleRequest request) {
