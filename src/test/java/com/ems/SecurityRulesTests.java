@@ -477,4 +477,35 @@ class SecurityRulesTests {
         mockMvc.perform(get("/system-logs")).andExpect(status().isForbidden());
         mockMvc.perform(get("/dashboard")).andExpect(status().isForbidden());
     }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "announcement.read"})
+    void employeeWithAnnouncementReadPermissionCanListAnnouncements() throws Exception {
+        mockMvc.perform(get("/api/announcements"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void employeeWithoutAnnouncementReadPermissionCannotListAnnouncements() throws Exception {
+        mockMvc.perform(get("/api/announcements"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "HR_MANAGER")
+    void hrManagerWithoutAnnouncementManagePermissionCannotDeleteAnnouncements() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/announcements/999999"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "announcement.manage"})
+    void customRoleWithAnnouncementManagePermissionCanReachDeleteOperation() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/announcements/999999"))
+                .andExpect(status().isNotFound());
+    }
+
 }
