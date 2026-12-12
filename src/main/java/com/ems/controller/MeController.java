@@ -44,6 +44,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Self-service endpoints for the signed-in employee.
@@ -257,6 +258,12 @@ public class MeController {
 
         return notificationService.getUnreadCountForEmployee(
                 currentEmployeeId(authentication));
+    }
+
+    @PostMapping("/notifications/public/{publicId}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markReadByPublicId(Authentication authentication, @PathVariable UUID publicId) {
+        notificationService.markAsReadForEmployeeByPublicId(publicId, currentEmployeeId(authentication));
     }
 
     @PostMapping("/notifications/{id}/read")
