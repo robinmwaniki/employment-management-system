@@ -23,6 +23,7 @@ public interface PayrollService {
 
     PayrollResponse updatePayroll(Long id, PayrollRequest request);
     PayrollResponse getEmployeePayroll(Long employeeId, Long payrollId);
+    PayrollResponse getEmployeePayroll(Long employeeId, UUID payrollPublicId);
     void deletePayroll(Long id);
 
     PayrollResponse getPayrollByPublicId(UUID publicId);
