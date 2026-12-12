@@ -285,6 +285,29 @@ class MeAttendanceBearerIntegrationTest {
                 .andExpect(jsonPath("$.checkOutTime").isNotEmpty());
     }
 
+    @Test
+    @Transactional
+    void employeeWithoutStaffAttendancePermissionsIsDeniedStaffEndpoints() throws Exception {
+        Department department = createDepartment("Attendance Permission Denial", "APD");
+        Employee employee = createEmployee(
+                department, "Permission", "Denied",
+                "attendance-permission-denied@example.test", "+254700000191");
+        createEmployeeUser(employee, "attendance-permission-denied@example.test");
+        String token = tokenFor("attendance-permission-denied@example.test");
+
+        mockMvc.perform(get("/api/attendance")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/attendance/check-in")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"employeePublicId": "%s"}
+                                """.formatted(employee.getPublicId())))
+                .andExpect(status().isForbidden());
+    }
+
     private Department createDepartment(String name, String code) {
         return departmentRepository.saveAndFlush(
                 Department.builder().name(name).code(code).build());
