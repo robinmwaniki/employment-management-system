@@ -69,6 +69,34 @@ class AccessAdministrationServiceTest {
     }
 
     @Test
+    void rejectsChangesToBuiltInBundlesResolvedByPublicUuid() {
+        UUID publicId = UUID.randomUUID();
+        AccessBundle bundle = new AccessBundle();
+        bundle.setCode("EMPLOYEE_SELF_SERVICE");
+        bundle.setBuiltIn(true);
+        when(accessBundleRepository.findWithPermissionsByPublicId(publicId))
+                .thenReturn(Optional.of(bundle));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateBundle(publicId, new AccessBundleRequest(
+                        "EMPLOYEE_SELF_SERVICE", "Changed", null, Set.of("employee.self.read"))));
+    }
+
+    @Test
+    void rejectsChangesToBuiltInRolesResolvedByPublicUuid() {
+        UUID publicId = UUID.randomUUID();
+        AccessRole role = new AccessRole();
+        role.setCode("ROLE_ADMIN");
+        role.setBuiltIn(true);
+        when(accessRoleRepository.findWithBundlesByPublicId(publicId))
+                .thenReturn(Optional.of(role));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateRole(publicId, new AccessRoleRequest(
+                        "ROLE_ADMIN", "Changed", null, Set.of(1L))));
+    }
+
+    @Test
     void rejectsChangesToBuiltInRoles() {
         AccessRole role = new AccessRole();
         role.setCode("ROLE_ADMIN");
