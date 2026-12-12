@@ -162,4 +162,13 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         return AttendanceMapper.toResponse(attendance);
     }
+    @Override
+    @Transactional(readOnly = true)
+    public AttendanceResponse getAttendanceByPublicId(java.util.UUID publicId) {
+        Attendance attendance = attendanceRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Attendance not found with public id: " + publicId));
+        return AttendanceMapper.toResponse(attendance);
+    }
+
 }
