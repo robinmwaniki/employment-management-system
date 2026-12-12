@@ -61,4 +61,24 @@ public class LeaveController {
 
         return leaveService.cancelLeave(id);
     }
+    @GetMapping("/public/{publicId}")
+    public LeaveResponse getLeaveByPublicId(@PathVariable java.util.UUID publicId) {
+        return leaveService.getLeaveByPublicId(publicId);
+    }
+
+    @PutMapping("/public/{publicId}/approve")
+    public LeaveResponse approveLeaveByPublicId(@PathVariable java.util.UUID publicId) {
+        return leaveService.approveLeaveByPublicId(publicId);
+    }
+
+    @PutMapping("/public/{publicId}/reject")
+    public LeaveResponse rejectLeaveByPublicId(@PathVariable java.util.UUID publicId) {
+        return leaveService.rejectLeaveByPublicId(publicId);
+    }
+
+    @PutMapping("/public/{publicId}/cancel")
+    public LeaveResponse cancelLeaveByPublicId(@PathVariable java.util.UUID publicId) {
+        return leaveService.cancelLeaveByPublicId(publicId);
+    }
+
 }
