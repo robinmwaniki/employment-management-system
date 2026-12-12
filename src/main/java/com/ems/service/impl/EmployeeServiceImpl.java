@@ -69,6 +69,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public EmployeeResponse updateEmployee(UUID publicId, EmployeeRequest request) {
+        Long internalId = employeeRepository.findByPublicId(publicId)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return updateEmployee(internalId, request);
+    }
+
+    @Override
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = findEmployee(id);
         Department department = departmentRepository.findById(request.getDepartmentId())
@@ -101,6 +109,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setPhoneNumber(request.getPhoneNumber().trim());
         systemLogService.saveLog("System", "EMPLOYEE", "UPDATE PROFILE", "Employee updated their own contact details");
         return EmployeeMapper.toResponse(employee);
+    }
+
+    @Override
+    public void deleteEmployee(UUID publicId) {
+        Long internalId = employeeRepository.findByPublicId(publicId)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        deleteEmployee(internalId);
     }
 
     @Override
