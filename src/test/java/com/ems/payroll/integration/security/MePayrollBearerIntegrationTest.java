@@ -115,7 +115,12 @@ class MePayrollBearerIntegrationTest {
                 "Permission",
                 "payroll-permission-denied@example.test",
                 "+254700000391");
-        createEmployeeUser(employee, "payroll-permission-denied@example.test");
+        userRepository.saveAndFlush(User.builder()
+                .username("payroll-permission-denied@example.test")
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_HR_MANAGER)
+                .enabled(true)
+                .build());
         String token = tokenFor("payroll-permission-denied@example.test");
 
         mockMvc.perform(get("/api/payroll")
