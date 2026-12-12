@@ -61,6 +61,13 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override @Transactional(readOnly = true)
     public EmployeeResponse getEmployeeById(Long id) { return EmployeeMapper.toResponse(findEmployee(id)); }
 
+    @Override @Transactional(readOnly = true)
+    public EmployeeResponse getEmployeeByPublicId(UUID publicId) {
+        Employee employee = employeeRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return EmployeeMapper.toResponse(employee);
+    }
+
     @Override
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = findEmployee(id);
