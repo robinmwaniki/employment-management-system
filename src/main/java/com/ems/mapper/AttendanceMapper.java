@@ -36,6 +36,8 @@ public class AttendanceMapper {
 
         return AttendanceResponse.builder()
                 .id(attendance.getId())
+                .publicId(attendance.getPublicId())
+                .employeePublicId(attendance.getEmployee().getPublicId())
                 .employeeId(attendance.getEmployee().getId())
                 .employeeName(
                         attendance.getEmployee().getFirstName()
