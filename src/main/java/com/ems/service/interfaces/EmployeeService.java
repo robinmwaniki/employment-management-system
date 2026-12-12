@@ -4,6 +4,7 @@ import com.ems.employee.dto.request.EmployeeRequest;
 import com.ems.dto.request.ProfileUpdateRequest;
 import com.ems.employee.dto.response.EmployeeResponse;
 import org.springframework.data.domain.Page;
+import java.util.UUID;
 
 public interface EmployeeService {
 
@@ -14,6 +15,8 @@ public interface EmployeeService {
     Page<EmployeeResponse> searchEmployees(String keyword, int page, int size);
 
     EmployeeResponse getEmployeeById(Long id);
+
+    EmployeeResponse getEmployeeByPublicId(UUID publicId);
 
     EmployeeResponse updateEmployee(Long id, EmployeeRequest request);
 
