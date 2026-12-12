@@ -115,6 +115,20 @@ The Compose stack starts PostgreSQL, the backend, Redis and the gateway. Check t
 
 The backend also supports environment-based Hikari pool sizing and tracing settings. See `application.yml` and the deployment configuration for the complete list. When the `prod` profile starts, automated validation rejects missing database/JWT settings, weak or development JWT keys, local database URLs, non-HTTPS CORS origins and enabled Swagger. See [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md). Supply production secrets through the host's secret manager, not source control or frontend build variables.
 
+## Public resource identifiers
+
+Externally addressable Employee, Department and User resources expose an immutable `publicId` UUID. The internal numeric primary keys and foreign-key relationships remain unchanged for this compatibility phase. UUID-based endpoints are available alongside the legacy numeric routes:
+
+| Resource | UUID lookup | UUID update | UUID delete |
+| --- | --- | --- | --- |
+| Employee | `GET /api/employees/public/{publicId}` | `PUT /api/employees/public/{publicId}` | `DELETE /api/employees/public/{publicId}` |
+| Department | `GET /api/departments/public/{publicId}` | `PUT /api/departments/public/{publicId}` | `DELETE /api/departments/public/{publicId}` |
+| User | `GET /api/users/public/{publicId}` | `PUT /api/users/public/{publicId}` | `DELETE /api/users/public/{publicId}` |
+
+User enable/disable actions also accept `POST /api/users/public/{publicId}/enable` and `POST /api/users/public/{publicId}/disable`. The signed-in identity response (`GET /api/auth/me`) includes `userPublicId` and, when linked, `employeePublicId`.
+
+The Liquibase UUID changeset backfills existing rows, enforces unique non-null UUID values and supplies database defaults for new rows. It does not replace numeric primary keys or foreign keys. Existing numeric routes and response `id` fields remain during the transition; clients should migrate to `publicId` and the UUID routes before a later compatibility-removal release. UUIDs are identifiers, not authentication secrets or authorization credentials. Invalid UUID path values are rejected by request binding.
+ 
 ## Database migrations
 
 Liquibase is the only active schema migration engine. Changesets are under `src/main/resources/db/changelog/`; the master changelog is `db.changelog-master.xml`. Hibernate uses `ddl-auto: validate` and must not create or update the schema.
