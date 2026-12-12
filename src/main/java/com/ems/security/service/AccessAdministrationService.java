@@ -153,6 +153,36 @@ public class AccessAdministrationService {
         return toRoleResponse(saved);
     }
 
+    public void deleteBundle(Long id) {
+        AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+        requireCustom(bundle.isBuiltIn(), "Built-in access bundles cannot be deleted.");
+        if (accessRoleRepository.isBundleAssignedToRole(id)) {
+            throw new IllegalArgumentException("Remove this bundle from all roles before deleting it.");
+        }
+
+        String code = bundle.getCode();
+        Set<String> permissions = permissionCodes(bundle.getPermissions());
+        accessBundleRepository.delete(bundle);
+        systemLogService.saveLog(null, null, "DELETE ACCESS BUNDLE",
+                "Deleted bundle " + code + "; permissions=" + permissions);
+    }
+
+    public void deleteRole(Long id) {
+        AccessRole role = accessRoleRepository.findWithBundlesById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
+        requireCustom(role.isBuiltIn(), "Built-in access roles cannot be deleted.");
+        if (userRepository.isAccessRoleAssignedToUser(id)) {
+            throw new IllegalArgumentException("Remove this role from all users before deleting it.");
+        }
+
+        String code = role.getCode();
+        Set<String> bundles = bundleCodes(role.getBundles());
+        accessRoleRepository.delete(role);
+        systemLogService.saveLog(null, null, "DELETE ACCESS ROLE",
+                "Deleted role " + code + "; bundles=" + bundles);
+    }
+
     @Transactional(readOnly = true)
     public List<AccessRoleResponse> getUserRoles(UUID userPublicId) {
         User user = userRepository.findWithAccessControlByPublicId(userPublicId)
