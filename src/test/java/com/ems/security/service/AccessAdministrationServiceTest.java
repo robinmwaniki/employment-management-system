@@ -115,6 +115,53 @@ class AccessAdministrationServiceTest {
     }
 
     @Test
+    void preventsAdministratorsFromEditingARoleAssignedToThemselves() {
+        AccessRole role = new AccessRole();
+        role.setId(9L);
+        role.setCode("CUSTOM_ROLE");
+        role.setBuiltIn(false);
+        role.setBundles(Set.of());
+        when(accessRoleRepository.findWithBundlesById(9L)).thenReturn(Optional.of(role));
+        User actor = User.builder()
+                .username("admin@example.test")
+                .accessRoles(Set.of(role))
+                .build();
+        when(userRepository.findWithAccessControlByUsername("admin@example.test"))
+                .thenReturn(Optional.of(actor));
+        authenticateAsAdmin();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateRole(9L, new AccessRoleRequest(
+                        "CUSTOM_ROLE", "Updated", null, Set.of(1L))));
+    }
+
+    @Test
+    void preventsAdministratorsFromEditingABundleAssignedToTheirOwnRole() {
+        AccessBundle bundle = new AccessBundle();
+        bundle.setId(4L);
+        bundle.setCode("CUSTOM_BUNDLE");
+        bundle.setBuiltIn(false);
+        AccessRole role = new AccessRole();
+        role.setId(9L);
+        role.setCode("CUSTOM_ROLE");
+        role.setBuiltIn(false);
+        role.setBundles(Set.of(bundle));
+        when(accessBundleRepository.findWithPermissionsById(4L))
+                .thenReturn(Optional.of(bundle));
+        User actor = User.builder()
+                .username("admin@example.test")
+                .accessRoles(Set.of(role))
+                .build();
+        when(userRepository.findWithAccessControlByUsername("admin@example.test"))
+                .thenReturn(Optional.of(actor));
+        authenticateAsAdmin();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateBundle(4L, new AccessBundleRequest(
+                        "CUSTOM_BUNDLE", "Updated", null, Set.of("employee.read"))));
+    }
+
+    @Test
     void rejectsUnknownUserForRoleAssignment() {
         UUID publicId = UUID.randomUUID();
         when(userRepository.findWithAccessControlByPublicId(publicId))
@@ -122,5 +169,13 @@ class AccessAdministrationServiceTest {
 
         assertThrows(ResourceNotFoundException.class,
                 () -> service.assignCustomRoles(publicId, Set.of()));
+    }
+
+    private void authenticateAsAdmin() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(
+                        "admin@example.test",
+                        "not-used",
+                        List.of(new SimpleGrantedAuthority("access.manage"))));
     }
 }
