@@ -268,4 +268,32 @@ public class LeaveServiceImpl implements LeaveService {
 
         return LeaveMapper.toResponse(saved);
     }
+    @Override
+    @Transactional(readOnly = true)
+    public LeaveResponse getLeaveByPublicId(java.util.UUID publicId) {
+        LeaveRequestEntity leave = findLeaveByPublicId(publicId);
+        return LeaveMapper.toResponse(leave);
+    }
+
+    @Override
+    public LeaveResponse approveLeaveByPublicId(java.util.UUID publicId) {
+        return approveLeave(findLeaveByPublicId(publicId).getId());
+    }
+
+    @Override
+    public LeaveResponse rejectLeaveByPublicId(java.util.UUID publicId) {
+        return rejectLeave(findLeaveByPublicId(publicId).getId());
+    }
+
+    @Override
+    public LeaveResponse cancelLeaveByPublicId(java.util.UUID publicId) {
+        return cancelLeave(findLeaveByPublicId(publicId).getId());
+    }
+
+    private LeaveRequestEntity findLeaveByPublicId(java.util.UUID publicId) {
+        return leaveRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Leave request not found with public id: " + publicId));
+    }
+
 }

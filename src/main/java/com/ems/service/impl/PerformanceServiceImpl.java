@@ -146,4 +146,28 @@ public class PerformanceServiceImpl
                 .map(PerformanceMapper::toResponse);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PerformanceResponse getReviewByPublicId(java.util.UUID publicId) {
+        PerformanceReview review = findReviewByPublicId(publicId);
+        return PerformanceMapper.toResponse(review);
+    }
+
+    @Override
+    public PerformanceResponse updateReviewByPublicId(
+            java.util.UUID publicId, PerformanceRequest request) {
+        return updateReview(findReviewByPublicId(publicId).getId(), request);
+    }
+
+    @Override
+    public void deleteReviewByPublicId(java.util.UUID publicId) {
+        deleteReview(findReviewByPublicId(publicId).getId());
+    }
+
+    private PerformanceReview findReviewByPublicId(java.util.UUID publicId) {
+        return performanceRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Performance review not found with public id: " + publicId));
+    }
+
 }

@@ -3,6 +3,7 @@ package com.ems.service.interfaces;
 import com.ems.dto.request.AttendanceRequest;
 import com.ems.dto.response.AttendanceResponse;
 import org.springframework.data.domain.Page;
+import java.util.UUID;
 
 public interface AttendanceService {
 
@@ -18,4 +19,6 @@ public interface AttendanceService {
             Long employeeId,
             int page,
             int size);
+    AttendanceResponse getAttendanceByPublicId(UUID publicId);
+
 }

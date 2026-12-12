@@ -48,4 +48,9 @@ public class AttendanceController {
         return attendanceService.getAttendanceById(id);
     }
 
+    @GetMapping("/public/{publicId}")
+    public AttendanceResponse getAttendanceByPublicId(@PathVariable java.util.UUID publicId) {
+        return attendanceService.getAttendanceByPublicId(publicId);
+    }
+
 }

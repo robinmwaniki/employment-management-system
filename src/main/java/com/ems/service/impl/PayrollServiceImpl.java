@@ -273,4 +273,27 @@ public Page<PayrollResponse> getEmployeePayrolls(
 }
 
 
+    @Override
+    @Transactional(readOnly = true)
+    public PayrollResponse getPayrollByPublicId(java.util.UUID publicId) {
+        Payroll payroll = findPayrollByPublicId(publicId);
+        return PayrollMapper.toResponse(payroll);
+    }
+
+    @Override
+    public PayrollResponse updatePayrollByPublicId(java.util.UUID publicId, PayrollRequest request) {
+        return updatePayroll(findPayrollByPublicId(publicId).getId(), request);
+    }
+
+    @Override
+    public void deletePayrollByPublicId(java.util.UUID publicId) {
+        deletePayroll(findPayrollByPublicId(publicId).getId());
+    }
+
+    private Payroll findPayrollByPublicId(java.util.UUID publicId) {
+        return payrollRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Payroll not found with public id: " + publicId));
+    }
+
 }

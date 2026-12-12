@@ -76,4 +76,24 @@ public class PerformanceController {
 
         performanceService.deleteReview(id);
     }
+    @PreAuthorize("hasAuthority('performance.read')")
+    @GetMapping("/public/{publicId}")
+    public PerformanceResponse getReviewByPublicId(@PathVariable java.util.UUID publicId) {
+        return performanceService.getReviewByPublicId(publicId);
+    }
+
+    @PreAuthorize("hasAuthority('performance.update')")
+    @PutMapping("/public/{publicId}")
+    public PerformanceResponse updateReviewByPublicId(
+            @PathVariable java.util.UUID publicId,
+            @RequestBody PerformanceRequest request) {
+        return performanceService.updateReviewByPublicId(publicId, request);
+    }
+
+    @PreAuthorize("hasAuthority('performance.delete')")
+    @DeleteMapping("/public/{publicId}")
+    public void deleteReviewByPublicId(@PathVariable java.util.UUID publicId) {
+        performanceService.deleteReviewByPublicId(publicId);
+    }
+
 }
