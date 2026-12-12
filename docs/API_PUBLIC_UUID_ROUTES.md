@@ -1,8 +1,8 @@
-# Public UUID resource routes
+# Public UUID resource routes and request references
 
-Public UUIDs are stable resource identifiers, not credentials. Existing numeric routes remain available for compatibility while clients migrate.
+Public UUIDs are stable resource identifiers, not credentials. Existing numeric routes and request fields remain available for compatibility while clients migrate.
 
-## UUID routes added
+## UUID routes
 
 | Domain | Method | Route | Permission / behavior |
 |---|---|---|---|
@@ -18,14 +18,37 @@ Public UUIDs are stable resource identifiers, not credentials. Existing numeric 
 | Performance | PUT | `/api/performance/public/{publicId}` | `performance.update` |
 | Performance | DELETE | `/api/performance/public/{publicId}` | `performance.delete` |
 
-The UUID path parameter must be a valid UUID. Malformed UUID path values are rejected by Spring MVC as a bad request; unknown valid UUIDs use the existing resource-not-found response handler.
+Malformed UUID path values are rejected by Spring MVC as a bad request; unknown valid UUIDs use the existing resource-not-found response handler.
+
+## Employee references in request payloads
+
+Attendance, leave, payroll and performance request payloads accept either:
+
+- `employeePublicId`: the stable public UUID; or
+- `employeeId`: the legacy numeric identifier.
+
+Exactly one identifier must be supplied. Supplying both or neither is rejected with a bad-request response. Numeric request payloads remain compatible with existing clients.
+
+Example:
+
+```json
+{
+  "employeePublicId": "6f5f6a1c-5d6a-4c25-9db0-6dbbfa9d2a2c",
+  "leaveType": "ANNUAL",
+  "startDate": "2026-12-20",
+  "endDate": "2026-12-22",
+  "reason": "Annual leave"
+}
+```
+
+The leave workflow uses a pessimistic employee-row lock for both numeric and UUID lookups, preserving the existing concurrent date-overlap protection.
 
 ## Compatibility and security
 
-- Existing numeric routes and internal BIGINT primary/foreign keys are unchanged.
+- Existing numeric routes, request fields and internal BIGINT primary/foreign keys are unchanged.
 - UUID lookups use the unique `public_id` database column.
-- Mutating UUID routes delegate to the same service operations as the numeric routes, preserving validation, state transitions, notifications, logging and permission checks.
-- Performance UUID routes carry the same explicit permission annotations as their numeric counterparts.
+- Mutating UUID routes delegate to the same service operations as numeric routes, preserving validation, state transitions, notifications, logging and permission checks.
 - Public UUIDs are identifiers only; they must never be treated as authentication tokens or authorization grants.
+- Employee-scoped list operations and complete gateway/frontend caller migration remain follow-up work.
 
-This route inventory covers attendance, leave, payroll and performance resource detail/mutation operations. Employee, department and user UUID routes are documented in the main API README. Employee-scoped list operations and request payload identifiers remain follow-up compatibility work.
+Employee, department and user UUID routes are documented in the main API README.
