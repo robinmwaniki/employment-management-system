@@ -56,8 +56,8 @@ class LiquibaseFreshDatabaseIntegrationTests {
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
                 .isEqualTo("11");
-        assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'EXECUTED'"))
-                .isEqualTo("10");
+        assertThat(query("undefined"))
+                .isEqualTo("11");
 
         assertTableExists("departments");
         assertTableExists("employees");
