@@ -187,7 +187,7 @@ public class AccessAdministrationService {
 
     private void deleteBundleEntity(AccessBundle bundle) {
         requireCustom(bundle.isBuiltIn(), "Built-in access bundles cannot be deleted.");
-        if (accessRoleRepository.isBundleAssignedToRole(id)) {
+        if (accessRoleRepository.isBundleAssignedToRole(bundle.getId())) {
             throw new IllegalArgumentException("Remove this bundle from all roles before deleting it.");
         }
 
@@ -212,7 +212,7 @@ public class AccessAdministrationService {
 
     private void deleteRoleEntity(AccessRole role) {
         requireCustom(role.isBuiltIn(), "Built-in access roles cannot be deleted.");
-        if (userRepository.isAccessRoleAssignedToUser(id)) {
+        if (userRepository.isAccessRoleAssignedToUser(role.getId())) {
             throw new IllegalArgumentException("Remove this role from all users before deleting it.");
         }
 
