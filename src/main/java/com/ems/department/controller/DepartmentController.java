@@ -18,26 +18,26 @@ public class DepartmentController {
 
     private final DepartmentService departmentService;
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('department.create')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DepartmentResponse createDepartment(@Valid @RequestBody DepartmentRequest request) {
         return departmentService.createDepartment(request);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER','EMPLOYEE')")
+    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
     @GetMapping
     public List<DepartmentResponse> getAllDepartments() {
         return departmentService.getAllDepartments();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER','EMPLOYEE')")
+    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
     @GetMapping("/{id}")
     public DepartmentResponse getDepartmentById(@PathVariable Long id) {
         return departmentService.getDepartmentById(id);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('department.update')")
     @PutMapping("/{id}")
     public DepartmentResponse updateDepartment(
             @PathVariable Long id,
@@ -45,7 +45,7 @@ public class DepartmentController {
         return departmentService.updateDepartment(id, request);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('department.delete')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDepartment(@PathVariable Long id) {
