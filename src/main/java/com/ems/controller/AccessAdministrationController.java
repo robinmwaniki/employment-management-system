@@ -50,6 +50,20 @@ public class AccessAdministrationController {
         return accessAdministrationService.updateBundle(id, request);
     }
 
+    @PutMapping("/bundles/by-public-id/{publicId}")
+    @PreAuthorize("hasAuthority('access.manage')")
+    public AccessBundleResponse updateBundleByPublicId(@PathVariable UUID publicId,
+            @Valid @RequestBody AccessBundleRequest request) {
+        return accessAdministrationService.updateBundle(publicId, request);
+    }
+
+    @DeleteMapping("/bundles/by-public-id/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public void deleteBundleByPublicId(@PathVariable UUID publicId) {
+        accessAdministrationService.deleteBundle(publicId);
+    }
+
     @GetMapping("/roles")
     @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessRoleResponse> getRoles() {
@@ -69,6 +83,20 @@ public class AccessAdministrationController {
             @PathVariable Long id,
             @Valid @RequestBody AccessRoleRequest request) {
         return accessAdministrationService.updateRole(id, request);
+    }
+
+    @PutMapping("/roles/by-public-id/{publicId}")
+    @PreAuthorize("hasAuthority('access.manage')")
+    public AccessRoleResponse updateRoleByPublicId(@PathVariable UUID publicId,
+            @Valid @RequestBody AccessRoleRequest request) {
+        return accessAdministrationService.updateRole(publicId, request);
+    }
+
+    @DeleteMapping("/roles/by-public-id/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public void deleteRoleByPublicId(@PathVariable UUID publicId) {
+        accessAdministrationService.deleteRole(publicId);
     }
 
     @DeleteMapping("/bundles/{id}")
@@ -97,6 +125,6 @@ public class AccessAdministrationController {
     public void assignCustomRoles(
             @PathVariable UUID userPublicId,
             @Valid @RequestBody AssignAccessRolesRequest request) {
-        accessAdministrationService.assignCustomRoles(userPublicId, request.roleIds());
+        accessAdministrationService.assignCustomRoles(userPublicId, request.roleIds(), request.rolePublicIds());
     }
 }
