@@ -80,7 +80,7 @@ public class AnnouncementController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('announcement.manage')")
     public AnnouncementResponse update(
             @PathVariable Long id,
             @Valid @RequestBody AnnouncementRequest request) {
@@ -90,7 +90,7 @@ public class AnnouncementController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('announcement.manage')")
     public void delete(@PathVariable Long id) {
 
         announcementService.deleteAnnouncement(id);
