@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,10 +37,7 @@ public class PayrollServiceImpl implements PayrollService {
     @Override
     public PayrollResponse generatePayroll(PayrollRequest request) {
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + request.getEmployeeId()));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         payrollRepository.findByEmployeeAndPayrollMonth(
                         employee,
@@ -146,10 +144,7 @@ public class PayrollServiceImpl implements PayrollService {
                         new ResourceNotFoundException(
                                 "Payroll not found"));
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         BigDecimal basicSalary = employee.getSalary();
 
