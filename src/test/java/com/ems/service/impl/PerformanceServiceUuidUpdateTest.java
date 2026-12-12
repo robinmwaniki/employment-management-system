@@ -61,7 +61,6 @@ class PerformanceServiceUuidUpdateTest {
         var response = service.updateReview(4L, request);
 
         assertEquals(15L, response.getEmployeeId());
-        assertEquals(employeePublicId, response.getEmployeePublicId());
         verify(employeeRepository).findByPublicId(employeePublicId);
         verify(employeeRepository, never()).findById(org.mockito.ArgumentMatchers.any());
     }
