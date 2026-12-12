@@ -127,7 +127,8 @@ public class SecurityConfig {
                                 "/api/leaves/**",
                                 "/api/payroll/**",
                                 "/api/employees/**",
-                                "/api/performance/**"
+                                "/api/performance/**",
+                                "/api/system-logs/**"
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
                         .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
