@@ -55,7 +55,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
         }
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
-                .isEqualTo("11");
+                .isEqualTo("12");
         assertThat(query("""
                 SELECT count(DISTINCT table_name) FROM information_schema.columns
                 WHERE table_schema = current_schema()
