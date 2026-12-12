@@ -3,6 +3,7 @@ package com.ems.service.interfaces;
 import com.ems.dto.request.LeaveRequest;
 import com.ems.dto.response.LeaveResponse;
 import org.springframework.data.domain.Page;
+import java.util.UUID;
 
 public interface LeaveService {
 
@@ -29,5 +30,10 @@ public interface LeaveService {
      * request is still pending.
      */
     LeaveResponse cancelOwnLeave(Long leaveId, Long employeeId);
+
+    LeaveResponse getLeaveByPublicId(UUID publicId);
+    LeaveResponse approveLeaveByPublicId(UUID publicId);
+    LeaveResponse rejectLeaveByPublicId(UUID publicId);
+    LeaveResponse cancelLeaveByPublicId(UUID publicId);
 
 }
