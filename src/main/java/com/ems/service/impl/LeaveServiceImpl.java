@@ -294,4 +294,21 @@ public class LeaveServiceImpl implements LeaveService {
                         "Leave request not found with public id: " + publicId));
     }
 
+    private Employee resolveEmployeeForUpdate(Long employeeId, UUID employeePublicId) {
+        if (employeeId != null && employeePublicId != null) {
+            throw new IllegalArgumentException("Provide either employeeId or employeePublicId, not both.");
+        }
+        if (employeeId == null && employeePublicId == null) {
+            throw new IllegalArgumentException("An employee identifier is required.");
+        }
+        if (employeeId != null) {
+            return employeeRepository.findByIdForUpdate(employeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Employee not found with id: " + employeeId));
+        }
+        return employeeRepository.findByPublicIdForUpdate(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+    }
+
 }
