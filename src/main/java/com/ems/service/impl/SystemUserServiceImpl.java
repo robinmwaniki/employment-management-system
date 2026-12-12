@@ -87,6 +87,13 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    public UserResponse getUserByPublicId(UUID publicId) {
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return UserMapper.toResponse(user);
+    }
+
+    @Override
     public UserResponse getUser(Long id) {
 
         User user = userRepository.findById(id)
