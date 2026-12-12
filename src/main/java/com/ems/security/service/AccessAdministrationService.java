@@ -384,6 +384,7 @@ public class AccessAdministrationService {
                 role.getId(), role.getPublicId(), role.getCode(), role.getName(),
                 role.isBuiltIn(),
                 bundles.stream().map(AccessBundle::getId).collect(Collectors.toCollection(TreeSet::new)),
+                bundles.stream().map(AccessBundle::getPublicId).collect(Collectors.toCollection(TreeSet::new)),
                 bundleCodes(bundles));
     }
 }
