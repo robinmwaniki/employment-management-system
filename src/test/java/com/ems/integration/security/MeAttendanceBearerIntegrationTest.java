@@ -2,12 +2,14 @@ package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 
+import com.ems.entity.AccessRole;
 import com.ems.entity.Attendance;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.entity.Payroll;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.AttendanceRepository;
 import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
@@ -32,6 +34,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.Arrays;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -67,6 +70,9 @@ class MeAttendanceBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleRepository accessRoleRepository;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -237,6 +243,45 @@ class MeAttendanceBearerIntegrationTest {
                 .andExpect(jsonPath("$.employeeId")
                         .value(authenticatedEmployee.getId()))
                 .andExpect(jsonPath("$.checkInTime").isNotEmpty())
+                .andExpect(jsonPath("$.checkOutTime").isNotEmpty());
+    }
+
+    @Test
+    @Transactional
+    void staffCanCheckOutAttendanceUsingEmployeePublicUuid() throws Exception {
+
+        Department department = createDepartment(
+                "UUID Attendance Checkout Department", "UACD");
+        Employee employee = createEmployee(
+                department, "UUID", "Checkout",
+                "uuid-checkout@example.test", "+254700000109");
+
+        AccessRole administratorRole = accessRoleRepository.findByCode("ROLE_ADMIN")
+                .orElseThrow();
+        userRepository.saveAndFlush(User.builder()
+                .username("uuid-checkout-admin@example.test")
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_ADMIN)
+                .enabled(true)
+                .accessRoles(Set.of(administratorRole))
+                .build());
+
+        String token = tokenFor("uuid-checkout-admin@example.test");
+
+        mockMvc.perform(post("/api/attendance/check-in")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"employeePublicId": "%s"}
+                                """.formatted(employee.getPublicId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.employeePublicId").value(employee.getPublicId().toString()));
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/attendance/check-out/public/{employeePublicId}", employee.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.employeePublicId").value(employee.getPublicId().toString()))
                 .andExpect(jsonPath("$.checkOutTime").isNotEmpty());
     }
 
