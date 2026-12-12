@@ -1,0 +1,82 @@
+package com.ems.controller;
+
+import com.ems.dto.request.AccessBundleRequest;
+import com.ems.dto.request.AccessRoleRequest;
+import com.ems.dto.request.AssignAccessRolesRequest;
+import com.ems.dto.response.AccessBundleResponse;
+import com.ems.dto.response.AccessRoleResponse;
+import com.ems.dto.response.PermissionResponse;
+import com.ems.security.service.AccessAdministrationService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/access")
+@RequiredArgsConstructor
+public class AccessAdministrationController {
+
+    private final AccessAdministrationService accessAdministrationService;
+
+    @GetMapping("/permissions")
+    @PreAuthorize("hasAuthority('access.read')")
+    public List<PermissionResponse> getPermissions() {
+        return accessAdministrationService.getPermissions();
+    }
+
+    @GetMapping("/bundles")
+    @PreAuthorize("hasAuthority('access.read')")
+    public List<AccessBundleResponse> getBundles() {
+        return accessAdministrationService.getBundles();
+    }
+
+    @PostMapping("/bundles")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public AccessBundleResponse createBundle(@Valid @RequestBody AccessBundleRequest request) {
+        return accessAdministrationService.createBundle(request);
+    }
+
+    @PutMapping("/bundles/{id}")
+    @PreAuthorize("hasAuthority('access.manage')")
+    public AccessBundleResponse updateBundle(
+            @PathVariable Long id,
+            @Valid @RequestBody AccessBundleRequest request) {
+        return accessAdministrationService.updateBundle(id, request);
+    }
+
+    @GetMapping("/roles")
+    @PreAuthorize("hasAuthority('access.read')")
+    public List<AccessRoleResponse> getRoles() {
+        return accessAdministrationService.getRoles();
+    }
+
+    @PostMapping("/roles")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public AccessRoleResponse createRole(@Valid @RequestBody AccessRoleRequest request) {
+        return accessAdministrationService.createRole(request);
+    }
+
+    @PutMapping("/roles/{id}")
+    @PreAuthorize("hasAuthority('access.manage')")
+    public AccessRoleResponse updateRole(
+            @PathVariable Long id,
+            @Valid @RequestBody AccessRoleRequest request) {
+        return accessAdministrationService.updateRole(id, request);
+    }
+
+    @PutMapping("/users/{userPublicId}/roles")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('access.manage')")
+    public void assignCustomRoles(
+            @PathVariable UUID userPublicId,
+            @Valid @RequestBody AssignAccessRolesRequest request) {
+        accessAdministrationService.assignCustomRoles(userPublicId, request.roleIds());
+    }
+}
