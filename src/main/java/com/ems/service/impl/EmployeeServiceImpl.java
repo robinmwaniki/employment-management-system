@@ -31,8 +31,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponse createEmployee(EmployeeRequest request) {
         if (employeeRepository.existsByEmail(request.getEmail())) throw new IllegalArgumentException("Email already exists.");
         if (employeeRepository.existsByPhoneNumber(request.getPhoneNumber())) throw new IllegalArgumentException("Phone number already exists.");
-        Department department = departmentRepository.findById(request.getDepartmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + request.getDepartmentId()));
+        Department department = resolveDepartment(request.getDepartmentId(), request.getDepartmentPublicId());
         Employee employee = Employee.builder()
                 .firstName(request.getFirstName()).lastName(request.getLastName())
                 .email(request.getEmail()).phoneNumber(request.getPhoneNumber())
