@@ -18,6 +18,7 @@ public class PayrollController {
 
     private final PayrollService payrollService;
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.generate')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PayrollResponse generatePayroll(
@@ -26,6 +27,7 @@ public class PayrollController {
         return payrollService.generatePayroll(request);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
     @GetMapping
     public Page<PayrollResponse> getAllPayroll(
             @RequestParam(defaultValue = "0") int page,
@@ -34,6 +36,7 @@ public class PayrollController {
         return payrollService.getAllPayrolls(page, size);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
     @GetMapping("/{id}")
     public PayrollResponse getPayroll(
             @PathVariable Long id) {
@@ -41,6 +44,7 @@ public class PayrollController {
         return payrollService.getPayroll(id);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.manage')")
     @PutMapping("/{id}")
     public PayrollResponse updatePayroll(
             @PathVariable Long id,
@@ -49,6 +53,7 @@ public class PayrollController {
         return payrollService.updatePayroll(id, request);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.manage')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePayroll(@PathVariable Long id) {
@@ -56,6 +61,7 @@ public class PayrollController {
         payrollService.deletePayroll(id);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
     @GetMapping("/employee/{employeeId}")
     public List<PayrollResponse> getEmployeePayrolls(
             @PathVariable Long employeeId) {
@@ -72,11 +78,13 @@ public class PayrollController {
         return payrollService.getEmployeePayrolls(employeePublicId, page, size);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
     @GetMapping("/public/{publicId}")
     public PayrollResponse getPayrollByPublicId(@PathVariable java.util.UUID publicId) {
         return payrollService.getPayrollByPublicId(publicId);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.manage')")
     @PutMapping("/public/{publicId}")
     public PayrollResponse updatePayrollByPublicId(
             @PathVariable java.util.UUID publicId,
@@ -84,6 +92,7 @@ public class PayrollController {
         return payrollService.updatePayrollByPublicId(publicId, request);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.manage')")
     @DeleteMapping("/public/{publicId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePayrollByPublicId(@PathVariable java.util.UUID publicId) {
