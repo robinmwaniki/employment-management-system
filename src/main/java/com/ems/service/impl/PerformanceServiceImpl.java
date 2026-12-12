@@ -17,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -31,11 +33,7 @@ public class PerformanceServiceImpl
     public PerformanceResponse createReview(
             PerformanceRequest request) {
 
-        Employee employee = employeeRepository.findById(
-                        request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         PerformanceReview review = PerformanceReview.builder()
                 .employee(employee)
@@ -168,6 +166,23 @@ public class PerformanceServiceImpl
         return performanceRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Performance review not found with public id: " + publicId));
+    }
+
+    private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
+        if (employeeId != null && employeePublicId != null) {
+            throw new IllegalArgumentException("Provide either employeeId or employeePublicId, not both.");
+        }
+        if (employeeId == null && employeePublicId == null) {
+            throw new IllegalArgumentException("An employee identifier is required.");
+        }
+        if (employeeId != null) {
+            return employeeRepository.findById(employeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Employee not found with id: " + employeeId));
+        }
+        return employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
     }
 
 }

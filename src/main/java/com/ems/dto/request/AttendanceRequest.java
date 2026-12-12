@@ -1,12 +1,14 @@
 package com.ems.dto.request;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import java.util.UUID;
 
 @Data
 public class AttendanceRequest {
 
-    @NotNull(message = "Employee ID is required")
+    /** Legacy numeric identifier retained for compatibility. */
     private Long employeeId;
 
+    private UUID employeePublicId;
 }

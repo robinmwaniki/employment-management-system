@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -35,10 +36,7 @@ public class LeaveServiceImpl implements LeaveService {
     @Override
     public LeaveResponse applyLeave(LeaveRequest request) {
 
-        Employee employee = employeeRepository.findByIdForUpdate(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + request.getEmployeeId()));
+        Employee employee = resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId());
 
         if (request.getEndDate().isBefore(request.getStartDate())) {
             throw new IllegalArgumentException(
@@ -294,6 +292,23 @@ public class LeaveServiceImpl implements LeaveService {
         return leaveRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Leave request not found with public id: " + publicId));
+    }
+
+    private Employee resolveEmployeeForUpdate(Long employeeId, UUID employeePublicId) {
+        if (employeeId != null && employeePublicId != null) {
+            throw new IllegalArgumentException("Provide either employeeId or employeePublicId, not both.");
+        }
+        if (employeeId == null && employeePublicId == null) {
+            throw new IllegalArgumentException("An employee identifier is required.");
+        }
+        if (employeeId != null) {
+            return employeeRepository.findByIdForUpdate(employeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Employee not found with id: " + employeeId));
+        }
+        return employeeRepository.findByPublicIdForUpdate(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
     }
 
 }

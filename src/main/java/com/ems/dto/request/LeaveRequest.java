@@ -6,12 +6,15 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Data
 public class LeaveRequest {
 
-    @NotNull(message = "Employee ID is required")
+    /** Legacy numeric identifier retained for compatibility. */
     private Long employeeId;
+
+    private UUID employeePublicId;
 
     @NotNull(message = "Leave type is required")
     private LeaveType leaveType;

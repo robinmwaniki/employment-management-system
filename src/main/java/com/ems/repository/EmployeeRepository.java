@@ -26,6 +26,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Query("select e from Employee e where e.id = :employeeId")
     Optional<Employee> findByIdForUpdate(@Param("employeeId") Long employeeId);
 
+    /** UUID equivalent of the locked lookup used by leave-period validation. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Employee e where e.publicId = :employeePublicId")
+    Optional<Employee> findByPublicIdForUpdate(@Param("employeePublicId") UUID employeePublicId);
+
     Optional<Employee> findByPhoneNumber(String phoneNumber);
 
     boolean existsByEmail(String email);
