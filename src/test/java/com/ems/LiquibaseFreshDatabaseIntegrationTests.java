@@ -61,7 +61,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
                 WHERE table_schema = current_schema()
                   AND column_name = 'public_id'
                 """))
-                .isEqualTo("11");
+                .isEqualTo("13");
 
         assertTableExists("departments");
         assertTableExists("employees");
@@ -111,7 +111,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
                 WHERE table_schema = current_schema()
                   AND column_name = 'public_id'
                   AND is_nullable = 'NO'
-                """)).isEqualTo("11");
+                """)).isEqualTo("13");
 
         assertThat(query("""
                 SELECT count(*) FROM pg_constraint
@@ -127,9 +127,11 @@ class LiquibaseFreshDatabaseIntegrationTests {
                     'payroll_public_id_key',
                     'performance_reviews_public_id_key',
                     'system_logs_public_id_key',
-                    'company_profile_public_id_key'
+                    'company_profile_public_id_key',
+                    'access_bundles_public_id_key',
+                    'access_roles_public_id_key'
                   )
-                """)).isEqualTo("11");
+                """)).isEqualTo("13");
 
         assertThat(query("""
                 SELECT count(*) FROM information_schema.columns
