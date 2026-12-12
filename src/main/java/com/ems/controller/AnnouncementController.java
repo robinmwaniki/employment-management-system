@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/announcements")
 @RequiredArgsConstructor
@@ -33,6 +35,11 @@ public class AnnouncementController {
             @RequestParam(defaultValue = "10") int size) {
 
         return announcementService.getAllAnnouncements(page, size);
+    }
+
+    @GetMapping("/public/{publicId}")
+    public AnnouncementResponse getByPublicId(@PathVariable UUID publicId) {
+        return announcementService.getAnnouncementByPublicId(publicId);
     }
 
     @GetMapping("/{id}")
