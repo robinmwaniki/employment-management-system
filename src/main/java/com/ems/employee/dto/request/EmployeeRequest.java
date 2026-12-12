@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /** Validated request contract for creating and updating employees. */
 @Data
@@ -16,7 +17,9 @@ public class EmployeeRequest {
     @NotNull(message = "Salary is required")
     @Positive(message = "Salary must be greater than zero") private BigDecimal salary;
     @NotNull(message = "Hire date is required") private LocalDate hireDate;
-    @NotNull(message = "Department ID is required") private Long departmentId;
+    /** Legacy numeric reference retained for compatibility. */
+    private Long departmentId;
+    private UUID departmentPublicId;
 
     // Optional so existing React clients and employee records remain compatible.
     @Size(max = 11, message = "KRA PIN cannot exceed 11 characters") private String kraPin;
