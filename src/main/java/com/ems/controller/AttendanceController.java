@@ -36,7 +36,6 @@ public class AttendanceController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('attendance.manage')")
     @PutMapping("/check-out/public/{employeePublicId}")
-    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER') or hasAuthority('attendance.manage')")
     public AttendanceResponse checkOutByPublicId(
             @PathVariable java.util.UUID employeePublicId) {
         return attendanceService.checkOutByPublicId(employeePublicId);
