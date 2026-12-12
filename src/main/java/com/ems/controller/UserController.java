@@ -48,6 +48,29 @@ public class UserController {
         return systemUserService.getUserByPublicId(publicId);
     }
 
+    @PutMapping("/public/{publicId}")
+    public UserResponse updateByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody UserRequest request) {
+        return systemUserService.updateUser(publicId, request);
+    }
+
+    @PostMapping("/public/{publicId}/enable")
+    public UserResponse enableByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.enableUser(publicId);
+    }
+
+    @PostMapping("/public/{publicId}/disable")
+    public UserResponse disableByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.disableUser(publicId);
+    }
+
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteByPublicId(@PathVariable UUID publicId) {
+        systemUserService.deleteUser(publicId);
+    }
+
     @PutMapping("/{id}")
     public UserResponse update(
             @PathVariable Long id,
