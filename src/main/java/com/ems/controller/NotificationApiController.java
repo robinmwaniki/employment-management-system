@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 import java.util.List;
 
 @RestController
@@ -26,6 +28,13 @@ public class NotificationApiController {
     public List<NotificationResponse> getAll() {
 
         return notificationService.getLatestNotifications();
+    }
+
+    @PostMapping("/public/{publicId}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    public void markReadByPublicId(@PathVariable UUID publicId) {
+        notificationService.markAsReadByPublicId(publicId);
     }
 
     @PostMapping("/{id}/read")

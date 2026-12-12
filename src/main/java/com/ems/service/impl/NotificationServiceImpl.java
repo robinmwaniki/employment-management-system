@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -72,6 +73,13 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    public void markAsReadByPublicId(UUID publicId) {
+        Notification notification = notificationRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
+        notification.setRead(true);
+    }
+
+    @Override
     public void markAllAsRead() {
 
         notificationRepository.markAllAsRead();
@@ -109,6 +117,13 @@ public class NotificationServiceImpl implements NotificationService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Notification not found"));
 
+        notification.setRead(true);
+    }
+
+    @Override
+    public void markAsReadForEmployeeByPublicId(UUID publicId, Long employeeId) {
+        Notification notification = notificationRepository.findByPublicIdAndEmployeeId(publicId, employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
         notification.setRead(true);
     }
 

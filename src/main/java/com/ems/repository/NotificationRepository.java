@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface NotificationRepository
         extends JpaRepository<Notification, Long> {
@@ -23,6 +24,10 @@ public interface NotificationRepository
     long countByEmployeeIdAndIsReadFalse(Long employeeId);
 
     Optional<Notification> findByIdAndEmployeeId(Long id, Long employeeId);
+
+    Optional<Notification> findByPublicId(UUID publicId);
+
+    Optional<Notification> findByPublicIdAndEmployeeId(UUID publicId, Long employeeId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Notification n set n.isRead = true where n.isRead = false")
