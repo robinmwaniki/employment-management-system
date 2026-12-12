@@ -58,6 +58,14 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    public UserResponse updateUser(UUID publicId, UserRequest request) {
+        Long internalId = userRepository.findByPublicId(publicId)
+                .map(User::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return updateUser(internalId, request);
+    }
+
+    @Override
     public UserResponse updateUser(Long id,
                                    UserRequest request) {
 
@@ -112,6 +120,14 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    public void deleteUser(UUID publicId) {
+        Long internalId = userRepository.findByPublicId(publicId)
+                .map(User::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        deleteUser(internalId);
+    }
+
+    @Override
     public void deleteUser(Long id) {
 
         User user = userRepository.findById(id)
@@ -119,6 +135,14 @@ public class SystemUserServiceImpl implements UserService {
                         new ResourceNotFoundException("User not found"));
 
         userRepository.delete(user);
+    }
+
+    @Override
+    public UserResponse enableUser(UUID publicId) {
+        Long internalId = userRepository.findByPublicId(publicId)
+                .map(User::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return enableUser(internalId);
     }
 
     @Override
@@ -132,6 +156,14 @@ public class SystemUserServiceImpl implements UserService {
 
         return UserMapper.toResponse(
                 userRepository.save(user));
+    }
+
+    @Override
+    public UserResponse disableUser(UUID publicId) {
+        Long internalId = userRepository.findByPublicId(publicId)
+                .map(User::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return disableUser(internalId);
     }
 
     @Override
