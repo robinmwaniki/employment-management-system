@@ -231,13 +231,33 @@ class SecurityRulesTests {
 
         mockMvc.perform(post("/api/employees")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("""
+                                {
+                                  "firstName": "Test",
+                                  "lastName": "Employee",
+                                  "email": "test-employee@example.test",
+                                  "phoneNumber": "+254700000000",
+                                  "salary": 1000,
+                                  "hireDate": "2026-12-12",
+                                  "departmentId": 1
+                                }
+                                """))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .put("/api/employees/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("""
+                                {
+                                  "firstName": "Test",
+                                  "lastName": "Employee",
+                                  "email": "test-employee@example.test",
+                                  "phoneNumber": "+254700000000",
+                                  "salary": 1000,
+                                  "hireDate": "2026-12-12",
+                                  "departmentId": 1
+                                }
+                                """))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders

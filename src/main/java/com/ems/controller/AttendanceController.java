@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,6 +17,7 @@ public class AttendanceController {
 
     private final AttendanceService attendanceService;
 
+    @PreAuthorize("hasAuthority('attendance.manage')")
     @PostMapping("/check-in")
     @ResponseStatus(HttpStatus.CREATED)
     public AttendanceResponse checkIn(
@@ -24,6 +26,7 @@ public class AttendanceController {
         return attendanceService.checkIn(request);
     }
 
+    @PreAuthorize("hasAuthority('attendance.manage')")
     @PutMapping("/check-out/{employeeId}")
     public AttendanceResponse checkOut(
             @PathVariable Long employeeId) {
@@ -38,6 +41,7 @@ public class AttendanceController {
         return attendanceService.checkOutByPublicId(employeePublicId);
     }
 
+    @PreAuthorize("hasAuthority('attendance.read')")
     @GetMapping
     public Page<AttendanceResponse> getAllAttendance(
 
@@ -48,6 +52,7 @@ public class AttendanceController {
         return attendanceService.getAllAttendance(page, size);
     }
 
+    @PreAuthorize("hasAuthority('attendance.read')")
     @GetMapping("/{id}")
     public AttendanceResponse getAttendanceById(
             @PathVariable Long id) {
@@ -57,7 +62,7 @@ public class AttendanceController {
 
 
     @GetMapping("/employee/public/{employeePublicId}")
-    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.read')")
+    @PreAuthorize("hasAuthority('attendance.read')")
     public Page<AttendanceResponse> getEmployeeAttendanceByPublicId(
             @PathVariable java.util.UUID employeePublicId,
             @RequestParam(defaultValue = "0") int page,
@@ -65,6 +70,7 @@ public class AttendanceController {
         return attendanceService.getEmployeeAttendanceByPublicId(employeePublicId, page, size);
     }
 
+    @PreAuthorize("hasAuthority('attendance.read')")
     @GetMapping("/public/{publicId}")
     public AttendanceResponse getAttendanceByPublicId(@PathVariable java.util.UUID publicId) {
         return attendanceService.getAttendanceByPublicId(publicId);
