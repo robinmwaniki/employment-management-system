@@ -58,6 +58,14 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    public DepartmentResponse updateDepartment(UUID publicId, DepartmentRequest request) {
+        Long internalId = departmentRepository.findByPublicId(publicId)
+                .map(Department::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found."));
+        return updateDepartment(internalId, request);
+    }
+
+    @Override
     public DepartmentResponse updateDepartment(Long id, DepartmentRequest request) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
@@ -67,6 +75,14 @@ public class DepartmentServiceImpl implements DepartmentService {
         systemLogService.saveLog("Administrator", "ADMIN", "UPDATE DEPARTMENT",
                 "Updated department: " + updatedDepartment.getName());
         return DepartmentMapper.toResponse(updatedDepartment);
+    }
+
+    @Override
+    public void deleteDepartment(UUID publicId) {
+        Long internalId = departmentRepository.findByPublicId(publicId)
+                .map(Department::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found."));
+        deleteDepartment(internalId);
     }
 
     @Override
