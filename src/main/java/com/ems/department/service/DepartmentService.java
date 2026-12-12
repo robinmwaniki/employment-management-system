@@ -21,5 +21,9 @@ public interface DepartmentService {
 
     DepartmentResponse updateDepartment(Long id, DepartmentRequest request);
 
+    DepartmentResponse updateDepartment(UUID publicId, DepartmentRequest request);
+
     void deleteDepartment(Long id);
+
+    void deleteDepartment(UUID publicId);
 }
