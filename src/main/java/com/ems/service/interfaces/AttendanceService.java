@@ -11,6 +11,8 @@ public interface AttendanceService {
 
     AttendanceResponse checkOut(Long employeeId);
 
+    AttendanceResponse checkOutByPublicId(UUID employeePublicId);
+
     Page<AttendanceResponse> getAllAttendance(int page, int size);
 
     AttendanceResponse getAttendanceById(Long id);
