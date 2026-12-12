@@ -232,6 +232,29 @@ class MeProfileBearerIntegrationTest {
                 .andExpect(jsonPath("$.code").value("TEST_CREATED_BUNDLE"));
     }
 
+    @Test
+    @Transactional
+    void employeeWithoutAccessPermissionCannotReadAccessCatalogue() throws Exception {
+
+        Department department = departmentRepository.saveAndFlush(
+                Department.builder()
+                        .name("Access Denial Department")
+                        .code("ADID")
+                        .build());
+        Employee employee = createEmployee(
+                department,
+                "Access",
+                "Denied",
+                "access-denied@example.test",
+                "+254700000691");
+        createEmployeeUser(employee, "access-denied@example.test");
+
+        mockMvc.perform(get("/api/access/roles")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("access-denied@example.test")))
+                .andExpect(status().isForbidden());
+    }
+
     private Employee createEmployee(
             Department department,
             String firstName,
