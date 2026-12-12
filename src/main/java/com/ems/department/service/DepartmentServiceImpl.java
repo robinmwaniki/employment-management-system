@@ -44,6 +44,13 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    public DepartmentResponse getDepartmentByPublicId(UUID publicId) {
+        Department department = departmentRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found."));
+        return DepartmentMapper.toResponse(department);
+    }
+
+    @Override
     public DepartmentResponse getDepartmentById(Long id) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
