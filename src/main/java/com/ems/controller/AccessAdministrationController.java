@@ -71,6 +71,12 @@ public class AccessAdministrationController {
         return accessAdministrationService.updateRole(id, request);
     }
 
+    @GetMapping("/users/{userPublicId}/roles")
+    @PreAuthorize("hasAuthority('access.read')")
+    public List<AccessRoleResponse> getUserRoles(@PathVariable UUID userPublicId) {
+        return accessAdministrationService.getUserRoles(userPublicId);
+    }
+
     @PutMapping("/users/{userPublicId}/roles")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('access.manage')")

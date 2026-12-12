@@ -162,6 +162,16 @@ class AccessAdministrationServiceTest {
     }
 
     @Test
+    void rejectsUnknownUserWhenReadingRoleAssignments() {
+        UUID publicId = UUID.randomUUID();
+        when(userRepository.findWithAccessControlByPublicId(publicId))
+                .thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.getUserRoles(publicId));
+    }
+
+    @Test
     void rejectsUnknownUserForRoleAssignment() {
         UUID publicId = UUID.randomUUID();
         when(userRepository.findWithAccessControlByPublicId(publicId))
