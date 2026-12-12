@@ -45,6 +45,38 @@ Example:
 }
 ```
 
+Employee and user administration requests also support stable references:
+
+- Employee create/update accepts exactly one of `departmentPublicId` or legacy `departmentId`.
+- User create/update accepts exactly one of `employeePublicId` or legacy `employeeId`.
+- Performance review updates resolve the employee using the same exclusive `employeePublicId` / `employeeId` contract as creation.
+- Existing numeric request fields remain supported; sending both identifiers or neither is rejected rather than silently preferring one.
+
+Example employee request:
+
+```json
+{
+  "firstName": "Amina",
+  "lastName": "Otieno",
+  "email": "amina@example.test",
+  "phoneNumber": "+254700000000",
+  "salary": 75000,
+  "hireDate": "2026-01-05",
+  "departmentPublicId": "6f5f6a1c-5d6a-4c25-9db0-6dbbfa9d2a2c"
+}
+```
+
+Example user request:
+
+```json
+{
+  "employeePublicId": "6f5f6a1c-5d6a-4c25-9db0-6dbbfa9d2a2c",
+  "username": "amina.otieno",
+  "password": "use-a-strong-secret",
+  "role": "ROLE_EMPLOYEE"
+}
+```
+
 The leave workflow uses a pessimistic employee-row lock for both numeric and UUID lookups, preserving the existing concurrent date-overlap protection.
 
 ## Compatibility and security
