@@ -9,6 +9,7 @@ BEGIN
         'departments',
         'employees',
         'users',
+        'attendance',
         'announcement',
         'leave_requests',
         'notifications',
