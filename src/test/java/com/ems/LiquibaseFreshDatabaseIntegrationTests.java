@@ -56,7 +56,11 @@ class LiquibaseFreshDatabaseIntegrationTests {
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
                 .isEqualTo("11");
-        assertThat(query("undefined"))
+        assertThat(query("""
+                SELECT count(DISTINCT table_name) FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND column_name = 'public_id'
+                """))
                 .isEqualTo("11");
 
         assertTableExists("departments");
