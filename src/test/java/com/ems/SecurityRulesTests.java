@@ -158,6 +158,36 @@ class SecurityRulesTests {
 
     @Test
     @WithMockUser(roles = "EMPLOYEE")
+    void employeeCanReadDepartmentsButCannotManageThem() throws Exception {
+        mockMvc.perform(get("/api/departments"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/departments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/departments/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/departments/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "department.read", "department.create", "department.update"})
+    void hrManagerCannotDeleteDepartmentsWithoutDeletePermission() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/departments/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
     void employeeCannotCreateUpdateOrDeleteStaffEmployeeRecords() throws Exception {
 
         mockMvc.perform(post("/api/employees")
