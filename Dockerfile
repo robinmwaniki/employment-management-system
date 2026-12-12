@@ -8,10 +8,26 @@ WORKDIR /workspace
 # This avoids a second network download through the Maven Wrapper during Docker builds.
 COPY pom.xml .
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 \
+    for attempt in 1 2 3; do \
+      mvn -B -q dependency:go-offline > /tmp/maven-dependency.log 2>&1; status=$?; \
+      cat /tmp/maven-dependency.log; \
+      if [ "$status" -eq 0 ]; then exit 0; fi; \
+      if ! grep -Eqi 'status code: 429|Too Many Requests' /tmp/maven-dependency.log; then exit "$status"; fi; \
+      if [ "$attempt" -eq 3 ]; then exit "$status"; fi; \
+      sleep "$((attempt * 20))"; \
+    done
 
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    for attempt in 1 2 3; do \
+      mvn -B -q clean package -DskipTests > /tmp/maven-package.log 2>&1; status=$?; \
+      cat /tmp/maven-package.log; \
+      if [ "$status" -eq 0 ]; then exit 0; fi; \
+      if ! grep -Eqi 'status code: 429|Too Many Requests' /tmp/maven-package.log; then exit "$status"; fi; \
+      if [ "$attempt" -eq 3 ]; then exit "$status"; fi; \
+      sleep "$((attempt * 20))"; \
+    done
 
 # ---- Runtime stage ----
 FROM eclipse-temurin:21-jre

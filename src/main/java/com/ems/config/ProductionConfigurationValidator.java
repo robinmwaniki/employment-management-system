@@ -47,6 +47,7 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
         validateDatabaseUrl(databaseUrl, errors);
         validateJwtSecret(jwtSecret, errors);
         validateCorsOrigin(corsOrigin, errors);
+        validateStorageConfiguration(property, errors);
 
         String swaggerEnabled = property.apply("SWAGGER_ENABLED");
         if (swaggerEnabled != null && Boolean.parseBoolean(swaggerEnabled)) {
@@ -56,6 +57,42 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
         if (!errors.isEmpty()) {
             throw new IllegalStateException(
                     "Unsafe production configuration: " + String.join("; ", errors));
+        }
+    }
+
+    private static void validateStorageConfiguration(
+            Function<String, String> property, List<String> errors) {
+        String provider = property.apply("EMS_STORAGE_PROVIDER");
+        if (provider == null || provider.isBlank()) {
+            return; // application.yml defaults to the existing PostgreSQL adapter
+        }
+        String normalized = provider.trim().toLowerCase(Locale.ROOT);
+        if (!List.of("database", "local", "s3").contains(normalized)) {
+            errors.add("EMS_STORAGE_PROVIDER must be database, local, or s3");
+            return;
+        }
+        if (normalized.equals("s3")) {
+            String bucket = property.apply("EMS_STORAGE_S3_BUCKET");
+            if (bucket == null || bucket.isBlank()) {
+                errors.add("EMS_STORAGE_S3_BUCKET is required when S3 storage is selected");
+            }
+            String endpoint = property.apply("EMS_STORAGE_S3_ENDPOINT");
+            if (endpoint != null && !endpoint.isBlank()) {
+                try {
+                    URI uri = URI.create(endpoint);
+                    if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+                        errors.add("EMS_STORAGE_S3_ENDPOINT must be an HTTPS endpoint in production");
+                    }
+                } catch (IllegalArgumentException exception) {
+                    errors.add("EMS_STORAGE_S3_ENDPOINT must be a valid HTTPS URL");
+                }
+            }
+        }
+        if (normalized.equals("local")) {
+            String directory = property.apply("EMS_STORAGE_LOCAL_DIRECTORY");
+            if (directory == null || directory.isBlank() || !java.nio.file.Path.of(directory).isAbsolute()) {
+                errors.add("EMS_STORAGE_LOCAL_DIRECTORY must be an absolute persistent-volume path in production");
+            }
         }
     }
 

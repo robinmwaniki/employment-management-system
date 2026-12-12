@@ -137,3 +137,13 @@ cors:
 ems:
   company:
     name: ${EMS_COMPANY_NAME:Data Integrated}
+  storage:
+    # database preserves the current deployment's employee_photos rows.
+    # Set to local or s3 only after migrating existing photo objects.
+    provider: ${EMS_STORAGE_PROVIDER:database}
+    local:
+      directory: ${EMS_STORAGE_LOCAL_DIRECTORY:./var/ems-storage}
+    s3:
+      bucket: ${EMS_STORAGE_S3_BUCKET:}
+      region: ${AWS_REGION:af-south-1}
+      endpoint: ${EMS_STORAGE_S3_ENDPOINT:}
