@@ -22,6 +22,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     })
     Optional<User> findWithAccessControlByUsername(String username);
 
+    @EntityGraph(attributePaths = {
+            "accessRoles",
+            "accessRoles.bundles",
+            "accessRoles.bundles.permissions"
+    })
+    Optional<User> findWithAccessControlByPublicId(UUID publicId);
+
     boolean existsByUsername(String username);
 
     boolean existsByEmployee(Employee employee);

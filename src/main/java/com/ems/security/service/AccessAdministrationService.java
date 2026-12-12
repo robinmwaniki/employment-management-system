@@ -1,0 +1,289 @@
+package com.ems.security.service;
+
+import com.ems.dto.request.AccessBundleRequest;
+import com.ems.dto.request.AccessRoleRequest;
+import com.ems.dto.response.AccessBundleResponse;
+import com.ems.dto.response.AccessRoleResponse;
+import com.ems.dto.response.PermissionResponse;
+import com.ems.entity.AccessBundle;
+import com.ems.entity.AccessRole;
+import com.ems.entity.Permission;
+import com.ems.entity.User;
+import com.ems.exception.DuplicateResourceException;
+import com.ems.exception.ResourceNotFoundException;
+import com.ems.repository.AccessBundleRepository;
+import com.ems.repository.AccessRoleRepository;
+import com.ems.repository.PermissionRepository;
+import com.ems.repository.UserRepository;
+import com.ems.service.interfaces.SystemLogService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class AccessAdministrationService {
+
+    private static final String ADMINISTRATOR_BUNDLE = "ADMINISTRATOR_FULL_ACCESS";
+
+    private final PermissionRepository permissionRepository;
+    private final AccessBundleRepository accessBundleRepository;
+    private final AccessRoleRepository accessRoleRepository;
+    private final UserRepository userRepository;
+    private final SystemLogService systemLogService;
+
+    @Transactional(readOnly = true)
+    public List<PermissionResponse> getPermissions() {
+        return permissionRepository.findAll().stream()
+                .sorted(java.util.Comparator.comparing(Permission::getCode))
+                .map(permission -> new PermissionResponse(
+                        permission.getCode(),
+                        permission.getDomain(),
+                        permission.getAction(),
+                        permission.getDescription()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AccessBundleResponse> getBundles() {
+        return accessBundleRepository.findAll().stream()
+                .map(this::toBundleResponse)
+                .sorted(java.util.Comparator.comparing(AccessBundleResponse::code))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AccessRoleResponse> getRoles() {
+        return accessRoleRepository.findAll().stream()
+                .map(this::toRoleResponse)
+                .sorted(java.util.Comparator.comparing(AccessRoleResponse::code))
+                .toList();
+    }
+
+    public AccessBundleResponse createBundle(AccessBundleRequest request) {
+        if (accessBundleRepository.existsByCode(request.code())) {
+            throw new DuplicateResourceException("Access bundle code already exists.");
+        }
+
+        Set<Permission> permissions = resolvePermissions(request.permissionCodes());
+        AccessBundle bundle = new AccessBundle();
+        bundle.setCode(request.code());
+        bundle.setName(request.name());
+        bundle.setDescription(request.description());
+        bundle.setBuiltIn(false);
+        bundle.setPermissions(permissions);
+
+        AccessBundle saved = accessBundleRepository.saveAndFlush(bundle);
+        systemLogService.saveLog(null, null, "CREATE ACCESS BUNDLE",
+                "Created bundle " + saved.getCode()
+                        + "; permissions=" + permissionCodes(permissions));
+        return toBundleResponse(saved);
+    }
+
+    public AccessBundleResponse updateBundle(Long id, AccessBundleRequest request) {
+        AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+        requireCustom(bundle.isBuiltIn(), "Built-in access bundles cannot be modified.");
+        requireBundleNotAssignedToCurrentActor(bundle);
+        requireSameCode(bundle.getCode(), request.code());
+
+        Set<String> before = permissionCodes(bundle.getPermissions());
+        Set<Permission> permissions = resolvePermissions(request.permissionCodes());
+        bundle.setName(request.name());
+        bundle.setDescription(request.description());
+        bundle.setPermissions(permissions);
+
+        AccessBundle saved = accessBundleRepository.saveAndFlush(bundle);
+        systemLogService.saveLog(null, null, "UPDATE ACCESS BUNDLE",
+                "Updated bundle " + saved.getCode()
+                        + "; permissions before=" + before
+                        + "; after=" + permissionCodes(permissions));
+        return toBundleResponse(saved);
+    }
+
+    public AccessRoleResponse createRole(AccessRoleRequest request) {
+        if (accessRoleRepository.existsByCode(request.code())) {
+            throw new DuplicateResourceException("Access role code already exists.");
+        }
+
+        Set<AccessBundle> bundles = resolveBundles(request.bundleIds());
+        requireNoAdministratorBundle(bundles);
+        AccessRole role = new AccessRole();
+        role.setCode(request.code());
+        role.setName(request.name());
+        role.setDescription(request.description());
+        role.setBuiltIn(false);
+        role.setBundles(bundles);
+
+        AccessRole saved = accessRoleRepository.saveAndFlush(role);
+        systemLogService.saveLog(null, null, "CREATE ACCESS ROLE",
+                "Created role " + saved.getCode() + "; bundles=" + bundleCodes(bundles));
+        return toRoleResponse(saved);
+    }
+
+    public AccessRoleResponse updateRole(Long id, AccessRoleRequest request) {
+        AccessRole role = accessRoleRepository.findWithBundlesById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
+        requireCustom(role.isBuiltIn(), "Built-in access roles cannot be modified.");
+        requireNotAssignedToCurrentActor(role);
+        requireSameCode(role.getCode(), request.code());
+
+        Set<String> before = bundleCodes(role.getBundles());
+        Set<AccessBundle> bundles = resolveBundles(request.bundleIds());
+        requireNoAdministratorBundle(bundles);
+        role.setName(request.name());
+        role.setDescription(request.description());
+        role.setBundles(bundles);
+
+        AccessRole saved = accessRoleRepository.saveAndFlush(role);
+        systemLogService.saveLog(null, null, "UPDATE ACCESS ROLE",
+                "Updated role " + saved.getCode()
+                        + "; bundles before=" + before
+                        + "; after=" + bundleCodes(bundles));
+        return toRoleResponse(saved);
+    }
+
+    public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User target = userRepository.findWithAccessControlByPublicId(userPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+
+        if (authentication != null && target.getUsername().equals(authentication.getName())) {
+            throw new IllegalArgumentException("Administrators cannot change their own access assignments.");
+        }
+
+        Set<Long> requestedIds = roleIds == null ? Set.of() : roleIds;
+        List<AccessRole> selected = accessRoleRepository.findAllById(requestedIds);
+        if (selected.size() != requestedIds.size()) {
+            throw new ResourceNotFoundException("One or more access roles were not found.");
+        }
+        if (selected.stream().anyMatch(AccessRole::isBuiltIn)) {
+            throw new IllegalArgumentException("Built-in roles are managed through the compatibility role and cannot be assigned here.");
+        }
+
+        Set<String> before = target.getAccessRoles().stream()
+                .filter(AccessRole::isBuiltIn)
+                .map(AccessRole::getCode)
+                .collect(Collectors.toCollection(TreeSet::new));
+        before.addAll(target.getAccessRoles().stream()
+                .filter(role -> !role.isBuiltIn())
+                .map(AccessRole::getCode)
+                .toList());
+
+        Set<AccessRole> assignments = target.getAccessRoles().stream()
+                .filter(AccessRole::isBuiltIn)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        assignments.addAll(selected);
+        target.setAccessRoles(assignments);
+        userRepository.saveAndFlush(target);
+
+        Set<String> after = assignments.stream().map(AccessRole::getCode)
+                .collect(Collectors.toCollection(TreeSet::new));
+        systemLogService.saveLog(null, null, "ASSIGN ACCESS ROLES",
+                "Changed access roles for user " + target.getPublicId()
+                        + "; before=" + before + "; after=" + after);
+    }
+
+    private Set<Permission> resolvePermissions(Set<String> codes) {
+        List<Permission> found = permissionRepository.findAllById(codes);
+        if (found.size() != codes.size()) {
+            Set<String> known = found.stream().map(Permission::getCode).collect(Collectors.toSet());
+            Set<String> unknown = new TreeSet<>(codes);
+            unknown.removeAll(known);
+            throw new IllegalArgumentException("Unknown permission codes: " + unknown);
+        }
+        return new LinkedHashSet<>(found);
+    }
+
+    private Set<AccessBundle> resolveBundles(Set<Long> ids) {
+        List<AccessBundle> found = accessBundleRepository.findAllById(ids);
+        if (found.size() != ids.size()) {
+            throw new ResourceNotFoundException("One or more access bundles were not found.");
+        }
+        return new LinkedHashSet<>(found);
+    }
+
+    private void requireNoAdministratorBundle(Set<AccessBundle> bundles) {
+        if (bundles.stream().anyMatch(bundle -> ADMINISTRATOR_BUNDLE.equals(bundle.getCode()))) {
+            throw new IllegalArgumentException(
+                    "The full administrator bundle can only belong to the built-in administrator role.");
+        }
+    }
+
+
+    private User currentActor() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getName() == null) {
+            return null;
+        }
+        return userRepository.findWithAccessControlByUsername(authentication.getName())
+                .orElse(null);
+    }
+
+    private void requireNotAssignedToCurrentActor(AccessRole role) {
+        User actor = currentActor();
+        if (actor != null && actor.getAccessRoles().stream()
+                .anyMatch(assigned -> role.getId().equals(assigned.getId()))) {
+            throw new IllegalArgumentException("Administrators cannot modify a role assigned to themselves.");
+        }
+    }
+
+    private void requireBundleNotAssignedToCurrentActor(AccessBundle bundle) {
+        User actor = currentActor();
+        if (actor == null) {
+            return;
+        }
+        boolean assignedToActor = actor.getAccessRoles().stream()
+                .flatMap(role -> role.getBundles().stream())
+                .anyMatch(assigned -> bundle.getId().equals(assigned.getId()));
+        if (assignedToActor) {
+            throw new IllegalArgumentException("Administrators cannot modify a bundle assigned to themselves.");
+        }
+    }
+
+    private void requireCustom(boolean builtIn, String message) {
+        if (builtIn) throw new IllegalArgumentException(message);
+    }
+
+    private void requireSameCode(String existing, String requested) {
+        if (!existing.equals(requested)) {
+            throw new IllegalArgumentException("Access role and bundle codes are immutable.");
+        }
+    }
+
+    private Set<String> permissionCodes(Set<Permission> permissions) {
+        return permissions.stream().map(Permission::getCode)
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private Set<String> bundleCodes(Set<AccessBundle> bundles) {
+        return bundles.stream().map(AccessBundle::getCode)
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private AccessBundleResponse toBundleResponse(AccessBundle bundle) {
+        return new AccessBundleResponse(
+                bundle.getId(), bundle.getCode(), bundle.getName(),
+                bundle.getDescription(), bundle.isBuiltIn(),
+                permissionCodes(bundle.getPermissions()));
+    }
+
+    private AccessRoleResponse toRoleResponse(AccessRole role) {
+        Set<AccessBundle> bundles = role.getBundles();
+        return new AccessRoleResponse(
+                role.getId(), role.getCode(), role.getName(), role.getDescription(),
+                role.isBuiltIn(),
+                bundles.stream().map(AccessBundle::getId).collect(Collectors.toCollection(TreeSet::new)),
+                bundleCodes(bundles));
+    }
+}
