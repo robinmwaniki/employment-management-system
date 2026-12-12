@@ -32,9 +32,7 @@ public class SystemUserServiceImpl implements UserService {
     @Override
     public UserResponse createUser(UserRequest request) {
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Username already exists.");
