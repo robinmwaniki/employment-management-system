@@ -16,6 +16,7 @@ public class AttendanceController {
 
     private final AttendanceService attendanceService;
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.manage')")
     @PostMapping("/check-in")
     @ResponseStatus(HttpStatus.CREATED)
     public AttendanceResponse checkIn(
@@ -24,6 +25,7 @@ public class AttendanceController {
         return attendanceService.checkIn(request);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.manage')")
     @PutMapping("/check-out/{employeeId}")
     public AttendanceResponse checkOut(
             @PathVariable Long employeeId) {
@@ -38,6 +40,7 @@ public class AttendanceController {
         return attendanceService.checkOutByPublicId(employeePublicId);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.read')")
     @GetMapping
     public Page<AttendanceResponse> getAllAttendance(
 
@@ -48,6 +51,7 @@ public class AttendanceController {
         return attendanceService.getAllAttendance(page, size);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.read')")
     @GetMapping("/{id}")
     public AttendanceResponse getAttendanceById(
             @PathVariable Long id) {
@@ -65,6 +69,7 @@ public class AttendanceController {
         return attendanceService.getEmployeeAttendanceByPublicId(employeePublicId, page, size);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance.read')")
     @GetMapping("/public/{publicId}")
     public AttendanceResponse getAttendanceByPublicId(@PathVariable java.util.UUID publicId) {
         return attendanceService.getAttendanceByPublicId(publicId);
