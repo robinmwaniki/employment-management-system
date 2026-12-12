@@ -69,6 +69,21 @@ public class EmployeeController {
         return employeeService.updateEmployee(id, request);
     }
 
+    @PreAuthorize("hasAuthority('employee.update')")
+    @PutMapping("/public/{publicId}")
+    public EmployeeResponse updateEmployeeByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody EmployeeRequest request) {
+        return employeeService.updateEmployee(publicId, request);
+    }
+
+    @PreAuthorize("hasAuthority('employee.delete')")
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEmployeeByPublicId(@PathVariable UUID publicId) {
+        employeeService.deleteEmployee(publicId);
+    }
+
     @PreAuthorize("hasAuthority('employee.delete')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
