@@ -153,6 +153,16 @@ public class AccessAdministrationService {
         return toRoleResponse(saved);
     }
 
+    @Transactional(readOnly = true)
+    public List<AccessRoleResponse> getUserRoles(UUID userPublicId) {
+        User user = userRepository.findWithAccessControlByPublicId(userPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return user.getAccessRoles().stream()
+                .map(this::toRoleResponse)
+                .sorted(java.util.Comparator.comparing(AccessRoleResponse::code))
+                .toList();
+    }
+
     public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User target = userRepository.findWithAccessControlByPublicId(userPublicId)
