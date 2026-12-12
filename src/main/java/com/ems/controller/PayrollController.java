@@ -62,6 +62,16 @@ public class PayrollController {
 
         return payrollService.getEmployeePayrolls(employeeId);
     }
+
+    @GetMapping("/employee/public/{employeePublicId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
+    public Page<PayrollResponse> getEmployeePayrollsByPublicId(
+            @PathVariable java.util.UUID employeePublicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return payrollService.getEmployeePayrolls(employeePublicId, page, size);
+    }
+
     @GetMapping("/public/{publicId}")
     public PayrollResponse getPayrollByPublicId(@PathVariable java.util.UUID publicId) {
         return payrollService.getPayrollByPublicId(publicId);
