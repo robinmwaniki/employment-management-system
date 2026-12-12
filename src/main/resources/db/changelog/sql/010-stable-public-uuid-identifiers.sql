@@ -19,6 +19,12 @@ BEGIN
         'company_profile'
     ]
     LOOP
+        -- A Flyway V7 baseline can legitimately represent a partially provisioned
+        -- legacy schema. Only add identifiers to tables that already exist.
+        IF to_regclass(format('%I', table_name)) IS NULL THEN
+            CONTINUE;
+        END IF;
+
         EXECUTE format('ALTER TABLE %I ADD COLUMN IF NOT EXISTS public_id uuid', table_name);
         EXECUTE format('UPDATE %I SET public_id = gen_random_uuid() WHERE public_id IS NULL', table_name);
         EXECUTE format('ALTER TABLE %I ALTER COLUMN public_id SET DEFAULT gen_random_uuid()', table_name);
