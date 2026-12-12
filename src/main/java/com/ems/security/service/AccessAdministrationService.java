@@ -247,6 +247,10 @@ public class AccessAdministrationService {
                 .toList();
     }
 
+    public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds) {
+        assignCustomRoles(userPublicId, roleIds, Set.of());
+    }
+
     public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds, Set<UUID> rolePublicIds) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User target = userRepository.findWithAccessControlByPublicId(userPublicId)
