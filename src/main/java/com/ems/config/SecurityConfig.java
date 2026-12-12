@@ -116,6 +116,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register").hasRole(ADMIN)
                         .requestMatchers("/api/auth/me", "/api/auth/change-password", "/api/me/**").authenticated()
                         .requestMatchers("/api/departments", "/api/departments/**").authenticated()
+                        .requestMatchers("/api/access/**").authenticated()
                         .requestMatchers("/api/**").hasAnyRole(ADMIN, HR_MANAGER)
                         .anyRequest().denyAll())
                 .authenticationProvider(authenticationProvider())
