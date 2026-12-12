@@ -81,6 +81,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/me", "/api/me/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/departments", "/api/departments/**")
                         .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
+                        .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(ADMIN, HR_MANAGER)
                         .anyRequest().denyAll())
                 .authenticationProvider(authenticationProvider())
@@ -125,6 +127,8 @@ public class SecurityConfig {
                                 "/api/employees/**",
                                 "/api/performance/**"
                         ).authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
+                        .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
                         .requestMatchers("/api/**").hasAnyRole(ADMIN, HR_MANAGER)
                         .anyRequest().denyAll())
                 .authenticationProvider(authenticationProvider())
