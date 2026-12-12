@@ -111,7 +111,7 @@ class MePayslipBearerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF))
                 .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\\"Payslip-" + ownPayroll.getPublicId() + ".pdf\\""))
+                        "attachment; filename=\"Payslip-" + ownPayroll.getPublicId() + ".pdf\""))
                 .andExpect(content().bytes(PDF_BYTES));
 
         verify(pdfService).generatePayslip(ownPayroll.getId());
