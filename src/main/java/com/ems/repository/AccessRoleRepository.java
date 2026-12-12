@@ -15,6 +15,8 @@ public interface AccessRoleRepository extends JpaRepository<AccessRole, Long> {
 
     Optional<AccessRole> findByPublicId(UUID publicId);
 
+    java.util.List<AccessRole> findAllByPublicIdIn(java.util.Set<UUID> publicIds);
+
     @EntityGraph(attributePaths = {"bundles", "bundles.permissions"})
     Optional<AccessRole> findWithBundlesByPublicId(UUID publicId);
 
