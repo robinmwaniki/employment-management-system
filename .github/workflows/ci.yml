@@ -40,6 +40,9 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Verify Docker is available for PostgreSQL integration tests
+        run: docker info
+
       - name: Build and run all tests
         shell: bash
         run: |
