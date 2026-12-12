@@ -14,6 +14,6 @@ public record AccessRoleRequest(
         String code,
         @NotBlank @Size(max = 120) String name,
         @Size(max = 500) String description,
-        @NotEmpty Set<Long> bundleIds,
+        Set<Long> bundleIds,
         Set<UUID> bundlePublicIds) {
 }
