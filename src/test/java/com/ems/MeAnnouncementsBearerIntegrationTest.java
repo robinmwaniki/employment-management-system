@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -92,6 +93,21 @@ class MeAnnouncementsBearerIntegrationTest {
         createAnnouncement("No date restrictions", null, null);
         createAnnouncement("Not published yet", today.plusDays(1), null);
         createAnnouncement("Already expired", null, today.minusDays(1));
+
+        Announcement active = announcementRepository.findAll().stream()
+                .filter(item -> "Currently active".equals(item.getTitle()))
+                .findFirst().orElseThrow();
+
+        mockMvc.perform(get("/api/announcements/public/{publicId}", active.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("announcement-reader@example.test")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publicId").value(active.getPublicId().toString()));
+
+        mockMvc.perform(get("/api/announcements/public/{publicId}", UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("announcement-reader@example.test")))
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/api/me/announcements")
                         .header(HttpHeaders.AUTHORIZATION,
