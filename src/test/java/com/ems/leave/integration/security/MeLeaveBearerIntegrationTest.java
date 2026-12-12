@@ -181,6 +181,43 @@ class MeLeaveBearerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
+    @Test
+    @Transactional
+    void leaveRequestRejectsAmbiguousEmployeeIdentifiers() throws Exception {
+
+        Department department = createDepartment();
+        Employee employee = createEmployee(
+                department,
+                "UUID",
+                "Ambiguous",
+                "ambiguous-leave@example.test",
+                "+254700000398");
+        userRepository.saveAndFlush(User.builder()
+                .username("ambiguous-leave-admin@example.test")
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_ADMIN)
+                .enabled(true)
+                .build());
+
+        String requestBody = """
+                {
+                  "employeeId": %d,
+                  "employeePublicId": "%s",
+                  "leaveType": "ANNUAL",
+                  "startDate": "2026-12-24",
+                  "endDate": "2026-12-26",
+                  "reason": "Ambiguous employee reference"
+                }
+                """.formatted(employee.getId(), employee.getPublicId());
+
+        mockMvc.perform(post("/api/leaves")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("ambiguous-leave-admin@example.test"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
     private Department createDepartment() {
 
         return departmentRepository.saveAndFlush(Department.builder()
