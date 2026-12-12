@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -52,6 +53,12 @@ public class EmployeeController {
     @GetMapping("/{id}")
     public EmployeeResponse getEmployeeById(@PathVariable Long id) {
         return employeeService.getEmployeeById(id);
+    }
+
+    @PreAuthorize("hasAuthority('employee.read')")
+    @GetMapping("/public/{publicId}")
+    public EmployeeResponse getEmployeeByPublicId(@PathVariable UUID publicId) {
+        return employeeService.getEmployeeByPublicId(publicId);
     }
 
     @PreAuthorize("hasAuthority('employee.update')")
