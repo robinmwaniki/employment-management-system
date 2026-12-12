@@ -5,6 +5,7 @@ import com.ems.dto.response.AnnouncementResponse;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface AnnouncementService {
 
@@ -15,6 +16,8 @@ public interface AnnouncementService {
     AnnouncementResponse getAnnouncement(Long id);
 
     AnnouncementResponse getAnnouncementById(Long id);
+
+    AnnouncementResponse getAnnouncementByPublicId(UUID publicId);
 
     Page<AnnouncementResponse> getAllAnnouncements(int page, int size);
 
