@@ -1,8 +1,8 @@
 package com.ems.service.interfaces;
 
-import com.ems.dto.request.EmployeeRequest;
+import com.ems.employee.dto.request.EmployeeRequest;
 import com.ems.dto.request.ProfileUpdateRequest;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import org.springframework.data.domain.Page;
 
 public interface EmployeeService {

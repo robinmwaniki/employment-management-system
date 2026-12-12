@@ -10,6 +10,7 @@ import com.ems.mapper.UserMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.UserService;
+import com.ems.security.service.AccessRoleAssignmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +26,7 @@ public class SystemUserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AccessRoleAssignmentService accessRoleAssignmentService;
 
     @Override
     public UserResponse createUser(UserRequest request) {
@@ -49,6 +51,7 @@ public class SystemUserServiceImpl implements UserService {
                 .enabled(true)
                 .build();
 
+        accessRoleAssignmentService.synchronizeBuiltInRole(user);
         return UserMapper.toResponse(
                 userRepository.save(user));
     }
@@ -76,6 +79,7 @@ public class SystemUserServiceImpl implements UserService {
         }
 
         user.setRole(request.getRole());
+        accessRoleAssignmentService.synchronizeBuiltInRole(user);
 
         return UserMapper.toResponse(
                 userRepository.save(user));

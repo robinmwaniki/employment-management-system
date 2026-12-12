@@ -6,6 +6,7 @@ import com.ems.service.interfaces.PerformanceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,6 +16,7 @@ public class PerformanceController {
 
     private final PerformanceService performanceService;
 
+    @PreAuthorize("hasAuthority('performance.create')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PerformanceResponse createReview(
@@ -23,6 +25,7 @@ public class PerformanceController {
         return performanceService.createReview(request);
     }
 
+    @PreAuthorize("hasAuthority('performance.read')")
     @GetMapping("/{id}")
     public PerformanceResponse getReview(
             @PathVariable Long id) {
@@ -30,6 +33,7 @@ public class PerformanceController {
         return performanceService.getReviewById(id);
     }
 
+    @PreAuthorize("hasAuthority('performance.read')")
     @GetMapping
     public Page<PerformanceResponse> getAllReviews(
 
@@ -40,6 +44,7 @@ public class PerformanceController {
         return performanceService.getAllReviews(page, size);
     }
 
+    @PreAuthorize("hasAuthority('performance.read')")
     @GetMapping("/employee/{employeeId}")
     public Page<PerformanceResponse> getEmployeeReviews(
 
@@ -55,6 +60,7 @@ public class PerformanceController {
                 size);
     }
 
+    @PreAuthorize("hasAuthority('performance.update')")
     @PutMapping("/{id}")
     public PerformanceResponse updateReview(
             @PathVariable Long id,
@@ -63,6 +69,7 @@ public class PerformanceController {
         return performanceService.updateReview(id, request);
     }
 
+    @PreAuthorize("hasAuthority('performance.delete')")
     @DeleteMapping("/{id}")
     public void deleteReview(
             @PathVariable Long id) {

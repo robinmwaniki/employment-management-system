@@ -1,5 +1,6 @@
 package com.ems.security.service;
 
+import com.ems.entity.AccessRole;
 import com.ems.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
@@ -7,7 +8,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @RequiredArgsConstructor
 public class CustomUserDetails implements UserDetails {
@@ -19,10 +21,29 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        Set<String> authorities = new LinkedHashSet<>();
 
-        return List.of(
-                new SimpleGrantedAuthority(user.getRole().name())
-        );
+        // Keep the existing role authority during the staged migration.
+        if (user.getRole() != null) {
+            authorities.add(user.getRole().name());
+        }
+
+        if (user.getAccessRoles() != null) {
+            for (AccessRole role : user.getAccessRoles()) {
+                if (role.getBundles() == null) {
+                    continue;
+                }
+                role.getBundles().stream()
+                        .filter(bundle -> bundle.getPermissions() != null)
+                        .flatMap(bundle -> bundle.getPermissions().stream())
+                        .map(permission -> permission.getCode())
+                        .forEach(authorities::add);
+            }
+        }
+
+        return authorities.stream()
+                .map(SimpleGrantedAuthority::new)
+                .toList();
     }
 
     @Override
@@ -52,11 +73,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-
-        if (user.getEnabled() == null) {
-            return false;
-        }
-
-        return user.getEnabled();
+        return Boolean.TRUE.equals(user.getEnabled());
     }
 }

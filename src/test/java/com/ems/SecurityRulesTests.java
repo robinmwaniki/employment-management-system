@@ -38,7 +38,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -96,11 +95,14 @@ class SecurityRulesTests {
     }
 
     @Test
-    void anonymousUserIsSentToLoginFromStaffPages() throws Exception {
+    void legacyHtmlRoutesAreNotExposedByTheApiBackend() throws Exception {
 
+        mockMvc.perform(get("/"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/dashboard"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -152,6 +154,95 @@ class SecurityRulesTests {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message")
                         .value("Invalid credentials or account unavailable."));
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void employeeCanReadDepartmentsButCannotManageThem() throws Exception {
+        mockMvc.perform(get("/api/departments"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/departments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/departments/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/departments/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "department.read", "department.create", "department.update"})
+    void hrManagerCannotDeleteDepartmentsWithoutDeletePermission() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/departments/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void employeeCannotAccessStaffPerformanceEndpoints() throws Exception {
+        mockMvc.perform(get("/api/performance"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/performance/1"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/performance/employee/1"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/performance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/performance/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/performance/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "performance.read", "performance.create", "performance.update"})
+    void hrManagerCanReadPerformanceButCannotDeleteReviews() throws Exception {
+        mockMvc.perform(get("/api/performance"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/performance/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void employeeCannotCreateUpdateOrDeleteStaffEmployeeRecords() throws Exception {
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/employees/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/employees/1"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -328,7 +419,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(roles = "HR_MANAGER")
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "employee.read"})
     void hrManagerCanReadEmployeePhotoForStaffWorkflows() throws Exception {
 
         Department department = departmentRepository.save(Department.builder()
@@ -360,25 +451,10 @@ class SecurityRulesTests {
 
     @Test
     @WithMockUser(roles = "HR_MANAGER")
-    void hrManagerCannotOpenAdministratorPages() throws Exception {
+    void authenticatedUsersCannotAccessLegacyHtmlRoutes() throws Exception {
 
         mockMvc.perform(get("/users")).andExpect(status().isForbidden());
         mockMvc.perform(get("/system-logs")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void deleteActionsRejectGetRequests() throws Exception {
-
-        mockMvc.perform(get("/employees/delete/1"))
-                .andExpect(status().isMethodNotAllowed());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void logoutRequiresACsrfToken() throws Exception {
-
-        mockMvc.perform(post("/logout"))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/dashboard")).andExpect(status().isForbidden());
     }
 }

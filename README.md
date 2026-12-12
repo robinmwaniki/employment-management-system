@@ -1,175 +1,125 @@
 # Employee Management System
 
-A role-based HR and workforce management application built with **Java 21, Spring Boot, Spring Security, PostgreSQL, and Thymeleaf**. It combines server-rendered pages with REST endpoints for client integrations.
+A role-based HR and workforce management **REST API** built with Java 21, Spring Boot, Spring Security, PostgreSQL and Liquibase. The separately maintained React application is the user interface; this repository contains the backend and the standalone reactive API gateway.
 
-> **Project status: IN PROGRESS.** The Employee Management System backend, React frontend and standalone reactive API Gateway are under active development. Feature work integrates through `develop`; each feature has its own issue and pull request, and merges are gated on passing CI.
->
-> **Latest update — 19 November 2026:** the gateway foundation, centralized routing, correlation IDs/privacy-safe logs, EMS JWT and role authorization, CORS/security headers, standardized JSON errors and Redis-backed rate limiting (issues #18–#24) have been merged into `develop`. Resilience controls were merged in PR #49 (issue #25). Actuator health probes and protected Micrometer metrics were merged in PR #50 (issue #27). P0 gateway end-to-end, security and performance verification was completed in PR #52. Distributed tracing with Micrometer/OpenTelemetry is now in progress (issue #28).
-
-## Overview
-
-The system separates administration and HR workflows from employee self-service. A separate React client is maintained in [ems_frontend](https://github.com/robinmwaniki/ems_frontend).
-
-## Current delivery status
-
-| Area | Status | Notes |
-| --- | --- | --- |
-| Existing HR/employee management backend | In progress | Spring MVC backend remains the source of truth for account state, role checks and resource authorization |
-| Standalone reactive gateway foundation | Completed | Isolated Spring Boot 4.1.1 / Spring Cloud Gateway WebFlux application under `gateway/` |
-| Centralized API routing | Completed | Explicit API route table and deterministic forwarding tests |
-| JWT authentication | Completed | Shared EMS HMAC signing secret, issuer/expiry validation and backend revalidation |
-| Gateway role authorization | Completed | Signed `roles` claims mirror current backend route rules; backend still rechecks current roles |
-| Correlation IDs and privacy-safe logging | Completed | Validated UUID propagation and redaction tests |
-| CORS and secure response headers | Completed | Exact-origin policy, edge preflight and browser security headers (PR #44) |
-| Global error responses | Completed | Stable JSON error contract, safe status mapping and correlation IDs (PR #41) |
-| Redis rate limiting | Completed | Distributed token buckets, hashed identities and trusted-proxy validation (PR #47) |
-| Resilience4j | Completed | Per-route circuit breakers, timeouts, safe retries and controlled fallback (PR #49) |
-| Actuator health and Micrometer metrics | Completed | Liveness/readiness probes, protected operational metrics and bounded-cardinality request measurements (PR #50) |
-| Gateway end-to-end, security and performance verification | Completed | 89 gateway tests, Redis integration, backend token/authorization contract, request-size controls, k6 smoke script and gateway image validation (PR #52) |
-| Distributed tracing | In progress | W3C context propagation, OTLP export and span privacy controls (issue #28) |
-| Prometheus/Grafana and Sentry | Planned | Issues #29–#30 |
-| OpenAPI documentation | Planned | Issue #31 |
-| Gateway containerization and deployment documentation | On hold | Issue #32 — deployment remains paused |
-
-See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the detailed change log and next steps. The gateway implementation details are in [gateway/README.md](gateway/README.md).
-
-## Features
-
-- Employee and department management.
-- Role-based user administration.
-- Attendance records and leave management.
-- Payroll records and payroll views.
-- Announcements and notifications.
-- Performance records and reporting.
-- PDF-oriented report views and system activity logs.
-- Employee dashboard, profile, attendance, leave, payroll, notifications, and password-change workflows.
-- JWT authentication, request validation, DTOs, and role-based authorization.
-- PostgreSQL persistence with Flyway migrations.
-- Docker image, Docker Compose, Actuator health endpoints, and OpenAPI integration.
+> **Project status: IN PROGRESS.** Development is integrated through `develop`. Changes are delivered through reviewed pull requests and must pass the applicable CI and Docker checks. A green CI run does not establish production readiness.
 
 ## Architecture
 
-The application follows a layered Spring architecture: controllers handle HTTP requests, services implement business rules, repositories access the database, and JPA entities represent persisted data.
+The React client calls the API gateway, which forwards authorized requests to the Spring MVC backend. The backend remains authoritative for account state, resource ownership and authorization.
 
 ```mermaid
 flowchart TD
-    U[Staff / Employee] --> UI[Thymeleaf Web UI]
-    C[React Client] --> API[REST API]
-    UI --> SEC[Spring Security]
-    API --> SEC
-    SEC --> CTRL[Controllers]
+    C[React Client] --> G[Reactive API Gateway]
+    G -->|JWT and route policy| API[Spring Boot REST API]
+    API --> SEC[Spring Security]
+    SEC --> CTRL[REST Controllers]
     CTRL --> SVC[Service Layer]
     SVC --> REPO[Spring Data JPA]
     REPO --> DB[(PostgreSQL)]
-    MIG[Flyway Migrations] --> DB
+    MIG[Liquibase Changelog] --> DB
+    G --> REDIS[(Redis)]
 ```
 
-### Request lifecycle
+- Frontend: [ems_frontend](https://github.com/robinmwaniki/ems_frontend)
+- Gateway implementation and configuration: [gateway/README.md](gateway/README.md)
+- Current delivery record: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
+- External testing and release gates: [docs/RELEASE_READINESS_73_83_85.md](docs/RELEASE_READINESS_73_83_85.md)
+- Database migration and cutover procedure: [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)
+- Production configuration guardrails: [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md)
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Client
-    participant Security as Spring Security
-    participant Controller
-    participant Service
-    participant DB as PostgreSQL
-    User->>Client: Submit request
-    Client->>Security: HTTP request / bearer token
-    Security->>Security: Authenticate and authorize
-    Security->>Controller: Authorized request
-    Controller->>Service: Execute business operation
-    Service->>DB: Read or write data
-    DB-->>Service: Result
-    Service-->>Client: DTO, response, or rendered view
-```
+## Functional scope
 
-## Technology stack
+- Employee, department and user administration.
+- Attendance and leave workflows.
+- Payroll records, payslips and statutory payroll data.
+- Announcements, notifications and performance records.
+- Reporting, PDF responses and system activity logs.
+- JWT authentication, request validation, DTOs and role-based/resource-level authorization.
+- PostgreSQL persistence with Liquibase-managed schema changes.
+
+## Technology
 
 | Area | Technology |
 | --- | --- |
 | Language | Java 21 |
-| Framework | Spring Boot 4.1.1 |
-| Web | Spring MVC, Thymeleaf |
+| Backend | Spring Boot 4.1.1, Spring MVC REST |
 | Security | Spring Security, JJWT |
 | Persistence | Spring Data JPA, Hibernate |
-| Database | PostgreSQL 17 |
-| Migrations | Flyway |
+| Database | PostgreSQL |
+| Migrations | Liquibase |
+| Gateway | Spring Cloud Gateway WebFlux, Redis, Resilience4j |
 | API docs | Springdoc OpenAPI |
-| Operations | Spring Boot Actuator |
-| Build / containers | Maven Wrapper, Docker, Docker Compose |
-| Testing | Spring Boot Test, Testcontainers |
+| Operations | Spring Boot Actuator, Micrometer |
+| Build | Maven Wrapper, Docker, Docker Compose |
+| Tests | JUnit, Spring Boot Test, PostgreSQL Testcontainers |
 
-## Getting started
+## Local development
 
 ### Prerequisites
 
 - Git
+- Java 21
 - Docker Engine and Docker Compose plugin
-- Java 21 and PostgreSQL 17 if running outside Docker
 
-### 1. Clone
+### Configure environment
 
-```bash
-git clone https://github.com/robinmwaniki/employment-management-system.git
-cd employment-management-system
-```
-
-### 2. Create a local .env file
-
-The Compose configuration expects a root-level `.env` file. Create it locally and do not commit it:
+Create a local `.env` file (never commit it). The Compose stack requires database credentials, a JWT signing key and a gateway management key.
 
 ```dotenv
 DB_USERNAME=ems
 DB_PASSWORD=replace-with-a-strong-local-password
 JWT_SECRET=REPLACE_WITH_BASE64_ENCODED_32_BYTE_OR_LONGER_SECRET
 JWT_EXPIRATION_MS=3600000
+EMS_MANAGEMENT_API_KEY=replace-with-a-long-random-secret
+CORS_ALLOWED_ORIGIN=http://localhost:5173
+EMS_CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
 MAIL_USERNAME=
 MAIL_PASSWORD=
-CORS_ALLOWED_ORIGIN=http://localhost:5173
 ```
 
-Generate a strong Base64 secret instead of using the placeholder:
+Generate secrets locally rather than reusing the examples:
 
 ```bash
-openssl rand -base64 32
+openssl rand -base64 48
 ```
 
-### 3. Start the stack
+### Start the local stack
 
 ```bash
+git clone https://github.com/robinmwaniki/employment-management-system.git
+cd employment-management-system
 docker compose up --build
 ```
 
-The Compose stack starts PostgreSQL and the Spring Boot application. Wait for the database health check and application startup to complete.
+The Compose stack starts PostgreSQL, the backend, Redis and the gateway. Check the service health endpoints/logs before testing requests. Stop it with `docker compose down`. Use `docker compose down -v` only when you intentionally want to delete local database and upload volumes.
 
-### 4. Open the application
+## Configuration reference
 
-- Application: [http://localhost:8080](http://localhost:8080)
-- Health: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DB_URL` | Yes outside Compose | PostgreSQL JDBC URL |
+| `DB_USERNAME`, `DB_PASSWORD` | Yes | Database credentials |
+| `JWT_SECRET` | Yes outside local dev profile | Base64 HMAC signing key (at least 256 bits) |
+| `EMS_MANAGEMENT_API_KEY` | Gateway | Protects gateway management endpoints |
+| `CORS_ALLOWED_ORIGIN` | No | Backend allowed browser origin |
+| `EMS_CORS_ALLOWED_ORIGINS` | Gateway | Gateway allowed browser origins |
+| `PORT` | No | Backend HTTP port; defaults to 8080 |
+| `JWT_EXPIRATION_MS` | No | JWT lifetime in milliseconds |
+| `MAIL_HOST`, `MAIL_PORT` | No | SMTP server settings |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | No | SMTP credentials |
+| `SENTRY_DSN` | No | Error-reporting DSN; disabled when empty |
+| `SWAGGER_ENABLED` | No | Enables OpenAPI/Swagger in trusted environments |
 
-Stop the stack with `docker compose down`. Use `docker compose down -v` only when you intend to delete the local database and upload volumes.
-
-## Configuration
-
-| Variable | Purpose |
-| --- | --- |
-| `DB_URL` | PostgreSQL JDBC URL |
-| `DB_USERNAME`, `DB_PASSWORD` | Database credentials |
-| `JWT_SECRET` | Base64 HMAC signing key of at least 256 bits |
-| `JWT_EXPIRATION_MS` | Token lifetime in milliseconds |
-| `PORT` | HTTP port; defaults to 8080 |
-| `CORS_ALLOWED_ORIGIN` | Allowed browser origin |
-| `MAIL_HOST`, `MAIL_PORT` | SMTP server settings |
-| `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP credentials |
-
-Compose configures the database URL for its internal network. For a locally installed database, use a JDBC URL reachable from the host.
+The backend also supports environment-based Hikari pool sizing and tracing settings. See `application.yml` and the deployment configuration for the complete list. When the `prod` profile starts, automated validation rejects missing database/JWT settings, weak or development JWT keys, local database URLs, non-HTTPS CORS origins and enabled Swagger. See [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md). Supply production secrets through the host's secret manager, not source control or frontend build variables.
 
 ## Database migrations
 
-Flyway migration scripts live in `src/main/resources/db/migration/`. Flyway owns schema changes; Hibernate is configured with `ddl-auto: validate` and checks the mapped schema. Add a migration whenever the database structure changes.
+Liquibase is the only active schema migration engine. Changesets are under `src/main/resources/db/changelog/`; the master changelog is `db.changelog-master.xml`. Hibernate uses `ddl-auto: validate` and must not create or update the schema.
+
+Existing Flyway-managed databases must be at successful Flyway V7 before the documented cutover. The Liquibase changelog records the existing migrations as executed without replaying their SQL and retains `flyway_schema_history` for audit purposes. Do not remove that history table. Read [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md) and verify the process against a production-like database copy before any production rollout.
 
 ## Security model
 
@@ -179,64 +129,74 @@ Flyway migration scripts live in `src/main/resources/db/migration/`. Flyway owns
 | `ROLE_HR_MANAGER` | HR and workforce management |
 | `ROLE_EMPLOYEE` | Employee self-service |
 
-API clients authenticate with:
+API clients authenticate with a bearer token:
 
 ```http
 Authorization: Bearer <access-token>
 ```
 
-Do not commit real credentials, JWT secrets, SMTP passwords, or production tokens.
+The gateway provides defense-in-depth JWT and route checks. The backend remains authoritative and rechecks current user state, resource ownership and permissions. Never log or commit credentials, tokens, cookies, employee PII or payroll data.
 
 ## Testing
 
-**macOS / Linux**
+Run the automated suite with Java 21 and Docker available for PostgreSQL Testcontainers:
+
+**Linux / macOS**
 ```bash
-./mvnw test
+./mvnw verify
 ```
 
 **Windows**
 ```powershell
-.\mvnw.cmd test
+.\\mvnw.cmd verify
 ```
 
-The repository includes security-rule, migration, page-rendering, and Spring Boot tests, plus Testcontainers-based PostgreSQL test support. Docker is required for tests that start database containers.
+CI must run the full verification suite and Docker image build. Tests must use disposable databases and synthetic data; they must never connect to production resources.
 
-## API documentation and health
+## Health and API documentation
 
-Actuator exposes health and info endpoints. OpenAPI is disabled by default and can be enabled with `SWAGGER_ENABLED` in a trusted development environment. The Swagger UI path is typically `/swagger-ui/index.html`.
+The backend exposes Actuator health probes. OpenAPI and Swagger UI are disabled by default and can be enabled with `SWAGGER_ENABLED` in a trusted development environment. Do not expose operational or API documentation endpoints publicly without an explicit access policy.
 
-## Deployment
+## Isolated demo profile
 
-For a hosted environment, provision managed PostgreSQL, configure secrets through the host's secret manager, use HTTPS, restrict CORS to trusted frontend origins, and provide persistent or object storage for uploaded files. Do not reuse local Compose credentials or development settings in production.
+The opt-in `demo` Spring profile is intended only for a separately provisioned demo deployment and database. It seeds synthetic records and provides role-based demo token exchange. It must never point to production resources or contain real employee, payroll or identity data. See the demo configuration and issue #88 before provisioning; do not create billable infrastructure without explicit approval.
+
+## Deployment and release status
+
+For hosted environments, use managed PostgreSQL, HTTPS, exact CORS origins, host-managed secrets, persistent/object storage for uploaded files, and a verified private gateway-to-backend network path where required. Validate backup and restore procedures and run browser-level smoke tests against isolated staging before production changes.
+
+**This repository is not declared production-ready.** Gateway deployment, React workflow parity, database cutover verification and measured capacity remain separate release gates. See the release-readiness document; do not infer readiness from CI alone.
 
 ## Project structure
 
 ```text
 src/
 ├── main/java/com/ems/
-│   ├── config/       # Security, CORS and application configuration
-│   ├── controller/   # HTTP and page controllers
+│   ├── config/       # Application and security configuration
+│   ├── controller/   # REST controllers
+│   ├── demo/         # Isolated demo profile support
 │   ├── dto/          # Request and response models
 │   ├── entity/       # JPA entities
+│   ├── exception/    # API exception handling
+│   ├── mapper/       # Entity/DTO mapping
+│   ├── observability/# Logging and tracing support
 │   ├── repository/   # Persistence interfaces
+│   ├── security/     # JWT and authorization
 │   └── service/      # Business logic
 ├── main/resources/
-│   ├── db/migration/ # Flyway migrations
-│   ├── static/       # Static assets
-│   └── templates/    # Thymeleaf pages
-└── test/             # Automated tests
+│   └── db/changelog/ # Liquibase master changelog, changesets and SQL
+└── test/             # Unit and integration tests
+gateway/              # Standalone reactive API gateway
+docs/                 # Operational and release documentation
 Dockerfile
 docker-compose.yml
 pom.xml
 mvnw / mvnw.cmd
 ```
 
-## Security and license
+## Disclaimer and maintainer
 
-This project is not a certified HR or payroll platform. Conduct a security review and validate applicable privacy and employment-data requirements before processing real employee information.
-
-No license file is currently declared. Unless a license is added, standard copyright restrictions apply.
-
-## Maintainer
+This project is not a certified HR or payroll platform. Validate applicable privacy, employment and statutory requirements before processing real employee information.
 
 **Robin Mwaniki** · [GitHub](https://github.com/robinmwaniki)
+

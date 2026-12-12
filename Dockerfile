@@ -4,16 +4,14 @@
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 
-# Use the repository-pinned Maven distribution for reproducible builds.
-COPY .mvn/ .mvn/
-COPY mvnw .
+# Use the Maven distribution already installed in this pinned build image.
+# This avoids a second network download through the Maven Wrapper during Docker builds.
 COPY pom.xml .
 
-RUN --mount=type=cache,target=/root/.m2 chmod +x ./mvnw \
-    && ./mvnw -B -q dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline
 
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q clean package -DskipTests
 
 # ---- Runtime stage ----
 FROM eclipse-temurin:21-jre
