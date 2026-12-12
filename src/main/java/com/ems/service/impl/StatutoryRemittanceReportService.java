@@ -64,7 +64,7 @@ public class StatutoryRemittanceReportService {
 
         BigDecimal total = paye.add(empNssf).add(erNssf).add(shif)
                 .add(empHousing).add(erHousing).setScale(2);
-        CompanyProfileResponse company = new CompanyProfileResponse(p.getCompanyName(), p.getKraPin(),
+        CompanyProfileResponse company = new CompanyProfileResponse(p.getPublicId(), p.getCompanyName(), p.getKraPin(),
                 p.getNssfEmployerNumber(), p.getShaEmployerNumber(), p.getAddress(), p.getPhoneNumber(), p.getEmail());
 
         return new StatutoryRemittanceReportResponse(month, company, payrolls.size(),
