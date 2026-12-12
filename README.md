@@ -4,11 +4,17 @@ A role-based HR and workforce management application built with **Java 21, Sprin
 
 > **Project status: IN PROGRESS.** The Employee Management System backend, React frontend and standalone reactive API Gateway are under active development. Feature work integrates through `develop`; each feature has its own issue and pull request, and merges are gated on passing CI.
 >
-> **Latest update — 19 November 2026:** the gateway foundation, centralized routing, correlation IDs/privacy-safe logs, EMS JWT and role authorization, CORS/security headers, standardized JSON errors and Redis-backed rate limiting (issues #18–#24) have been merged into `develop`. Resilience controls were merged in PR #49 (issue #25). Actuator health probes and protected Micrometer metrics were merged in PR #50 (issue #27). P0 gateway end-to-end, security and performance verification was completed in PR #52. Distributed tracing with Micrometer/OpenTelemetry is now in progress (issue #28).
+> **Historical milestone note — 19 November 2026 (not a live status snapshot):** the gateway foundation, centralized routing, correlation IDs/privacy-safe logs, EMS JWT and role authorization, CORS/security headers, standardized JSON errors and Redis-backed rate limiting (issues #18–#24) have been merged into `develop`. Resilience controls were merged in PR #49 (issue #25). Actuator health probes and protected Micrometer metrics were merged in PR #50 (issue #27). P0 gateway end-to-end, security and performance verification was completed in PR #52. Distributed tracing with Micrometer/OpenTelemetry is now in progress (issue #28).
 
 ## Overview
 
-The system separates administration and HR workflows from employee self-service. A separate React client is maintained in [ems_frontend](https://github.com/robinmwaniki/ems_frontend).
+The system separates administration and HR workflows from employee self-service. The EMS ecosystem is maintained across three repositories:
+
+- [Backend](https://github.com/robinmwaniki/employment-management-system) — Spring Boot domain services, persistence and authorization.
+- [React frontend](https://github.com/robinmwaniki/ems_frontend) — staff and employee workspaces.
+- [Standalone API Gateway](https://github.com/robinmwaniki/ems-gateway) — edge routing, token validation, rate limiting and gateway operations.
+
+The backend remains authoritative for business rules and resource authorization; frontend route guards and gateway checks do not replace backend authorization.
 
 ## Current delivery status
 
