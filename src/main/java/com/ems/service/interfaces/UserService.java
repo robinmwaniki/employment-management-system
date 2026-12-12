@@ -11,6 +11,8 @@ public interface UserService {
 
     UserResponse updateUser(Long id, UserRequest request);
 
+    UserResponse updateUser(UUID publicId, UserRequest request);
+
     UserResponse getUser(Long id);
 
     UserResponse getUserByPublicId(UUID publicId);
@@ -19,8 +21,14 @@ public interface UserService {
 
     UserResponse enableUser(Long id);
 
+    UserResponse enableUser(UUID publicId);
+
     UserResponse disableUser(Long id);
 
+    UserResponse disableUser(UUID publicId);
+
     void deleteUser(Long id);
+
+    void deleteUser(UUID publicId);
 
 }
