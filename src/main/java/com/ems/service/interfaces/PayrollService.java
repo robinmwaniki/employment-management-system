@@ -5,6 +5,7 @@ import com.ems.dto.response.PayrollResponse;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface PayrollService {
 
@@ -21,5 +22,9 @@ public interface PayrollService {
     PayrollResponse updatePayroll(Long id, PayrollRequest request);
     PayrollResponse getEmployeePayroll(Long employeeId, Long payrollId);
     void deletePayroll(Long id);
+
+    PayrollResponse getPayrollByPublicId(UUID publicId);
+    PayrollResponse updatePayrollByPublicId(UUID publicId, PayrollRequest request);
+    void deletePayrollByPublicId(UUID publicId);
 
 }
