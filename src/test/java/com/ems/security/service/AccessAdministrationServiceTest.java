@@ -203,6 +203,7 @@ class AccessAdministrationServiceTest {
     @Test
     void rejectsDeletionOfBundleStillAssignedToARole() {
         AccessBundle bundle = new AccessBundle();
+        bundle.setId(5L);
         bundle.setCode("CUSTOM_BUNDLE");
         bundle.setBuiltIn(false);
         when(accessBundleRepository.findWithPermissionsById(5L))
@@ -215,6 +216,7 @@ class AccessAdministrationServiceTest {
     @Test
     void rejectsDeletionOfRoleStillAssignedToAUser() {
         AccessRole role = new AccessRole();
+        role.setId(8L);
         role.setCode("CUSTOM_ROLE");
         role.setBuiltIn(false);
         role.setBundles(Set.of());
