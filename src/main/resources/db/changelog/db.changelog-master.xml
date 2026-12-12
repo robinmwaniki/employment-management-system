@@ -6,9 +6,9 @@
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
 
     <!--
-      Existing Flyway installations must already be at V7 before cutover.
-      The versioned changesets below are then recorded as executed without
-      replaying changes against the existing schema.
+      Existing Flyway installations must already be at V7 with no failed
+      migration entries before cutover. The V1-V7 changesets below are
+      recorded as executed without replaying their DDL or data changes.
     -->
     <changeSet id="flyway-v7-cutover-guard" author="robin">
         <preConditions onFail="HALT" onError="HALT">
@@ -17,9 +17,15 @@
                     <tableExists tableName="flyway_schema_history"/>
                 </not>
                 <sqlCheck expectedResult="7">
-                    SELECT COALESCE(MAX(version::integer), 0)
+                    SELECT CASE
+                        WHEN COALESCE(
+                            MAX(version::integer) FILTER (WHERE success = true), 0
+                        ) = 7
+                         AND COUNT(*) FILTER (WHERE success = false) = 0
+                        THEN 7
+                        ELSE 0
+                    END
                     FROM flyway_schema_history
-                    WHERE success = true
                 </sqlCheck>
             </or>
         </preConditions>

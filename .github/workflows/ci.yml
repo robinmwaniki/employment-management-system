@@ -40,6 +40,9 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Verify Docker is available for PostgreSQL integration tests
+        run: docker info
+
       - name: Build and run all tests
         shell: bash
         run: |
@@ -72,6 +75,15 @@ jobs:
 
       - name: Verify required PostgreSQL integration suites ran
         run: python3 scripts/verify-integration-test-reports.py
+
+      - name: Upload JaCoCo coverage report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-coverage
+          path: target/site/jacoco/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Publish test results
         uses: EnricoMi/publish-unit-test-result-action@v2

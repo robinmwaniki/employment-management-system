@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail CI when required PostgreSQL integration suites are missing or skipped."""
+"""Fail CI when any required PostgreSQL-backed integration suite is missing or skipped."""
 
 from pathlib import Path
 import sys
@@ -7,18 +7,34 @@ import xml.etree.ElementTree as ET
 
 REPORT_DIR = Path("target/surefire-reports")
 REQUIRED_SUITES = {
+    "AdminUserLifecycleBearerIntegrationTest",
     "AttendancePostgresIntegrityIntegrationTests",
     "AttendancePostgresOptimisticLockIntegrationTests",
     "EmployeeDepartmentPostgresIntegrityIntegrationTests",
     "EmployeeLifecyclePostgresIntegrationTests",
+    "JwtBearerIntegrationTests",
     "LeaveOverlapPostgresIntegrationTests",
     "LeaveWorkflowPostgresIntegrationTests",
+    "LiquibaseFlywayCutoverTests",
+    "LiquibaseFreshDatabaseIntegrationTests",
+    "LegacySchemaMigrationTests",
+    "MeAnnouncementsBearerIntegrationTest",
+    "MeAttendanceBearerIntegrationTest",
+    "MeLeaveBearerIntegrationTest",
+    "MeLeaveCancellationBearerIntegrationTest",
+    "MeNotificationsBearerIntegrationTest",
+    "MePayrollBearerIntegrationTest",
+    "MePayslipBearerIntegrationTest",
+    "MePerformanceBearerIntegrationTest",
+    "MePhotoBearerIntegrationTest",
+    "MeProfileBearerIntegrationTest",
     "PayrollGenerationPostgresIntegrationTests",
     "PayrollPostgresOptimisticLockIntegrationTests",
     "PayrollPostgresSnapshotIntegrationTests",
-    "LiquibaseFreshDatabaseIntegrationTests",
-    "LiquibaseFlywayCutoverTests",
-    "LegacySchemaMigrationTests",
+    "ReportApiBearerIntegrationTest",
+    "StaffEmployeePhotoBearerIntegrationTest",
+    "StaffNotificationsBearerIntegrationTest",
+    "StaffRoleBearerIntegrationTest",
     "WorkflowConcurrencyIntegrationTests",
 }
 
@@ -38,8 +54,7 @@ def main() -> int:
             failures.append(f"{report}: invalid XML ({error})")
             continue
 
-        suite_name = root.attrib.get("name", "")
-        simple_name = suite_name.rsplit(".", 1)[-1]
+        simple_name = root.attrib.get("name", "").rsplit(".", 1)[-1]
         if simple_name not in REQUIRED_SUITES:
             continue
 
@@ -69,7 +84,7 @@ def main() -> int:
         return 1
 
     print(
-        f"Verified {len(observed)} required PostgreSQL/Liquibase integration "
+        f"Verified all {len(observed)} required PostgreSQL-backed integration "
         "suites: present, executed, and not skipped."
     )
     return 0
