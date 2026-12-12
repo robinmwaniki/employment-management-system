@@ -20,10 +20,14 @@ public interface EmployeeService {
 
     EmployeeResponse updateEmployee(Long id, EmployeeRequest request);
 
+    EmployeeResponse updateEmployee(UUID publicId, EmployeeRequest request);
+
     /**
      * Self-service update: changes only name, email and phone number.
      */
     EmployeeResponse updateOwnProfile(Long employeeId, ProfileUpdateRequest request);
 
     void deleteEmployee(Long id);
+
+    void deleteEmployee(UUID publicId);
 }
