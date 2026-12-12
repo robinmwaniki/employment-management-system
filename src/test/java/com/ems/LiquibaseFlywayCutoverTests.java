@@ -81,6 +81,23 @@ class LiquibaseFlywayCutoverTests {
         assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("40");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
 
+        // Changeset 011 must backfill existing access-control rows when upgrading
+        // a database that already contains the V1-V7 schema and permission data.
+        assertThat(query("""
+                SELECT count(*) FROM access_bundles
+                WHERE public_id IS NOT NULL
+                """)).isEqualTo(query("SELECT count(*) FROM access_bundles"));
+        assertThat(query("""
+                SELECT count(DISTINCT public_id) FROM access_bundles
+                """)).isEqualTo(query("SELECT count(*) FROM access_bundles"));
+        assertThat(query("""
+                SELECT count(*) FROM access_roles
+                WHERE public_id IS NOT NULL
+                """)).isEqualTo(query("SELECT count(*) FROM access_roles"));
+        assertThat(query("""
+                SELECT count(DISTINCT public_id) FROM access_roles
+                """)).isEqualTo(query("SELECT count(*) FROM access_roles"));
+
         // The sentinel survives and the baseline did not replay V1 against this
         // existing Flyway-managed schema.
         assertThat(query("SELECT id FROM cutover_sentinel")).isEqualTo("42");
