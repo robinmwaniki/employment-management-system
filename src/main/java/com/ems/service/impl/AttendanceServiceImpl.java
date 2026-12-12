@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -34,11 +35,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public AttendanceResponse checkIn(AttendanceRequest request) {
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: "
-                                        + request.getEmployeeId()));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         LocalDate today = LocalDate.now();
 
