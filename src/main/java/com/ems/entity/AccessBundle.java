@@ -15,6 +15,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.LinkedHashSet;
+import java.util.UUID;
+import jakarta.persistence.PrePersist;
 import java.util.Set;
 
 @Entity
@@ -26,6 +28,14 @@ public class AccessBundle {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+    private UUID publicId;
+
+    @PrePersist
+    protected void assignPublicId() {
+        if (publicId == null) publicId = UUID.randomUUID();
+    }
 
     @Column(nullable = false, unique = true, length = 80)
     private String code;
