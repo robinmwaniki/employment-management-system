@@ -34,6 +34,7 @@ public class AnnouncementController {
 
     /** All signed-in users may read announcements. */
     @GetMapping
+    @PreAuthorize("hasAuthority('announcement.read')")
     public Page<AnnouncementResponse> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -42,6 +43,7 @@ public class AnnouncementController {
     }
 
     @GetMapping("/public/{publicId}")
+    @PreAuthorize("hasAuthority('announcement.read')")
     public AnnouncementResponse getByPublicId(
             Authentication authentication,
             @PathVariable UUID publicId) {
@@ -62,6 +64,7 @@ public class AnnouncementController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('announcement.read')")
     public AnnouncementResponse getById(@PathVariable Long id) {
 
         return announcementService.getAnnouncementById(id);
@@ -69,7 +72,7 @@ public class AnnouncementController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('announcement.manage')")
     public AnnouncementResponse create(
             @Valid @RequestBody AnnouncementRequest request) {
 
