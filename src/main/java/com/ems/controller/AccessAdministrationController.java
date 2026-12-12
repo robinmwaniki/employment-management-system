@@ -50,6 +50,12 @@ public class AccessAdministrationController {
         return accessAdministrationService.updateBundle(id, request);
     }
 
+    @GetMapping("/bundles/by-public-id/{publicId}")
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
+    public AccessBundleResponse getBundleByPublicId(@PathVariable UUID publicId) {
+        return accessAdministrationService.getBundle(publicId);
+    }
+
     @PutMapping("/bundles/by-public-id/{publicId}")
     @PreAuthorize("hasAuthority('access.manage')")
     public AccessBundleResponse updateBundleByPublicId(@PathVariable UUID publicId,
@@ -83,6 +89,12 @@ public class AccessAdministrationController {
             @PathVariable Long id,
             @Valid @RequestBody AccessRoleRequest request) {
         return accessAdministrationService.updateRole(id, request);
+    }
+
+    @GetMapping("/roles/by-public-id/{publicId}")
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
+    public AccessRoleResponse getRoleByPublicId(@PathVariable UUID publicId) {
+        return accessAdministrationService.getRole(publicId);
     }
 
     @PutMapping("/roles/by-public-id/{publicId}")
