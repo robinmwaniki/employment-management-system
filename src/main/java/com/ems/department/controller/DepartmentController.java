@@ -52,6 +52,21 @@ public class DepartmentController {
         return departmentService.updateDepartment(id, request);
     }
 
+    @PreAuthorize("hasAuthority('department.update')")
+    @PutMapping("/public/{publicId}")
+    public DepartmentResponse updateDepartmentByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody DepartmentRequest request) {
+        return departmentService.updateDepartment(publicId, request);
+    }
+
+    @PreAuthorize("hasAuthority('department.delete')")
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDepartmentByPublicId(@PathVariable UUID publicId) {
+        departmentService.deleteDepartment(publicId);
+    }
+
     @PreAuthorize("hasAuthority('department.delete')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
