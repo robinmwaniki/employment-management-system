@@ -17,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -31,11 +33,7 @@ public class PerformanceServiceImpl
     public PerformanceResponse createReview(
             PerformanceRequest request) {
 
-        Employee employee = employeeRepository.findById(
-                        request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         PerformanceReview review = PerformanceReview.builder()
                 .employee(employee)
