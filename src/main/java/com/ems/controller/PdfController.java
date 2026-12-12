@@ -15,6 +15,7 @@ public class PdfController {
 
     private final PdfService pdfService;
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
     @GetMapping("/{payrollId}")
     public ResponseEntity<byte[]> downloadPayslip(
             @PathVariable Long payrollId) {
