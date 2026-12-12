@@ -218,6 +218,38 @@ class MeLeaveBearerIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @Transactional
+    void employeeWithoutStaffLeavePermissionsIsDeniedStaffEndpoints() throws Exception {
+        Department department = createDepartment();
+        Employee employee = createEmployee(
+                department,
+                "Leave",
+                "Permission",
+                "leave-permission-denied@example.test",
+                "+254700000391");
+        createEmployeeUser(employee, "leave-permission-denied@example.test");
+        String token = tokenFor("leave-permission-denied@example.test");
+
+        mockMvc.perform(get("/api/leaves")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/leaves")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "employeePublicId": "%s",
+                                  "leaveType": "ANNUAL",
+                                  "startDate": "2026-12-27",
+                                  "endDate": "2026-12-29",
+                                  "reason": "Permission boundary test"
+                                }
+                                """.formatted(employee.getPublicId())))
+                .andExpect(status().isForbidden());
+    }
+
     private Department createDepartment() {
 
         return departmentRepository.saveAndFlush(Department.builder()
