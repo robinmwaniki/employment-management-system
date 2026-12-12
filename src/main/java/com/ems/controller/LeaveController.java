@@ -61,6 +61,16 @@ public class LeaveController {
 
         return leaveService.cancelLeave(id);
     }
+
+    @GetMapping("/employee/public/{employeePublicId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('leave.read')")
+    public Page<LeaveResponse> getEmployeeLeavesByPublicId(
+            @PathVariable java.util.UUID employeePublicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return leaveService.getEmployeeLeavesByPublicId(employeePublicId, page, size);
+    }
+
     @GetMapping("/public/{publicId}")
     public LeaveResponse getLeaveByPublicId(@PathVariable java.util.UUID publicId) {
         return leaveService.getLeaveByPublicId(publicId);
