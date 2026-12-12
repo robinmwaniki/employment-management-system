@@ -78,8 +78,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = findEmployee(id);
-        Department department = departmentRepository.findById(request.getDepartmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + request.getDepartmentId()));
+        Department department = resolveDepartment(request.getDepartmentId(), request.getDepartmentPublicId());
         requireUniqueContact(id, request.getEmail(), request.getPhoneNumber());
         employee.setFirstName(request.getFirstName());
         employee.setLastName(request.getLastName());
@@ -142,5 +141,19 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (value == null) return null;
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+    private Department resolveDepartment(Long departmentId, UUID departmentPublicId) {
+        if (departmentId != null && departmentPublicId != null) {
+            throw new IllegalArgumentException("Provide either departmentId or departmentPublicId, not both.");
+        }
+        if (departmentId == null && departmentPublicId == null) {
+            throw new IllegalArgumentException("A department identifier is required.");
+        }
+        if (departmentId != null) {
+            return departmentRepository.findById(departmentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + departmentId));
+        }
+        return departmentRepository.findByPublicId(departmentPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with public id: " + departmentPublicId));
     }
 }
