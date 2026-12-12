@@ -11,5 +11,6 @@ public record AccessRoleResponse(
         String description,
         boolean builtIn,
         Set<Long> bundleIds,
+        Set<UUID> bundlePublicIds,
         Set<String> bundleCodes) {
 }
