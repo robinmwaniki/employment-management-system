@@ -27,6 +27,7 @@ public class AttendanceController {
     }
 
     @PreAuthorize("hasAuthority('attendance.manage')")
+    @PreAuthorize("hasAuthority('attendance.manage')")
     @PutMapping("/check-out/{employeeId}")
     public AttendanceResponse checkOut(
             @PathVariable Long employeeId) {
