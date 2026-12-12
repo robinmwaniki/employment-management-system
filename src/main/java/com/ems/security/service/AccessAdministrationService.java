@@ -90,9 +90,19 @@ public class AccessAdministrationService {
         return toBundleResponse(saved);
     }
 
+    public AccessBundleResponse updateBundle(UUID publicId, AccessBundleRequest request) {
+        AccessBundle bundle = accessBundleRepository.findWithPermissionsByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+        return updateBundleEntity(bundle, request);
+    }
+
     public AccessBundleResponse updateBundle(Long id, AccessBundleRequest request) {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+        return updateBundleEntity(bundle, request);
+    }
+
+    private AccessBundleResponse updateBundleEntity(AccessBundle bundle, AccessBundleRequest request) {
         requireCustom(bundle.isBuiltIn(), "Built-in access bundles cannot be modified.");
         requireBundleNotAssignedToCurrentActor(bundle);
         requireSameCode(bundle.getCode(), request.code());
@@ -116,7 +126,7 @@ public class AccessAdministrationService {
             throw new DuplicateResourceException("Access role code already exists.");
         }
 
-        Set<AccessBundle> bundles = resolveBundles(request.bundleIds());
+        Set<AccessBundle> bundles = resolveBundles(request.bundleIds(), request.bundlePublicIds());
         requireNoAdministratorBundle(bundles);
         AccessRole role = new AccessRole();
         role.setCode(request.code());
@@ -131,15 +141,25 @@ public class AccessAdministrationService {
         return toRoleResponse(saved);
     }
 
+    public AccessRoleResponse updateRole(UUID publicId, AccessRoleRequest request) {
+        AccessRole role = accessRoleRepository.findWithBundlesByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
+        return updateRoleEntity(role, request);
+    }
+
     public AccessRoleResponse updateRole(Long id, AccessRoleRequest request) {
         AccessRole role = accessRoleRepository.findWithBundlesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
+        return updateRoleEntity(role, request);
+    }
+
+    private AccessRoleResponse updateRoleEntity(AccessRole role, AccessRoleRequest request) {
         requireCustom(role.isBuiltIn(), "Built-in access roles cannot be modified.");
         requireNotAssignedToCurrentActor(role);
         requireSameCode(role.getCode(), request.code());
 
         Set<String> before = bundleCodes(role.getBundles());
-        Set<AccessBundle> bundles = resolveBundles(request.bundleIds());
+        Set<AccessBundle> bundles = resolveBundles(request.bundleIds(), request.bundlePublicIds());
         requireNoAdministratorBundle(bundles);
         role.setName(request.name());
         role.setDescription(request.description());
@@ -153,9 +173,19 @@ public class AccessAdministrationService {
         return toRoleResponse(saved);
     }
 
+    public void deleteBundle(UUID publicId) {
+        AccessBundle bundle = accessBundleRepository.findWithPermissionsByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+        deleteBundleEntity(bundle);
+    }
+
     public void deleteBundle(Long id) {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
+        deleteBundleEntity(bundle);
+    }
+
+    private void deleteBundleEntity(AccessBundle bundle) {
         requireCustom(bundle.isBuiltIn(), "Built-in access bundles cannot be deleted.");
         if (accessRoleRepository.isBundleAssignedToRole(id)) {
             throw new IllegalArgumentException("Remove this bundle from all roles before deleting it.");
@@ -168,9 +198,19 @@ public class AccessAdministrationService {
                 "Deleted bundle " + code + "; permissions=" + permissions);
     }
 
+    public void deleteRole(UUID publicId) {
+        AccessRole role = accessRoleRepository.findWithBundlesByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
+        deleteRoleEntity(role);
+    }
+
     public void deleteRole(Long id) {
         AccessRole role = accessRoleRepository.findWithBundlesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
+        deleteRoleEntity(role);
+    }
+
+    private void deleteRoleEntity(AccessRole role) {
         requireCustom(role.isBuiltIn(), "Built-in access roles cannot be deleted.");
         if (userRepository.isAccessRoleAssignedToUser(id)) {
             throw new IllegalArgumentException("Remove this role from all users before deleting it.");
@@ -193,7 +233,7 @@ public class AccessAdministrationService {
                 .toList();
     }
 
-    public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds) {
+    public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds, Set<UUID> rolePublicIds) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User target = userRepository.findWithAccessControlByPublicId(userPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -203,8 +243,16 @@ public class AccessAdministrationService {
         }
 
         Set<Long> requestedIds = roleIds == null ? Set.of() : roleIds;
-        List<AccessRole> selected = accessRoleRepository.findAllById(requestedIds);
-        if (selected.size() != requestedIds.size()) {
+        Set<UUID> requestedPublicIds = rolePublicIds == null ? Set.of() : rolePublicIds;
+        List<AccessRole> selectedById = accessRoleRepository.findAllById(requestedIds);
+        List<AccessRole> selectedByPublicId = requestedPublicIds.isEmpty()
+                ? List.of() : accessRoleRepository.findAllByPublicIdIn(requestedPublicIds);
+        Set<AccessRole> selectedSet = new LinkedHashSet<>(selectedById);
+        selectedSet.addAll(selectedByPublicId);
+        List<AccessRole> selected = List.copyOf(selectedSet);
+        if (selectedById.size() != requestedIds.size()
+                || selectedByPublicId.size() != requestedPublicIds.size()
+                || selected.size() != requestedIds.size() + requestedPublicIds.size()) {
             throw new ResourceNotFoundException("One or more access roles were not found.");
         }
         if (selected.stream().anyMatch(AccessRole::isBuiltIn)) {
@@ -245,12 +293,24 @@ public class AccessAdministrationService {
         return new LinkedHashSet<>(found);
     }
 
-    private Set<AccessBundle> resolveBundles(Set<Long> ids) {
-        List<AccessBundle> found = accessBundleRepository.findAllById(ids);
-        if (found.size() != ids.size()) {
+    private Set<AccessBundle> resolveBundles(Set<Long> ids, Set<UUID> publicIds) {
+        Set<Long> requestedIds = ids == null ? Set.of() : ids;
+        Set<UUID> requestedPublicIds = publicIds == null ? Set.of() : publicIds;
+        if (requestedIds.isEmpty() && requestedPublicIds.isEmpty()) {
+            throw new IllegalArgumentException("At least one bundle ID or public UUID is required.");
+        }
+        List<AccessBundle> foundById = accessBundleRepository.findAllById(requestedIds);
+        List<AccessBundle> foundByPublicId = requestedPublicIds.isEmpty()
+                ? List.of() : accessBundleRepository.findAllByPublicIdIn(requestedPublicIds);
+        if (foundById.size() != requestedIds.size() || foundByPublicId.size() != requestedPublicIds.size()) {
             throw new ResourceNotFoundException("One or more access bundles were not found.");
         }
-        return new LinkedHashSet<>(found);
+        Set<AccessBundle> result = new LinkedHashSet<>(foundById);
+        result.addAll(foundByPublicId);
+        if (result.size() != requestedIds.size() + requestedPublicIds.size()) {
+            throw new IllegalArgumentException("Duplicate bundle references were supplied.");
+        }
+        return result;
     }
 
     private void requireNoAdministratorBundle(Set<AccessBundle> bundles) {
@@ -313,7 +373,7 @@ public class AccessAdministrationService {
 
     private AccessBundleResponse toBundleResponse(AccessBundle bundle) {
         return new AccessBundleResponse(
-                bundle.getId(), bundle.getCode(), bundle.getName(),
+                bundle.getId(), bundle.getPublicId(), bundle.getCode(), bundle.getName(),
                 bundle.getDescription(), bundle.isBuiltIn(),
                 permissionCodes(bundle.getPermissions()));
     }
@@ -321,7 +381,7 @@ public class AccessAdministrationService {
     private AccessRoleResponse toRoleResponse(AccessRole role) {
         Set<AccessBundle> bundles = role.getBundles();
         return new AccessRoleResponse(
-                role.getId(), role.getCode(), role.getName(), role.getDescription(),
+                role.getId(), role.getPublicId(), role.getCode(), role.getName(),
                 role.isBuiltIn(),
                 bundles.stream().map(AccessBundle::getId).collect(Collectors.toCollection(TreeSet::new)),
                 bundleCodes(bundles));
