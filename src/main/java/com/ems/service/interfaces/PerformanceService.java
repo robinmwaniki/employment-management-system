@@ -25,6 +25,11 @@ public interface PerformanceService {
             Long employeeId,
             int page,
             int size);
+
+    Page<PerformanceResponse> getEmployeeReviews(
+            UUID employeePublicId,
+            int page,
+            int size);
     PerformanceResponse getReviewByPublicId(UUID publicId);
     PerformanceResponse updateReviewByPublicId(UUID publicId, PerformanceRequest request);
     void deleteReviewByPublicId(UUID publicId);
