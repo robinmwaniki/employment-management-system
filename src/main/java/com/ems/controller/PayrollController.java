@@ -62,4 +62,22 @@ public class PayrollController {
 
         return payrollService.getEmployeePayrolls(employeeId);
     }
+    @GetMapping("/public/{publicId}")
+    public PayrollResponse getPayrollByPublicId(@PathVariable java.util.UUID publicId) {
+        return payrollService.getPayrollByPublicId(publicId);
+    }
+
+    @PutMapping("/public/{publicId}")
+    public PayrollResponse updatePayrollByPublicId(
+            @PathVariable java.util.UUID publicId,
+            @Valid @RequestBody PayrollRequest request) {
+        return payrollService.updatePayrollByPublicId(publicId, request);
+    }
+
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePayrollByPublicId(@PathVariable java.util.UUID publicId) {
+        payrollService.deletePayrollByPublicId(publicId);
+    }
+
 }
