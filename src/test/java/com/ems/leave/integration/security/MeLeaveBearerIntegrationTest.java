@@ -142,6 +142,45 @@ class MeLeaveBearerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
+    @Test
+    @Transactional
+    void hrCanApplyLeaveUsingEmployeePublicUuid() throws Exception {
+
+        Department department = createDepartment();
+        Employee employee = createEmployee(
+                department,
+                "UUID",
+                "Leave",
+                "uuid-leave@example.test",
+                "+254700000399");
+
+        userRepository.saveAndFlush(User.builder()
+                .username("uuid-leave-admin@example.test")
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_ADMIN)
+                .enabled(true)
+                .build());
+
+        String requestBody = """
+                {
+                  "employeePublicId": "%s",
+                  "leaveType": "ANNUAL",
+                  "startDate": "2026-12-20",
+                  "endDate": "2026-12-22",
+                  "reason": "UUID request integration test"
+                }
+                """.formatted(employee.getPublicId());
+
+        mockMvc.perform(post("/api/leaves")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("uuid-leave-admin@example.test"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.employeeId").value(employee.getId()))
+                .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
     private Department createDepartment() {
 
         return departmentRepository.saveAndFlush(Department.builder()
