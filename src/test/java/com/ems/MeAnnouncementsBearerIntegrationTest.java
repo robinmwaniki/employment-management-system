@@ -11,6 +11,7 @@ import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
+import com.ems.security.service.AccessRoleAssignmentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -57,6 +58,9 @@ class MeAnnouncementsBearerIntegrationTest {
     private CustomUserDetailsService userDetailsService;
 
     @Autowired
+    private AccessRoleAssignmentService accessRoleAssignmentService;
+
+    @Autowired
     private JwtService jwtService;
 
     @Test
@@ -79,13 +83,15 @@ class MeAnnouncementsBearerIntegrationTest {
                 .department(department)
                 .build());
 
-        userRepository.saveAndFlush(User.builder()
+        User announcementReader = User.builder()
                 .employee(employee)
                 .username("announcement-reader@example.test")
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_EMPLOYEE)
                 .enabled(true)
-                .build());
+                .build();
+        accessRoleAssignmentService.synchronizeBuiltInRole(announcementReader);
+        userRepository.saveAndFlush(announcementReader);
 
         LocalDate today = LocalDate.now(ZoneId.of("Africa/Nairobi"));
 

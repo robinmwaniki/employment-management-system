@@ -128,6 +128,7 @@ public class SecurityConfig {
                                 "/api/payroll/**",
                                 "/api/employees/**",
                                 "/api/performance/**",
+                                "/api/announcements/**",
                                 "/api/system-logs/**"
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
