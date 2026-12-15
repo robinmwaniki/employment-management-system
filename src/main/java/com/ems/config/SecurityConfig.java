@@ -119,6 +119,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/me", "/api/auth/change-password", "/api/me/**").authenticated()
                         .requestMatchers("/api/departments", "/api/departments/**").authenticated()
                         .requestMatchers("/api/access/**").authenticated()
+                        // Preserve the audit endpoint's authenticated transport gate; audit.read is enforced at method level.
+                        .requestMatchers("/api/system-logs/**").authenticated()
                         // Domain controllers enforce fine-grained authorities at method level.
                         .requestMatchers(
                                 "/api/attendance/**",
@@ -126,7 +128,8 @@ public class SecurityConfig {
                                 "/api/payroll/**",
                                 "/api/employees/**",
                                 "/api/performance/**",
-                                "/api/announcements/**"
+                                "/api/announcements/**",
+                                "/api/system-logs/**"
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
                         .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
