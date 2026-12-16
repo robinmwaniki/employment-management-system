@@ -3,7 +3,6 @@ package com.ems.integration.security;
 import com.ems.TestcontainersConfiguration;
 import com.ems.entity.AccessBundle;
 import com.ems.entity.AccessRole;
-import com.ems.entity.Permission;
 import com.ems.entity.Role;
 import com.ems.entity.User;
 import com.ems.repository.AccessBundleRepository;
@@ -94,6 +93,59 @@ class DomainPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/api/leaves")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void customReportsPermissionGrantsReportsButNotUserAdministration()
+            throws Exception {
+        User employee = createEmployeeUser("domain-report-reader@example.test",
+                Set.of("reports.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/reports/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void customUserReadPermissionGrantsReadOnlyUserDirectoryAccess()
+            throws Exception {
+        User employee = createEmployeeUser("domain-user-reader@example.test",
+                Set.of("user.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void customNotificationReadPermissionCannotMutateNotifications()
+            throws Exception {
+        User employee = createEmployeeUser("domain-notification-reader@example.test",
+                Set.of("notification.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/notifications")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/notifications/read-all")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
