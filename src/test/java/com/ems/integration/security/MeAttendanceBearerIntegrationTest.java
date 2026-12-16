@@ -309,12 +309,15 @@ class MeAttendanceBearerIntegrationTest {
     }
 
     private void createEmployeeUser(Employee employee, String username) {
+        AccessRole employeeRole = accessRoleRepository.findByCode("ROLE_EMPLOYEE")
+                .orElseThrow();
         userRepository.saveAndFlush(User.builder()
                 .employee(employee)
                 .username(username)
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_EMPLOYEE)
                 .enabled(true)
+                .accessRoles(Set.of(employeeRole))
                 .build());
     }
 

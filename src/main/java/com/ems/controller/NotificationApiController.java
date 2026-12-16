@@ -12,9 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.UUID;
-
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -24,7 +23,7 @@ public class NotificationApiController {
     private final NotificationService notificationService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('notification.read')")
     public List<NotificationResponse> getAll() {
 
         return notificationService.getLatestNotifications();
@@ -32,14 +31,14 @@ public class NotificationApiController {
 
     @PostMapping("/public/{publicId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('notification.manage')")
     public void markReadByPublicId(@PathVariable UUID publicId) {
         notificationService.markAsReadByPublicId(publicId);
     }
 
     @PostMapping("/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('notification.manage')")
     public void markRead(@PathVariable Long id) {
 
         notificationService.markAsRead(id);
@@ -47,7 +46,7 @@ public class NotificationApiController {
 
     @PostMapping("/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('notification.manage')")
     public void markAllRead() {
 
         notificationService.markAllAsRead();

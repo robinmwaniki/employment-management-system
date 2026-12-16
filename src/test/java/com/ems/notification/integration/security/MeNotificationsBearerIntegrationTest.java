@@ -10,6 +10,7 @@ import com.ems.entity.User;
 import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.NotificationRepository;
+import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
@@ -54,6 +55,9 @@ class MeNotificationsBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleRepository accessRoleRepository;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -164,6 +168,7 @@ class MeNotificationsBearerIntegrationTest {
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_EMPLOYEE)
                 .enabled(true)
+                .accessRoles(java.util.Set.of(accessRoleRepository.findByCode("ROLE_EMPLOYEE").orElseThrow()))
                 .build());
     }
 

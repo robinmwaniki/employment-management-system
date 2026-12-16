@@ -1,9 +1,10 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import com.ems.entity.AccessBundle;
 import com.ems.entity.AccessRole;
-import com.ems.entity.Permission;
 import com.ems.entity.Role;
 import com.ems.entity.User;
 import com.ems.repository.AccessBundleRepository;
@@ -39,6 +40,9 @@ class DomainPermissionAuthorizationIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Autowired
     private UserRepository userRepository;
@@ -77,7 +81,14 @@ class DomainPermissionAuthorizationIntegrationTest {
         mockMvc.perform(post("/api/attendance/check-in")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("""
+                                {
+                                  "employeeId": 1,
+                                  "username": "unauthorized-user-create@example.test",
+                                  "password": "NotUsed123!",
+                                  "role": "ROLE_EMPLOYEE"
+                                }
+                                """))
                 .andExpect(status().isForbidden());
     }
 
@@ -94,6 +105,125 @@ class DomainPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/api/leaves")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void departmentReadPermissionIsRequiredEvenForEmployeeCompatibilityRole()
+            throws Exception {
+        User employeeWithoutPermission = createEmployeeUser(
+                "domain-department-denied@example.test", Set.of());
+        String deniedToken = tokenFor(employeeWithoutPermission.getUsername());
+
+        mockMvc.perform(get("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + deniedToken))
+                .andExpect(status().isForbidden());
+
+        User employeeWithPermission = createEmployeeUser(
+                "domain-department-reader@example.test", Set.of("department.read"));
+        String allowedToken = tokenFor(employeeWithPermission.getUsername());
+
+        mockMvc.perform(get("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + allowedToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @Transactional
+    void customReportsPermissionGrantsReportsButNotUserAdministration()
+            throws Exception {
+        User employee = createEmployeeUser("domain-report-reader@example.test",
+                Set.of("reports.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/reports/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void customUserReadPermissionGrantsReadOnlyUserDirectoryAccess()
+            throws Exception {
+        User employee = createEmployeeUser("domain-user-reader@example.test",
+                Set.of("user.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "employeeId": 1,
+                                  "username": "unauthorized-user-create@example.test",
+                                  "password": "NotUsed123!",
+                                  "role": "ROLE_EMPLOYEE"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void customNotificationReadPermissionCannotMutateNotifications()
+            throws Exception {
+        User employee = createEmployeeUser("domain-notification-reader@example.test",
+                Set.of("notification.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/notifications")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/notifications/read-all")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void customSettingsPermissionCanReadCompanyProfileWithoutAdministratorRole()
+            throws Exception {
+        User employee = createEmployeeUser("domain-settings-reader@example.test",
+                Set.of("settings.manage"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/company-profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @Transactional
+    void revokingPermissionDeniesTheNextRequestUsingTheSameBearerToken()
+            throws Exception {
+        User employee = createEmployeeUser("domain-revocation-reader@example.test",
+                Set.of("reports.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/reports/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        AccessBundle assignedBundle = employee.getAccessRoles().iterator().next()
+                .getBundles().iterator().next();
+        assignedBundle.setPermissions(new java.util.HashSet<>());
+        accessBundleRepository.saveAndFlush(assignedBundle);
+        entityManager.clear();
+
+        // The JWT has not expired and is unchanged. The filter must reload the
+        // persisted access graph rather than trusting its original permission claim.
+        mockMvc.perform(get("/api/reports/employees")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden());
     }

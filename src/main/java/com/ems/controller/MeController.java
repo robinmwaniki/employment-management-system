@@ -29,6 +29,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,6 +70,7 @@ public class MeController {
     // ----- Employee announcements and performance -----
 
     /** Returns the announcements visible to the signed-in employee. */
+    @PreAuthorize("hasAuthority('announcement.read')")
     @GetMapping("/announcements")
     public List<AnnouncementResponse> myAnnouncements() {
 
@@ -86,6 +88,7 @@ public class MeController {
      * identifier is resolved from the authenticated principal, never supplied
      * by the browser.
      */
+    @PreAuthorize("hasAuthority('performance.self.read')")
     @GetMapping("/performance")
     public Page<PerformanceResponse> myPerformance(
             Authentication authentication,
@@ -100,12 +103,14 @@ public class MeController {
 
     // ----- Profile -----
 
+    @PreAuthorize("hasAuthority('employee.self.read')")
     @GetMapping("/profile")
     public EmployeeResponse profile(Authentication authentication) {
 
         return employeeService.getEmployeeById(currentEmployeeId(authentication));
     }
 
+    @PreAuthorize("hasAuthority('employee.self.update')")
     @PutMapping("/profile")
     public EmployeeResponse updateProfile(
             Authentication authentication,
@@ -116,6 +121,7 @@ public class MeController {
                 request);
     }
 
+    @PreAuthorize("hasAuthority('employee.self.update')")
     @PostMapping(value = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void uploadPhoto(
@@ -125,6 +131,7 @@ public class MeController {
         photoService.storePhoto(currentEmployeeId(authentication), file);
     }
 
+    @PreAuthorize("hasAuthority('employee.self.read')")
     @GetMapping("/photo")
     public ResponseEntity<byte[]> photo(Authentication authentication) {
 
@@ -139,6 +146,7 @@ public class MeController {
 
     // ----- Leave -----
 
+    @PreAuthorize("hasAuthority('leave.self.read')")
     @GetMapping("/leave")
     public Page<LeaveResponse> myLeave(
             Authentication authentication,
@@ -151,6 +159,7 @@ public class MeController {
                 size);
     }
 
+    @PreAuthorize("hasAuthority('leave.self.create')")
     @PostMapping("/leave")
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveResponse applyLeave(
@@ -162,6 +171,7 @@ public class MeController {
         return leaveService.applyLeave(request);
     }
 
+    @PreAuthorize("hasAuthority('leave.self.cancel')")
     @PostMapping("/leave/{id}/cancel")
     public LeaveResponse cancelLeave(
             Authentication authentication,
@@ -172,6 +182,7 @@ public class MeController {
 
     // ----- Attendance -----
 
+    @PreAuthorize("hasAuthority('attendance.self.read')")
     @GetMapping("/attendance")
     public Page<AttendanceResponse> myAttendance(
             Authentication authentication,
@@ -184,6 +195,7 @@ public class MeController {
                 size);
     }
 
+    @PreAuthorize("hasAuthority('attendance.self.check-in')")
     @PostMapping("/attendance/check-in")
     @ResponseStatus(HttpStatus.CREATED)
     public AttendanceResponse checkIn(Authentication authentication) {
@@ -195,6 +207,7 @@ public class MeController {
         return attendanceService.checkIn(request);
     }
 
+    @PreAuthorize("hasAuthority('attendance.self.check-out')")
     @PostMapping("/attendance/check-out")
     public AttendanceResponse checkOut(Authentication authentication) {
 
@@ -203,6 +216,7 @@ public class MeController {
 
     // ----- Payroll -----
 
+    @PreAuthorize("hasAuthority('payroll.self.read')")
     @GetMapping("/payroll")
     public Page<PayrollResponse> myPayroll(
             Authentication authentication,
@@ -219,6 +233,7 @@ public class MeController {
      * Generates a payslip only after verifying that the requested payroll
      * record belongs to the employee identified by the authenticated token.
      */
+    @PreAuthorize("hasAuthority('payroll.self.read')")
     @GetMapping("/payroll/public/{payrollPublicId}/payslip")
     public ResponseEntity<byte[]> downloadMyPayslipByPublicId(
             Authentication authentication,
@@ -233,6 +248,7 @@ public class MeController {
         return ResponseEntity.ok().headers(headers).body(pdf);
     }
 
+    @PreAuthorize("hasAuthority('payroll.self.read')")
     @GetMapping("/payroll/{payrollId}/payslip")
     public ResponseEntity<byte[]> downloadMyPayslip(
             Authentication authentication,
@@ -259,6 +275,7 @@ public class MeController {
 
     // ----- Notifications -----
 
+    @PreAuthorize("hasAuthority('notification.self.read')")
     @GetMapping("/notifications")
     public List<NotificationResponse> myNotifications(
             Authentication authentication) {
@@ -267,6 +284,7 @@ public class MeController {
                 currentEmployeeId(authentication));
     }
 
+    @PreAuthorize("hasAuthority('notification.self.read')")
     @GetMapping("/notifications/unread-count")
     public long unreadCount(Authentication authentication) {
 
@@ -274,12 +292,14 @@ public class MeController {
                 currentEmployeeId(authentication));
     }
 
+    @PreAuthorize("hasAuthority('notification.self.manage')")
     @PostMapping("/notifications/public/{publicId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markReadByPublicId(Authentication authentication, @PathVariable UUID publicId) {
         notificationService.markAsReadForEmployeeByPublicId(publicId, currentEmployeeId(authentication));
     }
 
+    @PreAuthorize("hasAuthority('notification.self.manage')")
     @PostMapping("/notifications/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markRead(
@@ -291,6 +311,7 @@ public class MeController {
                 currentEmployeeId(authentication));
     }
 
+    @PreAuthorize("hasAuthority('notification.self.manage')")
     @PostMapping("/notifications/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markAllRead(Authentication authentication) {

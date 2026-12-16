@@ -26,19 +26,19 @@ public class DepartmentController {
         return departmentService.createDepartment(request);
     }
 
-    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
+    @PreAuthorize("hasAuthority('department.read')")
     @GetMapping
     public List<DepartmentResponse> getAllDepartments() {
         return departmentService.getAllDepartments();
     }
 
-    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
+    @PreAuthorize("hasAuthority('department.read')")
     @GetMapping("/{id}")
     public DepartmentResponse getDepartmentById(@PathVariable Long id) {
         return departmentService.getDepartmentById(id);
     }
 
-    @PreAuthorize("hasAnyAuthority('department.read', 'ROLE_EMPLOYEE')")
+    @PreAuthorize("hasAuthority('department.read')")
     @GetMapping("/public/{publicId}")
     public DepartmentResponse getDepartmentByPublicId(@PathVariable UUID publicId) {
         return departmentService.getDepartmentByPublicId(publicId);

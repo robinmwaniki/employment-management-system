@@ -157,7 +157,7 @@ class SecurityRulesTests {
     }
 
     @Test
-    @WithMockUser(roles = "EMPLOYEE")
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "department.read"})
     void employeeCanReadDepartmentsButCannotManageThem() throws Exception {
         mockMvc.perform(get("/api/departments"))
                 .andExpect(status().isOk());
@@ -277,6 +277,15 @@ class SecurityRulesTests {
 
     @Test
     @WithMockUser(roles = "EMPLOYEE")
+    void employeeWithoutSelfServicePermissionCannotReadOwnProfileOrNotifications() throws Exception {
+        mockMvc.perform(get("/api/me/profile"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/me/notifications"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "employee.self.read", "payroll.self.read"})
     void employeeCanReachOwnSelfServiceApiWithoutAccessingStaffApis() throws Exception {
 
         // The test user is not seeded in this test database, so the controller
@@ -293,7 +302,7 @@ class SecurityRulesTests {
 
 
     @Test
-    @WithMockUser(roles = "EMPLOYEE")
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "announcement.read"})
     void employeeAnnouncementsEndpointIsReachableWithoutStaffPrivileges() throws Exception {
 
         mockMvc.perform(get("/api/me/announcements"))
@@ -301,7 +310,7 @@ class SecurityRulesTests {
     }
 
     @Test
-    @WithMockUser(roles = "EMPLOYEE")
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "performance.self.read"})
     void employeePerformanceEndpointRequiresALinkedEmployeeProfile() throws Exception {
 
         // The test user is not seeded. The endpoint resolves employee identity
@@ -314,7 +323,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(username = "employee-a@example.test", roles = "EMPLOYEE")
+    @WithMockUser(username = "employee-a@example.test", authorities = {"ROLE_EMPLOYEE", "performance.self.read"})
     void employeePerformanceEndpointReturnsOnlyTheAuthenticatedEmployeesReviews()
             throws Exception {
 
@@ -381,7 +390,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(username = "employee-a-photo@example.test", roles = "EMPLOYEE")
+    @WithMockUser(username = "employee-a-photo@example.test", authorities = {"ROLE_EMPLOYEE", "employee.self.read"})
     void employeeCanReadOwnPhotoButCannotReadAnotherEmployeesPhoto() throws Exception {
 
         Department department = departmentRepository.save(Department.builder()
