@@ -115,21 +115,25 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
                         .hasRole(ADMIN)
-                        .requestMatchers("/api/auth/register").hasRole(ADMIN)
+                        .requestMatchers("/api/auth/register").authenticated()
                         .requestMatchers("/api/auth/me", "/api/auth/change-password", "/api/me/**").authenticated()
                         .requestMatchers("/api/departments", "/api/departments/**").authenticated()
                         .requestMatchers("/api/access/**").authenticated()
-                        // System-log access is governed by the audit.read method-level permission.
-                        .requestMatchers("/api/system-logs/**").authenticated()
-                        // Domain controllers enforce fine-grained authorities at method level.
+                        // These APIs use domain permissions at the controller boundary.
+                        // Do not impose legacy role checks before method security evaluates them.
                         .requestMatchers(
+                                "/api/users/**",
+                                "/api/reports/**",
+                                "/api/dashboard/**",
+                                "/api/notifications/**",
+                                "/api/payslips/**",
+                                "/api/system-logs/**",
                                 "/api/attendance/**",
                                 "/api/leaves/**",
                                 "/api/payroll/**",
                                 "/api/employees/**",
                                 "/api/performance/**",
-                                "/api/announcements/**",
-                                "/api/system-logs/**"
+                                "/api/announcements/**"
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
                         .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
