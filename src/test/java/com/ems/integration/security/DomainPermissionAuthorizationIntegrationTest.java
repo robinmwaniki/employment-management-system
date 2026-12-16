@@ -1,6 +1,8 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import com.ems.entity.AccessBundle;
 import com.ems.entity.AccessRole;
 import com.ems.entity.Role;
@@ -38,6 +40,9 @@ class DomainPermissionAuthorizationIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Autowired
     private UserRepository userRepository;
@@ -207,6 +212,7 @@ class DomainPermissionAuthorizationIntegrationTest {
                 .getBundles().iterator().next();
         assignedBundle.setPermissions(new java.util.HashSet<>());
         accessBundleRepository.saveAndFlush(assignedBundle);
+        entityManager.clear();
 
         // The JWT has not expired and is unchanged. The filter must reload the
         // persisted access graph rather than trusting its original permission claim.
