@@ -162,7 +162,14 @@ class DomainPermissionAuthorizationIntegrationTest {
         mockMvc.perform(post("/api/users")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("""
+                                {
+                                  "employeeId": %d,
+                                  "username": "unauthorized-user-create@example.test",
+                                  "password": "NotUsed123!",
+                                  "role": "ROLE_EMPLOYEE"
+                                }
+                                """.formatted(employee.getEmployee().getId())))
                 .andExpect(status().isForbidden());
     }
 
