@@ -150,6 +150,19 @@ class DomainPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @Transactional
+    void customSettingsPermissionCanReadCompanyProfileWithoutAdministratorRole()
+            throws Exception {
+        User employee = createEmployeeUser("domain-settings-reader@example.test",
+                Set.of("settings.manage"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/company-profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
         AccessRole role = new AccessRole();
         role.setCode("TEST_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
