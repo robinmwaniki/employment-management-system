@@ -99,6 +99,27 @@ class DomainPermissionAuthorizationIntegrationTest {
 
     @Test
     @Transactional
+    void departmentReadPermissionIsRequiredEvenForEmployeeCompatibilityRole()
+            throws Exception {
+        User employeeWithoutPermission = createEmployeeUser(
+                "domain-department-denied@example.test", Set.of());
+        String deniedToken = tokenFor(employeeWithoutPermission.getUsername());
+
+        mockMvc.perform(get("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + deniedToken))
+                .andExpect(status().isForbidden());
+
+        User employeeWithPermission = createEmployeeUser(
+                "domain-department-reader@example.test", Set.of("department.read"));
+        String allowedToken = tokenFor(employeeWithPermission.getUsername());
+
+        mockMvc.perform(get("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + allowedToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @Transactional
     void customReportsPermissionGrantsReportsButNotUserAdministration()
             throws Exception {
         User employee = createEmployeeUser("domain-report-reader@example.test",
