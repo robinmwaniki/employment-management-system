@@ -2,10 +2,12 @@ package com.ems.identity.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 
+import com.ems.entity.AccessRole;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
@@ -56,6 +58,9 @@ class AdminUserLifecycleBearerIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
+    private AccessRoleRepository accessRoleRepository;
+
+    @Autowired
     private CustomUserDetailsService userDetailsService;
 
     @Autowired
@@ -85,11 +90,14 @@ class AdminUserLifecycleBearerIntegrationTest {
                 .department(department)
                 .build());
 
+        AccessRole administratorRole = accessRoleRepository.findByCode("ROLE_ADMIN")
+                .orElseThrow();
         User administrator = userRepository.saveAndFlush(User.builder()
                 .username("user-lifecycle-admin@example.test")
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_ADMIN)
                 .enabled(true)
+                .accessRoles(java.util.Set.of(administratorRole))
                 .build());
 
         String token = jwtService.generateToken(
