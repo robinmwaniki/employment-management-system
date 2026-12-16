@@ -16,3 +16,9 @@ JOIN permissions p ON p.code IN (
     'notification.self.manage'
 )
 WHERE b.code IN ('ADMINISTRATOR_FULL_ACCESS', 'EMPLOYEE_SELF_SERVICE');
+
+-- Employees need the read-only department catalogue for their own profile context.
+INSERT INTO access_bundle_permissions (bundle_id, permission_code)
+SELECT b.id, 'department.read'
+FROM access_bundles b
+WHERE b.code = 'EMPLOYEE_SELF_SERVICE';
