@@ -6,6 +6,7 @@ import com.ems.entity.Role;
 import com.ems.entity.User;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
+import com.ems.security.service.AccessRoleAssignmentService;
 import com.ems.security.service.CustomUserDetailsService;
 import com.ems.service.impl.StatutoryRemittanceReportService;
 import com.ems.service.interfaces.ReportService;
@@ -34,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Verifies React report endpoints through real JWT bearer authentication,
- * including staff role restrictions and the statutory CSV download contract.
+ * including the built-in role-to-permission mapping and statutory CSV contract.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -48,6 +49,9 @@ class ReportApiBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleAssignmentService accessRoleAssignmentService;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -154,12 +158,14 @@ class ReportApiBearerIntegrationTest {
     }
 
     private void createUser(String username, Role role) {
-        userRepository.saveAndFlush(User.builder()
+        User user = User.builder()
                 .username(username)
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(role)
                 .enabled(true)
-                .build());
+                .build();
+        accessRoleAssignmentService.synchronizeBuiltInRole(user);
+        userRepository.saveAndFlush(user);
     }
 
     private String tokenFor(String username) {
