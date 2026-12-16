@@ -281,6 +281,7 @@ class MeProfileBearerIntegrationTest {
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_EMPLOYEE)
                 .enabled(true)
+                .accessRoles(java.util.Set.of(accessRoleRepository.findByCode("ROLE_EMPLOYEE").orElseThrow()))
                 .build());
     }
 
