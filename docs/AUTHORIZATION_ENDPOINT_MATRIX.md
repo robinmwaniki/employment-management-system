@@ -49,9 +49,9 @@ The catalogue contains 45 permissions across employee, department, attendance, l
 
 - Administrator: 45 permissions.
 - HR Manager: 21 permissions.
-- Employee: 13 self-service permissions.
+- Employee: 14 least-privilege permissions, including read-only department catalogue access.
 
-The employee bundle includes explicit permissions for profile/photo updates, own leave cancellation, own performance review reads, and recipient-scoped personal notifications. It does not grant the global notification API's `notification.read` or `notification.manage` authorities.
+The employee bundle includes explicit permissions for read-only department lookup, profile/photo updates, own leave cancellation, own performance review reads, and recipient-scoped personal notifications. It does not grant the global notification API's `notification.read` or `notification.manage` authorities.
 
 ## Remaining work for issue #151
 
