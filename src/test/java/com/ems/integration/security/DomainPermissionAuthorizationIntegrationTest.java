@@ -163,6 +163,30 @@ class DomainPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    @Transactional
+    void revokingPermissionDeniesTheNextRequestUsingTheSameBearerToken()
+            throws Exception {
+        User employee = createEmployeeUser("domain-revocation-reader@example.test",
+                Set.of("reports.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/reports/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        AccessBundle assignedBundle = employee.getAccessRoles().iterator().next()
+                .getBundles().iterator().next();
+        assignedBundle.setPermissions(Set.of());
+        accessBundleRepository.saveAndFlush(assignedBundle);
+
+        // The JWT has not expired and is unchanged. The filter must reload the
+        // persisted access graph rather than trusting its original permission claim.
+        mockMvc.perform(get("/api/reports/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
         AccessRole role = new AccessRole();
         role.setCode("TEST_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
