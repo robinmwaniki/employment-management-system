@@ -7,6 +7,7 @@ import com.ems.entity.Employee;
 import com.ems.entity.PerformanceReview;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PerformanceRepository;
@@ -52,6 +53,9 @@ class MePerformanceBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleRepository accessRoleRepository;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -126,6 +130,8 @@ class MePerformanceBearerIntegrationTest {
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(Role.ROLE_EMPLOYEE)
                 .enabled(true)
+                .accessRoles(java.util.Set.of(
+                        accessRoleRepository.findByCode("ROLE_EMPLOYEE").orElseThrow()))
                 .build());
     }
 
