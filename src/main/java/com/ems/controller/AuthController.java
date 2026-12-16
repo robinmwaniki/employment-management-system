@@ -41,7 +41,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('user.manage')")
     public AuthResponse register(
             @Valid @RequestBody RegisterRequest request) {
 
