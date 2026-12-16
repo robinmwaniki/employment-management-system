@@ -76,7 +76,14 @@ class DomainPermissionAuthorizationIntegrationTest {
         mockMvc.perform(post("/api/attendance/check-in")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("""
+                                {
+                                  "employeeId": 1,
+                                  "username": "unauthorized-user-create@example.test",
+                                  "password": "NotUsed123!",
+                                  "role": "ROLE_EMPLOYEE"
+                                }
+                                """))
                 .andExpect(status().isForbidden());
     }
 
@@ -198,7 +205,7 @@ class DomainPermissionAuthorizationIntegrationTest {
 
         AccessBundle assignedBundle = employee.getAccessRoles().iterator().next()
                 .getBundles().iterator().next();
-        assignedBundle.setPermissions(Set.of());
+        assignedBundle.setPermissions(new java.util.HashSet<>());
         accessBundleRepository.saveAndFlush(assignedBundle);
 
         // The JWT has not expired and is unchanged. The filter must reload the
