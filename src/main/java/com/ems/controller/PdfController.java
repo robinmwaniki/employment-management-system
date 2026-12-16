@@ -6,6 +6,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,7 +16,7 @@ public class PdfController {
 
     private final PdfService pdfService;
 
-    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('payroll.read')")
+    @PreAuthorize("hasAuthority('payroll.read')")
     @GetMapping("/{payrollId}")
     public ResponseEntity<byte[]> downloadPayslip(
             @PathVariable Long payrollId) {
