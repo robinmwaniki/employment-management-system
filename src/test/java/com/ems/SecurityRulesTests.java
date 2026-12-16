@@ -157,7 +157,7 @@ class SecurityRulesTests {
     }
 
     @Test
-    @WithMockUser(roles = "EMPLOYEE")
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "department.read"})
     void employeeCanReadDepartmentsButCannotManageThem() throws Exception {
         mockMvc.perform(get("/api/departments"))
                 .andExpect(status().isOk());
