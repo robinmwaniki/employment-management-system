@@ -164,12 +164,12 @@ class DomainPermissionAuthorizationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "employeeId": %d,
+                                  "employeeId": 1,
                                   "username": "unauthorized-user-create@example.test",
                                   "password": "NotUsed123!",
                                   "role": "ROLE_EMPLOYEE"
                                 }
-                                """.formatted(employee.getEmployee().getId())))
+                                """))
                 .andExpect(status().isForbidden());
     }
 
