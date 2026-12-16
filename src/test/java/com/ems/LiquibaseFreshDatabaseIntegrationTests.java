@@ -55,7 +55,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
         }
 
         assertThat(query("SELECT count(*) FROM databasechangelog"))
-                .isEqualTo("12");
+                .isEqualTo("13");
         assertThat(query("""
                 SELECT count(DISTINCT table_name) FROM information_schema.columns
                 WHERE table_schema = current_schema()
@@ -77,16 +77,16 @@ class LiquibaseFreshDatabaseIntegrationTests {
         assertTableExists("access_roles");
         assertTableExists("user_access_roles");
 
-        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("40");
+        assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("45");
         assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
                 + "(SELECT id FROM access_bundles WHERE code = 'ADMINISTRATOR_FULL_ACCESS')"))
-                .isEqualTo("40");
+                .isEqualTo("45");
         assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
                 + "(SELECT id FROM access_bundles WHERE code = 'HR_OPERATIONS')"))
                 .isEqualTo("21");
         assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
                 + "(SELECT id FROM access_bundles WHERE code = 'EMPLOYEE_SELF_SERVICE')"))
-                .isEqualTo("8");
+                .isEqualTo("13");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
         assertThat(query("SELECT count(*) FROM access_role_bundles")).isEqualTo("3");
 
