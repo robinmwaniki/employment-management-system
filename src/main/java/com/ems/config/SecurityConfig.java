@@ -123,6 +123,7 @@ public class SecurityConfig {
                         // Do not impose legacy role checks before method security evaluates them.
                         .requestMatchers(
                                 "/api/users/**",
+                                "/api/company-profile/**",
                                 "/api/reports/**",
                                 "/api/dashboard/**",
                                 "/api/notifications/**",
