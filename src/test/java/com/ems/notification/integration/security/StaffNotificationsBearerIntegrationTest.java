@@ -5,6 +5,7 @@ import com.ems.TestcontainersConfiguration;
 import com.ems.entity.Notification;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.NotificationRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
@@ -41,6 +42,9 @@ class StaffNotificationsBearerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccessRoleRepository accessRoleRepository;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -117,6 +121,7 @@ class StaffNotificationsBearerIntegrationTest {
                 .password("test-only-not-used-for-bearer-authentication")
                 .role(role)
                 .enabled(true)
+                .accessRoles(java.util.Set.of(accessRoleRepository.findByCode(role.name()).orElseThrow()))
                 .build());
     }
 
