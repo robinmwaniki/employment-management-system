@@ -136,13 +136,15 @@ Liquibase is the only active schema migration engine. Changesets are under `src/
 
 Existing Flyway-managed databases must be at successful Flyway V7 before the documented cutover. The Liquibase changelog records the existing migrations as executed without replaying their SQL and retains `flyway_schema_history` for audit purposes. Do not remove that history table. Read [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md) and verify the process against a production-like database copy before any production rollout.
 
-## Security model
+## Security and access-control model
 
-| Role | Intended access |
-| --- | --- |
-| `ROLE_ADMIN` | Administrative access |
-| `ROLE_HR_MANAGER` | HR and workforce management |
-| `ROLE_EMPLOYEE` | Employee self-service |
+EMS retains the compatibility roles `ROLE_ADMIN`, `ROLE_HR_MANAGER` and `ROLE_EMPLOYEE`, while introducing a permission-based access model:
+
+- **Permissions** are named by domain and action (for example `employee.read`, `leave.approve` and `payroll.generate`).
+- **Access bundles** group permissions into reusable sets, such as administrator full access, HR operations and employee self-service.
+- **Access roles** combine one or more bundles and are assigned to users. Built-in roles preserve the existing role model while administrator-managed roles provide a path to custom least-privilege access.
+- **Backend authorization** is the security boundary. Hiding a frontend control is not authorization; protected API operations must enforce permissions server-side.
+- **Revocation and auditability** remain part of the active security backlog. Do not assume a changed bundle immediately invalidates already-issued JWT authorities until the session/token refresh behavior is verified.
 
 API clients authenticate with a bearer token:
 
@@ -151,6 +153,8 @@ Authorization: Bearer <access-token>
 ```
 
 The gateway provides defense-in-depth JWT and route checks. The backend remains authoritative and rechecks current user state, resource ownership and permissions. Never log or commit credentials, tokens, cookies, employee PII or payroll data.
+
+The permission catalogue, built-in bundles and role-to-user backfill are represented in Liquibase changesets `008` and `009`. The complete endpoint permission matrix, role/bundle administration workflow, revocation semantics, audit log and React permission-aware controls are still being verified under [issue #151](https://github.com/robinmwaniki/employment-management-system/issues/151). This documentation does not mark that issue complete.
 
 ## Testing
 
