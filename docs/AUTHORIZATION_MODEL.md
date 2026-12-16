@@ -20,7 +20,7 @@ The 45-code catalogue covers employees, departments, attendance, leave, payroll,
 - A user can hold multiple access roles; effective permissions are the union of the permissions in all assigned bundles.
 - The built-in Administrator role receives all 45 permissions.
 - The built-in HR Manager role receives the 21-permission HR operations bundle.
-- The built-in Employee role receives 13 self-service permissions, including recipient-scoped personal notifications.
+- The built-in Employee role receives 14 least-privilege permissions, including read-only department lookup and recipient-scoped personal notifications.
 
 There is no implicit deny override in this phase: effective permissions are additive. A later policy extension must define explicit deny precedence before deny rules are introduced. Built-in roles and bundles are protected templates; custom roles and bundles are managed through the access administration API.
 
