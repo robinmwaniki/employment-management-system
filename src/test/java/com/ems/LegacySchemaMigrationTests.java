@@ -131,6 +131,36 @@ class LegacySchemaMigrationTests {
                 + "JOIN access_roles ar ON ar.id = uar.role_id "
                 + "WHERE uar.user_id = 1 AND ar.code = 'ROLE_EMPLOYEE'"))
                 .isEqualTo("1");
+
+        // UUID cutover must backfill every legacy row, enforce NOT NULL/UNIQUE,
+        // and retain a database default for records created after deployment.
+        for (String table : new String[] {
+                "departments", "employees", "users", "attendance", "announcement",
+                "leave_requests", "notifications", "payroll", "performance_reviews",
+                "system_logs", "company_profile", "access_bundles", "access_roles"
+        }) {
+            assertPublicIdsBackfilled(table);
+        }
+    }
+
+    private void assertPublicIdsBackfilled(String table) throws SQLException {
+        assertThat(query("SELECT count(*) FROM " + table + " WHERE public_id IS NULL"))
+                .as("legacy rows in %s must receive a public UUID", table)
+                .isEqualTo("0");
+        assertThat(query("SELECT count(*) FROM " + table))
+                .as("public UUIDs in %s must be unique", table)
+                .isEqualTo(query("SELECT count(DISTINCT public_id) FROM " + table));
+        assertThat(query("SELECT count(*) FROM information_schema.columns "
+                + "WHERE table_schema = current_schema() AND table_name = '" + table + "' "
+                + "AND column_name = 'public_id' AND is_nullable = 'NO' "
+                + "AND column_default IS NOT NULL"))
+                .as("%s.public_id must be NOT NULL and database-generated", table)
+                .isEqualTo("1");
+        assertThat(query("SELECT count(*) FROM pg_constraint "
+                + "WHERE connamespace = current_schema()::regnamespace "
+                + "AND conname = '" + table + "_public_id_key'"))
+                .as("%s.public_id must have a unique constraint", table)
+                .isEqualTo("1");
     }
 
     private void assertNotNullVersionColumn(String table) throws SQLException {
