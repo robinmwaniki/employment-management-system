@@ -86,7 +86,7 @@ class LiquibaseFreshDatabaseIntegrationTests {
                 .isEqualTo("21");
         assertThat(query("SELECT count(*) FROM access_bundle_permissions WHERE bundle_id = "
                 + "(SELECT id FROM access_bundles WHERE code = 'EMPLOYEE_SELF_SERVICE')"))
-                .isEqualTo("13");
+                .isEqualTo("14");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
         assertThat(query("SELECT count(*) FROM access_role_bundles")).isEqualTo("3");
 
