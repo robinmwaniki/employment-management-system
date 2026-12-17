@@ -30,13 +30,16 @@ The following changes are already merged into `develop`:
 
 The following focused authorization test PRs are currently open against `develop`:
 
-| PR | Coverage | Latest known CI state |
+| PR | Coverage | Current state |
 | --- | --- | --- |
-| #245 | Leave read, approve, reject and cancel route aliases | Code Test passed; 228 tests reported and Docker image build passed. |
-| #246 | Payroll read/delete route aliases | Code Test was in progress at the time of this status update. |
-| #247 | Employee read/delete route aliases | Code Test was in progress at the time of this status update. |
+| #243 | Attendance check-out route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
+| #245 | Leave read, approve, reject and cancel route aliases | Merged after required CI passed. |
+| #246 | Payroll read/delete route aliases | Merged after required CI passed. |
+| #247 | Employee read/delete route aliases | Open; CI queued at the latest repository check. |
+| #248 | Employee directory read routes and REST exception-advice scope | Open; Maven/PostgreSQL CI running. |
+| #251 | Access-role and user-role-assignment audit persistence | Open; Maven/PostgreSQL CI running. |
 
-These PRs are separate incremental coverage changes, not completion of issue #151. Re-check their latest CI status before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
+These PRs are separate incremental coverage changes, not completion of issue #151. Re-check current CI, reviews and mergeability before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
 
 ## Gateway delivery record
 
