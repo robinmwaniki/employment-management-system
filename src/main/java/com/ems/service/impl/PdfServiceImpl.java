@@ -80,7 +80,7 @@ public class PdfServiceImpl implements PdfService {
     public byte[] generateEmployeePayslip(UUID payrollPublicId) {
         Payroll payroll = payrollRepository.findByPublicId(payrollPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
-        Long employeeId = resolveEmployeeId(username);
+        Long employeeId = resolveEmployeeId();
         if (!payroll.getEmployee().getId().equals(employeeId)) {
             throw new ResourceNotFoundException("Payroll does not belong to this employee.");
         }
