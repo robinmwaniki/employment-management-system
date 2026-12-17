@@ -35,9 +35,9 @@ The following focused authorization test PRs are currently open against `develop
 | #243 | Attendance check-out route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
 | #245 | Leave read, approve, reject and cancel route aliases | Merged after required CI passed. |
 | #246 | Payroll read/delete route aliases | Merged after required CI passed. |
-| #247 | Employee read/delete route aliases | Open; CI queued at the latest repository check. |
-| #248 | Employee directory read routes and REST exception-advice scope | Open; Maven/PostgreSQL CI running. |
-| #251 | Access-role and user-role-assignment audit persistence | Open; Maven/PostgreSQL CI running. |
+| #247 | Employee read/delete route aliases | Open; Maven/PostgreSQL and Docker checks passed; mergeability/rebase still needs resolution. |
+| #248 | Employee directory read routes and REST exception-advice scope | Open; first CI exposed two HTTP status regressions; a corrective handler change is committed and fresh CI is running. |
+| #251 | Access-role and user-role-assignment audit persistence | Merged after Maven/PostgreSQL and Docker checks passed. |
 
 These PRs are separate incremental coverage changes, not completion of issue #151. Re-check current CI, reviews and mergeability before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
 
@@ -56,6 +56,8 @@ Frontend issue #5 (privacy-safe Sentry monitoring) remains open only for externa
 Frontend release PR #31 remains a draft. Its production deployment, frontend-to-backend connectivity, authentication, CORS, browser workflow and monitoring gates must be verified before promotion to `main`.
 
 ## Remaining work and release gates
+
+The provider-neutral deployment and isolated-staging smoke-test runbook was added in PR #250. This documents the release procedure; no staging or production deployment is claimed by that documentation change.
 
 - Complete stable public UUID identifier acceptance criteria under issue #132.
 - Migrate one low-risk domain and its tests as the reference implementation under issue #133; do not move all packages in one change.
