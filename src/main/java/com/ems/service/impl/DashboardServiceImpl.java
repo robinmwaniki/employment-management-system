@@ -6,6 +6,7 @@ import com.ems.repository.EmployeeRepository;
 import com.ems.service.interfaces.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -20,6 +21,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final DepartmentRepository departmentRepository;
 
     @Override
+    @PreAuthorize("hasAuthority('reports.read')")
     public DashboardResponse getDashboardStatistics() {
         LocalDate firstDayOfMonth = LocalDate.now().withDayOfMonth(1);
 
