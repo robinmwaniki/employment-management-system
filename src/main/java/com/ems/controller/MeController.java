@@ -128,14 +128,14 @@ public class MeController {
             Authentication authentication,
             @RequestParam("file") MultipartFile file) {
 
-        photoService.storeOwnPhoto(authentication.getName(), file);
+        photoService.storeOwnPhoto(file);
     }
 
     @PreAuthorize("hasAuthority('employee.self.read')")
     @GetMapping("/photo")
     public ResponseEntity<byte[]> photo(Authentication authentication) {
 
-        return photoService.findOwnPhoto(authentication.getName())
+        return photoService.findOwnPhoto()
                 .map(photo -> ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType(photo.contentType()))
                         .body(photo.data()))
