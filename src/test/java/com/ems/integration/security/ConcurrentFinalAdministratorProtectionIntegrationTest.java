@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -83,10 +86,20 @@ class ConcurrentFinalAdministratorProtectionIntegrationTest {
                             throw new IllegalStateException("Timed out waiting to start concurrent admin updates");
                         }
                         try {
+                            SecurityContextHolder.setContext(SecurityContextHolder.createEmptyContext());
+                            SecurityContextHolder.getContext().setAuthentication(
+                                    new UsernamePasswordAuthenticationToken(
+                                            "concurrent-admin-test",
+                                            "not-used",
+                                            List.of(
+                                                    new SimpleGrantedAuthority("ROLE_ADMIN"),
+                                                    new SimpleGrantedAuthority("user.manage"))));
                             userService.disableUser(id);
                             return true;
                         } catch (BusinessConflictException expected) {
                             return false;
+                        } finally {
+                            SecurityContextHolder.clearContext();
                         }
                     }))
                     .toList();
