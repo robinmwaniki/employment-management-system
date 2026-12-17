@@ -10,6 +10,7 @@ import com.ems.repository.NotificationRepository;
 import com.ems.service.interfaces.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -46,6 +47,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('notification.read')")
     public List<NotificationResponse> getLatestNotifications() {
 
         return notificationRepository
@@ -57,12 +59,14 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('notification.read')")
     public long getUnreadCount() {
 
         return notificationRepository.countByIsReadFalse();
     }
 
     @Override
+    @PreAuthorize("hasAuthority('notification.manage')")
     public void markAsRead(Long id) {
 
         Notification notification = notificationRepository.findById(id)
@@ -73,6 +77,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('notification.manage')")
     public void markAsReadByPublicId(UUID publicId) {
         Notification notification = notificationRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
@@ -80,6 +85,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('notification.manage')")
     public void markAllAsRead() {
 
         notificationRepository.markAllAsRead();
@@ -87,6 +93,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('notification.self.read')")
     public List<NotificationResponse> getLatestNotificationsForEmployee(
             Long employeeId) {
 
@@ -99,6 +106,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('notification.self.read')")
     public long getUnreadCountForEmployee(Long employeeId) {
 
         return notificationRepository
@@ -110,6 +118,7 @@ public class NotificationServiceImpl implements NotificationService {
      * reported as not found.
      */
     @Override
+    @PreAuthorize("hasAuthority('notification.self.manage')")
     public void markAsReadForEmployee(Long id, Long employeeId) {
 
         Notification notification = notificationRepository
@@ -121,6 +130,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('notification.self.manage')")
     public void markAsReadForEmployeeByPublicId(UUID publicId, Long employeeId) {
         Notification notification = notificationRepository.findByPublicIdAndEmployeeId(publicId, employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
@@ -128,6 +138,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('notification.self.manage')")
     public void markAllAsReadForEmployee(Long employeeId) {
 
         notificationRepository.markAllAsReadForEmployee(employeeId);
