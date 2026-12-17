@@ -17,6 +17,10 @@ public interface PhotoService {
 
     void storePhoto(UUID employeePublicId, MultipartFile file);
 
+    void storeOwnPhoto(MultipartFile file);
+
+    Optional<PhotoContent> findOwnPhoto();
+
     Optional<PhotoContent> findPhoto(Long employeeId);
 
     Optional<PhotoContent> findPhoto(UUID employeePublicId);
