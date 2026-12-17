@@ -80,6 +80,7 @@ class EmployeeWritePermissionAuthorizationIntegrationTest {
                 Set.of("employee.create"));
         User reader = createUser("employee-create-reader-" + suffix + "@example.test",
                 Set.of("employee.read"));
+        String phoneSuffix = suffix.replaceAll("[A-F]", "0").substring(0, 8);
         String request = """
                 {
                   "firstName": "Created",
@@ -90,7 +91,7 @@ class EmployeeWritePermissionAuthorizationIntegrationTest {
                   "hireDate": "2025-01-15",
                   "departmentPublicId": "%s"
                 }
-                """.formatted(suffix, suffix, suffix.substring(0, 9), department.getPublicId());
+                """.formatted(suffix, suffix, phoneSuffix, department.getPublicId());
 
         mockMvc.perform(post("/api/employees")
                         .header(HttpHeaders.AUTHORIZATION, bearerToken(creator))
@@ -169,7 +170,7 @@ class EmployeeWritePermissionAuthorizationIntegrationTest {
                 Set.of("employee.read"));
         User denied = createUser("employee-search-denied-" + suffix + "@example.test", Set.of());
 
-        String route = "/api/employees/search?keyword=Search" + suffix;
+        String route = "/api/employees/search?keyword=search-" + suffix;
         mockMvc.perform(get(route).header(HttpHeaders.AUTHORIZATION, bearerToken(reader)))
                 .andExpect(status().isOk());
         mockMvc.perform(get(route).header(HttpHeaders.AUTHORIZATION, bearerToken(denied)))
@@ -183,6 +184,7 @@ class EmployeeWritePermissionAuthorizationIntegrationTest {
                 ? "\"departmentId\": " + departmentId
                 : "\"departmentPublicId\": \"" + departmentPublicId + "\"";
         String unique = suffix();
+        String phoneSuffix = unique.replaceAll("[A-F]", "0").substring(0, 8);
         return """
                 {
                   "firstName": "Updated",
@@ -193,7 +195,7 @@ class EmployeeWritePermissionAuthorizationIntegrationTest {
                   "hireDate": "2025-02-01",
                   %s
                 }
-                """.formatted(lastName, emailPrefix, unique, unique.substring(0, 9), departmentField);
+                """.formatted(lastName, emailPrefix, unique, phoneSuffix, departmentField);
     }
 
     private Department createDepartment() {
@@ -210,7 +212,7 @@ class EmployeeWritePermissionAuthorizationIntegrationTest {
                 .firstName("Existing")
                 .lastName("Employee " + suffix)
                 .email("existing-" + unique + "@example.test")
-                .phoneNumber("+2547" + unique.substring(0, 9))
+                .phoneNumber("+2547" + unique.replaceAll("[a-f]", "0").substring(0, 8))
                 .salary(new BigDecimal("30000.00"))
                 .hireDate(LocalDate.of(2024, 1, 1))
                 .department(department)
