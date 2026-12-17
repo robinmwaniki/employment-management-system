@@ -159,6 +159,9 @@ class DomainPermissionAuthorizationIntegrationTest {
         mockMvc.perform(get(publicRoute)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/employees/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isBadRequest());
 
         mockMvc.perform(get("/api/employees")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + attendanceToken))
