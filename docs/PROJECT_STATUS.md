@@ -15,7 +15,8 @@ EMS consists of an API-only Spring MVC backend, a separately maintained React fr
 | #132 | Stable UUID public identifiers | Open. Thirteen UUID-bearing tables have Liquibase backfill, uniqueness, non-null and database-generation coverage. Public UUID route inventory and malformed/unknown employee UUID behavior are documented and tested. Complete the remaining endpoint/client acceptance inventory before closure. |
 | #133 | Domain-oriented backend packages | Open. Department is the reference domain with controller, service, repository, DTO, mapper and unit/integration tests. Employee packages also exist. PR #277 adds ArchUnit boundary guardrails; migrate remaining domains incrementally. |
 | #135 | Documentation and production release gates | Open. PR #250 added the provider-neutral isolated-staging runbook; PR #274 hardened production database-host validation. Actual staging, backup/restore, Liquibase cutover and release evidence remain outstanding. |
-| #151 | Configurable access bundles and fine-grained permissions | Open. Backend permission enforcement, route matrices, additive multi-role permissions and audit persistence now have broad test coverage. Frontend custom-role staff access was fixed in ems_frontend#124. Finish end-to-end UI/API workflows and any remaining ownership/service-level edge cases before closure. |
+| #151 | Configurable access bundles and fine-grained permissions | Open. Backend permission enforcement, route matrices, additive multi-role permissions and audit persistence now have broad test coverage. Frontend custom-role navigation is covered by ems_frontend#124; login landing and stale-permission refresh were completed in ems_frontend#126. Finish remaining ownership/service-level edge cases and end-to-end UI/API verification before closure. |
+| #314 | Distributed login throttling and persistent account lockout | Open. Current `LoginAttemptService` uses process-local memory; implementation is gated on the owner's authentication/persistence decision. A PostgreSQL-backed additive Liquibase table is proposed; no auth behavior or schema has been changed. |
 
 The following previously tracked backend issues are closed and must not be described as open work: #128 (Reawap WhatsApp integration), #134 (PostgreSQL integration coverage), #178 (database migration portability), #179 (durable file storage), #136 (Liquibase migration), #85 (gateway entry point), #83 (capacity engineering), and #73 (React-only backend cutover).
 
@@ -47,6 +48,22 @@ The following previously tracked backend issues are closed and must not be descr
 | #277 | ArchUnit guardrails for employee and department domain boundaries |
 | #279 | User directory and account lifecycle numeric/public-UUID route matrix |
 | #281 | Staff attendance check-in numeric/public-UUID request authorization |
+| #284 | Attendance permission tests and authorization coverage |
+| #285 | Access-administration service security |
+| #289 | Department service-level permission enforcement |
+| #290 | Attendance authorization test package alignment |
+| #291 | Malformed and unknown user public UUID validation |
+| #293 | Employee and attendance service-level authorization |
+| #294 | Malformed and unknown attendance public UUID validation |
+| #296 | Announcement service-level authorization |
+| #300 | README package tree reconciled with the actual hybrid source layout |
+| #302 | Malformed leave public UUID validation |
+| #307 | Malformed access-bundle and access-role public UUID validation |
+| #308 | Public UUID lookup validation for user, announcement, payroll and notification routes |
+| #309 | Payroll service-level authorization |
+| #310 | Leave service-level authorization |
+| #312 | Notification service-level authorization for staff and employee-scoped operations |
+| #313 | Malformed performance review and employee-history public UUID validation |
 
 The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
 
@@ -59,6 +76,7 @@ Merged frontend permission work:
 - PR #121: permission-aware user account mutation controls.
 - PR #123: permission-aware access administration read-only and mutation controls.
 - PR #124: custom permission holders can enter the staff workspace without being promoted to ROLE_ADMIN or ROLE_HR_MANAGER; dashboard, company-profile and system-log routes now use their corresponding permissions.
+- PR #126: custom staff-permission holders are routed to the staff workspace after login, and a 403 triggers an authoritative `/api/auth/me` refresh so revoked permissions do not remain stale in the client.
 
 Frontend issue #5 (privacy-safe Sentry monitoring) remains open only for external verification of a controlled non-production event and source-map upload/symbolication. The application integration, privacy scrubbing, error boundary, replay-disabled defaults and source-map build workflow have been implemented. That external verification requires the dedicated test DSN and Sentry upload secrets; do not invent or expose credentials.
 
@@ -66,9 +84,9 @@ Frontend release PR #31 remains a draft. Its production deployment, frontend-to-
 
 ## Gateway delivery record
 
-The independently maintained [ems-gateway](https://github.com/robinmwaniki/ems-gateway) repository had no open issues or open pull requests at the time of the 17 December 2026 audit. Its previously tracked issues #4 (discovery-based load balancing), #13 (aggregated OpenAPI documentation), #16 (safe route-specific caching), #51 (streamed oversized request response test) and #52 (Finance upstream authentication contract) are closed.
+The independently maintained [ems-gateway](https://github.com/robinmwaniki/ems-gateway) repository has a new open P1 issue #56 to reconcile its Keycloak JWT validation contract with the backend's HMAC JWT contract before production traffic is routed through the gateway. The connected Render account currently deploys the backend directly from `master` and the frontend from `Develop`; no gateway service is deployed there. The mismatch is therefore a pre-deployment integration blocker, not evidence of a current Render login outage.
 
-Gateway issue closure is not, by itself, evidence that production deployment or end-to-end staging verification has been completed.
+Previously tracked gateway issues #4 (discovery-based load balancing), #13 (aggregated OpenAPI documentation), #16 (safe route-specific caching), #51 (streamed oversized request response test) and #52 (Finance upstream authentication contract) are closed.
 
 ## Remaining work and release gates
 
