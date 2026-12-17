@@ -26,6 +26,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -148,6 +149,7 @@ class EmployeePermissionAuthorizationIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, managerToken)
                         .contentType("application/json")
                         .content(numericPayload))
+                .andDo(print())
                 .andExpect(status().isOk());
 
         mockMvc.perform(put("/api/employees/public/" + publicEmployee.getPublicId())
