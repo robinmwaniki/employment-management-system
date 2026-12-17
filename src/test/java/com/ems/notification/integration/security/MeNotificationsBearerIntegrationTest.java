@@ -131,6 +131,10 @@ class MeNotificationsBearerIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
                 .andExpect(status().isNoContent());
 
+        mockMvc.perform(post("/api/me/notifications/public/{publicId}/read", "not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(post("/api/me/notifications/{id}/read", ownerNotification.getId())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
                 .andExpect(status().isNoContent());
