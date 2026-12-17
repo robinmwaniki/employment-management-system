@@ -62,13 +62,21 @@ public class JwtService {
 
         Date now = new Date();
 
+        var authorities = userDetails.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .toList();
+
         return Jwts.builder()
                 .issuer(ISSUER)
                 .subject(userDetails.getUsername())
-                // Signed role claims let the gateway mirror the backend's current
-                // route policy; the backend still reloads roles from the database.
-                .claim("roles", userDetails.getAuthorities().stream()
-                        .map(authority -> authority.getAuthority())
+                // The gateway continues receiving the legacy role claim.
+                // Fine-grained permissions are separate and never trusted by
+                // the backend: each API request reloads current grants from DB.
+                .claim("roles", authorities.stream()
+                        .filter(authority -> authority.startsWith("ROLE_"))
+                        .toList())
+                .claim("permissions", authorities.stream()
+                        .filter(authority -> !authority.startsWith("ROLE_"))
                         .toList())
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + jwtExpiration))

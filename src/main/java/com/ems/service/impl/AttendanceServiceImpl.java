@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -32,13 +34,10 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final SystemLogService systemLogService;
 
     @Override
+    @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-in')")
     public AttendanceResponse checkIn(AttendanceRequest request) {
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: "
-                                        + request.getEmployeeId()));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         LocalDate today = LocalDate.now();
 
@@ -74,6 +73,16 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.manage')")
+    public AttendanceResponse checkOutByPublicId(UUID employeePublicId) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        return checkOut(employee.getId());
+    }
+
+    @Override
+    @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-out')")
     public AttendanceResponse checkOut(Long employeeId) {
 
         Employee employee = employeeRepository.findById(employeeId)
@@ -124,6 +133,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.read')")
     public Page<AttendanceResponse> getAllAttendance(
             int page,
             int size) {
@@ -135,6 +145,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.self.read')")
     public Page<AttendanceResponse> getEmployeeAttendance(
             Long employeeId,
             int page,
@@ -151,7 +162,22 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .map(AttendanceMapper::toResponse);
     }
 
+
     @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('attendance.read')")
+    public Page<AttendanceResponse> getEmployeeAttendanceByPublicId(
+            UUID employeePublicId, int page, int size) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        Pageable pageable = PageRequest.of(page, size);
+        return attendanceRepository.findByEmployee(employee, pageable)
+                .map(AttendanceMapper::toResponse);
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('attendance.read')")
     public AttendanceResponse getAttendanceById(Long id) {
 
         Attendance attendance =
@@ -162,4 +188,31 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         return AttendanceMapper.toResponse(attendance);
     }
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('attendance.read')")
+    public AttendanceResponse getAttendanceByPublicId(java.util.UUID publicId) {
+        Attendance attendance = attendanceRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Attendance not found with public id: " + publicId));
+        return AttendanceMapper.toResponse(attendance);
+    }
+
+    private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
+        if (employeeId != null && employeePublicId != null) {
+            throw new IllegalArgumentException("Provide either employeeId or employeePublicId, not both.");
+        }
+        if (employeeId == null && employeePublicId == null) {
+            throw new IllegalArgumentException("An employee identifier is required.");
+        }
+        if (employeeId != null) {
+            return employeeRepository.findById(employeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Employee not found with id: " + employeeId));
+        }
+        return employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+    }
+
 }

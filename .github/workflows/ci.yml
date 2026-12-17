@@ -40,8 +40,50 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Verify Docker is available for PostgreSQL integration tests
+        run: docker info
+
       - name: Build and run all tests
-        run: mvn --batch-mode --no-transfer-progress verify -DtrimStackTrace=true
+        shell: bash
+        run: |
+          # Maven Central occasionally responds with HTTP 429 while resolving
+          # dependencies. Retry only that transient infrastructure failure;
+          # genuine compilation or test failures fail immediately.
+          for attempt in 1 2 3; do
+            set +e
+            mvn --batch-mode --no-transfer-progress verify -DtrimStackTrace=true 2>&1 | tee /tmp/maven-verify.log
+            mvn_status=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$mvn_status" -eq 0 ]; then
+              exit 0
+            fi
+
+            if ! grep -Eqi 'status code: 429|Too Many Requests' /tmp/maven-verify.log; then
+              exit "$mvn_status"
+            fi
+
+            if [ "$attempt" -eq 3 ]; then
+              echo "Maven Central continued returning HTTP 429 after three attempts."
+              exit "$mvn_status"
+            fi
+
+            delay=$((attempt * 20))
+            echo "Maven Central rate-limited dependency resolution (HTTP 429). Retrying in ${delay}s (attempt $((attempt + 1))/3)."
+            sleep "$delay"
+          done
+
+      - name: Verify required PostgreSQL integration suites ran
+        run: python3 scripts/verify-integration-test-reports.py
+
+      - name: Upload JaCoCo coverage report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-coverage
+          path: target/site/jacoco/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Publish test results
         uses: EnricoMi/publish-unit-test-result-action@v2

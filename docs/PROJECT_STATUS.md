@@ -1,72 +1,92 @@
 # Employee Management System — Project Status
 
 **Overall status: IN PROGRESS**  
-**Last updated: 19 November 2026**  
-**Integration branch: `develop`**
+**Last updated: 17 December 2026**  
+**Integration branch: develop**
 
 ## Project overview
 
-The Employee Management System combines a Spring MVC HR backend, a separate React frontend and an independently deployable reactive Spring Cloud Gateway under `gateway/`. The backend remains the source of truth for current account state, role authorization and employee/resource-level permissions.
+EMS consists of an API-only Spring MVC backend, a separately maintained React frontend and an independently deployable Spring Cloud Gateway. The backend remains authoritative for authentication, current account state, resource ownership and authorization.
 
-## Delivered and merged into develop
+## Current open backend issues
 
-| Issue | Delivery | Result |
+| Issue | Scope | Current status |
 | --- | --- | --- |
-| #18 | Standalone Java 21 / Spring Boot 4.1.1 reactive gateway foundation | Completed |
-| #19 | Explicit centralized API routing to the existing backend | Completed |
-| #26 | Correlation ID validation/propagation and privacy-safe structured completion logs | Completed |
-| #20 | Existing EMS JWT signature, issuer, expiry and token-structure validation at the gateway | Completed |
-| #21 | Signed role claims and gateway route authorization matching the existing backend policy | Completed |
+| #132 | Stable UUID public identifiers | Open. Thirteen UUID-bearing tables have Liquibase backfill, uniqueness, non-null and database-generation coverage. Public UUID route inventory and malformed/unknown employee UUID behavior are documented and tested. Complete the remaining endpoint/client acceptance inventory before closure. |
+| #133 | Domain-oriented backend packages | Open. Department is the reference domain with controller, service, repository, DTO, mapper and unit/integration tests. Employee packages also exist. PR #277 adds ArchUnit boundary guardrails; migrate remaining domains incrementally. |
+| #135 | Documentation and production release gates | Open. PR #250 added the provider-neutral isolated-staging runbook; PR #274 hardened production database-host validation. Actual staging, backup/restore, Liquibase cutover and release evidence remain outstanding. |
+| #151 | Configurable access bundles and fine-grained permissions | Open. Backend permission enforcement, route matrices, additive multi-role permissions and audit persistence now have broad test coverage. Frontend custom-role staff access was fixed in ems_frontend#124. Finish end-to-end UI/API workflows and any remaining ownership/service-level edge cases before closure. |
 
-### Security contract
+The following previously tracked backend issues are closed and must not be described as open work: #128 (Reawap WhatsApp integration), #134 (PostgreSQL integration coverage), #178 (database migration portability), #179 (durable file storage), #136 (Liquibase migration), #85 (gateway entry point), #83 (capacity engineering), and #73 (React-only backend cutover).
 
-- Backend tokens use JJWT 0.12.7, a Base64-encoded HMAC signing key, issuer `employee-management-system`, username/email subject, `iat`, `exp` and a signed `roles` authority list.
-- The gateway requires the same `JWT_SECRET` environment value as the backend; it has no fallback secret.
-- Gateway checks are defense in depth. The backend continues to validate tokens, reload current user/account state and apply its own authorization on every request.
-- Existing tokens issued before the signed `roles` claim was added are denied by protected gateway routes until the user signs in again. The normal token lifetime is one hour.
-- Only POST `/api/auth/login` and CORS OPTIONS preflight requests are unauthenticated at the gateway.
-- Current route policy: registration requires `ROLE_ADMIN`; departments allow any known EMS role; other routed API paths require `ROLE_ADMIN` or `ROLE_HR_MANAGER`.
+## Authorization and security work merged into develop
 
-## Next implementation milestones
+| PR | Delivered coverage or change |
+| --- | --- |
+| #243 | Attendance check-out numeric and public-UUID route authorization |
+| #244 | Lombok and annotation processor update to 1.18.48 |
+| #245 | Leave read, approve, reject and cancel route aliases |
+| #246 | Payroll read/delete route aliases |
+| #247 | Employee read/delete route aliases |
+| #248 | Employee directory authorization, malformed UUID 400 handling, unknown UUID 404 handling, and REST exception-advice scope fix |
+| #251 | Access-role and user-role-assignment audit persistence |
+| #253 | Department read/delete route aliases |
+| #255 | Announcement read/delete permissions |
+| #257 | Performance read/create/update/delete permissions |
+| #259 | Department create/update permissions |
+| #261 | Settings and audit-log read permissions |
+| #263 | Report endpoint permission matrix |
+| #264 | Additive permission union across multiple bundles and roles |
+| #265 | Employee create/update/search permission matrix |
+| #267 | Announcement create/update permission matrix |
+| #268 | User-role revocation audit persistence |
+| #270 | Complete access-administration read/mutation route matrix |
+| #271 | Dashboard report permission |
+| #273 | Access-bundle deletion audit persistence |
+| #274 | Production database host validation for IPv4/IPv6 loopback, wildcard and localhost variants |
+| #277 | ArchUnit guardrails for employee and department domain boundaries |
+| #279 | User directory and account lifecycle numeric/public-UUID route matrix |
+| #281 | Staff attendance check-in numeric/public-UUID request authorization |
 
-| Issue | Priority | Scope | Status |
-| --- | --- | --- | --- |
-| #22 | P1 | Gateway CORS policy and secure response headers | Completed — PR #44 |
-| #23 | P1 | Consistent gateway error responses and global exception handling | Completed — PR #41 |
-| #24 | P1 | Redis-backed gateway rate limiting | Completed — PR #47 |
-| #25 | P1 | Resilience4j circuit breakers, timeouts and controlled retries | Completed — PR #49 |
-| #27 | P1 | Actuator health probes and Micrometer gateway metrics | Completed — PR #50 |
-| #28 | P2 | Distributed tracing with Micrometer and OpenTelemetry | In progress — PR pending CI |
-| #29 | P2 | Prometheus metrics and Grafana dashboard | Open |
-| #30 | P2 | Sentry error tracking | Open |
-| #31 | P2 | Centralized gateway OpenAPI documentation | Open |
-| #32 | P1 | Gateway containerization and local/Render deployment documentation | Open |
-| #33 | P0 | Gateway end-to-end, security and performance verification | Completed — PR #52 |
+The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
 
-Deployment work is not being started as part of the current feature sequence. Issue #32 contains the later deployment/containerization scope; it will be handled only after the gateway's core security, resilience and verification work is complete.
+## Frontend delivery record
 
-## Latest change log
+The separately maintained [ems_frontend](https://github.com/robinmwaniki/ems_frontend) repository contains the React client. Data Integrated branding is the approved client-facing identity.
 
-### 19 November 2026
-- Merged PR #34: standalone reactive gateway foundation.
-- Merged PR #35: explicit API route table and request-forwarding tests.
-- Merged PR #36: correlation ID validation/propagation and privacy-safe structured logs, including tests that exclude query values, authorization credentials, cookies and payloads.
-- Merged PR #37: shared EMS JWT signature/issuer/expiry validation, authenticated API forwarding and CORS preflight handling.
-- Merged PR #38: signed role claims and gateway route policy matching the existing backend SecurityConfig.
-- Merged PR #44: exact-origin gateway CORS, edge-handled preflight, duplicate-header prevention and browser security headers.
-- Merged PR #41: standardized privacy-safe JSON gateway errors, stable status mapping and correlation-aware responses.
-- Merged PR #47: distributed Redis token-bucket rate limiting, hashed identity keys, trusted-proxy validation, separate API policies and fail-closed Redis outage handling.
-- Merged PR #49: per-route Resilience4j circuit breakers, environment-backed response timeouts, safe GET/HEAD retries, controlled fallbacks and circuit-state transition logging. Gateway tests, backend tests and Docker image build all passed.
-- Merged PR #50: explicit liveness/readiness probes, protected Actuator metrics, bounded Micrometer request tags and endpoint security tests; gateway CI, backend tests and Docker image build passed.
-- Merged PR #52: P0 gateway verification with 89 passing gateway tests, Redis token-bucket integration, backend-token forwarding, backend 403 preservation, request-size 413 protection, k6 read-only smoke testing and gateway Docker image validation. No deployment was performed.
-- Issue #28 is now adding W3C distributed tracing, OpenTelemetry OTLP export, downstream trace-context propagation and span-attribute privacy controls.
+Merged frontend permission work:
+- PR #120: employee self-service notification and performance navigation guards.
+- PR #121: permission-aware user account mutation controls.
+- PR #123: permission-aware access administration read-only and mutation controls.
+- PR #124: custom permission holders can enter the staff workspace without being promoted to ROLE_ADMIN or ROLE_HR_MANAGER; dashboard, company-profile and system-log routes now use their corresponding permissions.
+
+Frontend issue #5 (privacy-safe Sentry monitoring) remains open only for external verification of a controlled non-production event and source-map upload/symbolication. The application integration, privacy scrubbing, error boundary, replay-disabled defaults and source-map build workflow have been implemented. That external verification requires the dedicated test DSN and Sentry upload secrets; do not invent or expose credentials.
+
+Frontend release PR #31 remains a draft. Its production deployment, frontend-to-backend connectivity, authentication, CORS, browser workflow and monitoring gates must be verified before promotion to main.
+
+## Gateway delivery record
+
+The independently maintained [ems-gateway](https://github.com/robinmwaniki/ems-gateway) repository had no open issues or open pull requests at the time of the 17 December 2026 audit. Its previously tracked issues #4 (discovery-based load balancing), #13 (aggregated OpenAPI documentation), #16 (safe route-specific caching), #51 (streamed oversized request response test) and #52 (Finance upstream authentication contract) are closed.
+
+Gateway issue closure is not, by itself, evidence that production deployment or end-to-end staging verification has been completed.
+
+## Remaining work and release gates
+
+- Complete the stable public UUID endpoint/client acceptance inventory under issue #132.
+- Continue migrating remaining backend domains incrementally under issue #133; Department is the reference implementation, not a reason to move all packages in one change.
+- Complete backend/frontend end-to-end custom-role workflows and any remaining ownership/service-level edge cases under issue #151.
+- Complete external Sentry event-ingestion and source-map verification for frontend issue #5 when the required non-production credentials are configured.
+- Rehearse the Flyway V7 to Liquibase cutover against an isolated, production-like database copy; verify backup, restore and failure recovery.
+- Complete gateway/React staging integration, browser workflow parity and measured capacity testing before production release.
+
+Backend release PR #177 and frontend release PR #31 remain drafts. Do not merge either or promote develop to master / main without an explicit release decision.
 
 ## Delivery rules
 
-1. Each feature has its own issue, branch and pull request targeting `develop`.
-2. PRs include design/security rationale, tests, documentation and code comments where decisions are non-obvious.
-3. Do not merge until gateway CI, backend tests and Docker checks are green.
-4. Never log tokens, credentials, cookies, employee personal data or request/response bodies.
-5. Do not weaken backend authorization; gateway checks are additional protection.
-6. Update this file, the root README and gateway README after every meaningful delivery.
-7. Keep the project labelled IN PROGRESS until all required acceptance criteria and end-to-end verification are complete.
+1. Feature work targets develop; do not promote to master or main without an explicit release decision.
+2. Use one focused branch and pull request per coherent change; combine related issues only when they share the same repository and can be validated together.
+3. Require all applicable CI, integration-test and Docker checks to pass before merge.
+4. Never run tests against production or modify production data during development.
+5. Keep secrets in host-managed secret storage; never commit credentials or expose them to React.
+6. Update this document and the root README after meaningful deliveries.
+7. Keep the project marked IN PROGRESS until external release gates have evidence and are reviewed.

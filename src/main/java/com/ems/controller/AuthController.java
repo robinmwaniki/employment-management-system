@@ -20,9 +20,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Authentication endpoints used by both the web UI and the React frontend.
- */
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -40,7 +41,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('user.manage')")
     public AuthResponse register(
             @Valid @RequestBody RegisterRequest request) {
 
@@ -48,23 +49,37 @@ public class AuthController {
     }
 
     /**
-     * Returns the signed-in user's identity so the React app can personalise
-     * the UI without an extra profile call.
+     * Returns the signed-in user's identity and effective permissions. The
+     * permission set is loaded from persisted access-role and bundle
+     * assignments; the client cannot supply or modify these values.
      */
     @GetMapping("/me")
     public MeResponse me(Authentication authentication) {
 
-        User user = userRepository.findByUsername(authentication.getName())
+        User user = userRepository.findWithAccessControlByUsername(authentication.getName())
                 .orElseThrow();
+
+        Set<String> permissions = user.getAccessRoles() == null
+                ? Set.of()
+                : user.getAccessRoles().stream()
+                        .filter(role -> role.getBundles() != null)
+                        .flatMap(role -> role.getBundles().stream())
+                        .filter(bundle -> bundle.getPermissions() != null)
+                        .flatMap(bundle -> bundle.getPermissions().stream())
+                        .map(permission -> permission.getCode())
+                        .collect(Collectors.toCollection(TreeSet::new));
 
         MeResponse.MeResponseBuilder builder = MeResponse.builder()
                 .userId(user.getId())
+                .userPublicId(user.getPublicId())
                 .username(user.getUsername())
-                .role(user.getRole().name());
+                .role(user.getRole().name())
+                .permissions(permissions);
 
         if (user.getEmployee() != null) {
             builder
                     .employeeId(user.getEmployee().getId())
+                    .employeePublicId(user.getEmployee().getPublicId())
                     .firstName(user.getEmployee().getFirstName())
                     .lastName(user.getEmployee().getLastName())
                     .profilePhoto(user.getEmployee().getProfilePhoto());
@@ -78,6 +93,11 @@ public class AuthController {
     public void changePassword(
             Authentication authentication,
             @Valid @RequestBody ChangePasswordRequest request) {
+
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new IllegalArgumentException(
+                    "New password and confirmation do not match");
+        }
 
         userService.changePassword(
                 authentication.getName(),

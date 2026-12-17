@@ -12,6 +12,7 @@ public class SystemLogMapper {
 
         return SystemLogResponse.builder()
                 .id(log.getId())
+                .publicId(log.getPublicId())
                 .username(log.getUsername())
                 .role(log.getRole())
                 .action(log.getAction())

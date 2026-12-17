@@ -3,6 +3,7 @@ package com.ems.config;
 import com.ems.entity.Role;
 import com.ems.entity.User;
 import com.ems.repository.UserRepository;
+import com.ems.security.service.AccessRoleAssignmentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,6 +30,7 @@ public class AdminBootstrap implements ApplicationRunner {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AccessRoleAssignmentService accessRoleAssignmentService;
 
     @Value("${ADMIN_USERNAME:}")
     private String username;
@@ -70,6 +72,10 @@ public class AdminBootstrap implements ApplicationRunner {
                 .enabled(true)
                 .build();
 
+        // The bootstrap path must create the same persisted permission grants
+        // as the normal user-management path; ROLE_ADMIN alone is not enough
+        // for the permission-protected API.
+        accessRoleAssignmentService.synchronizeBuiltInRole(admin);
         userRepository.save(admin);
 
         log.info("Created initial administrator '{}'. Remove ADMIN_USERNAME and "

@@ -1,12 +1,12 @@
 package com.ems.service.impl;
 
 import com.ems.dto.response.AttendanceResponse;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.dto.response.LeaveResponse;
 import com.ems.dto.response.PayrollResponse;
 import com.ems.dto.response.PerformanceResponse;
 import com.ems.mapper.AttendanceMapper;
-import com.ems.mapper.EmployeeMapper;
+import com.ems.employee.mapper.EmployeeMapper;
 import com.ems.mapper.LeaveMapper;
 import com.ems.mapper.PayrollMapper;
 import com.ems.mapper.PerformanceMapper;

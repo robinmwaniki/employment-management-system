@@ -18,16 +18,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
     private final UserService systemUserService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('user.read')")
     public Page<UserResponse> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -37,12 +38,47 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse create(@Valid @RequestBody UserRequest request) {
 
         return systemUserService.createUser(request);
     }
 
+    @GetMapping("/public/{publicId}")
+    @PreAuthorize("hasAuthority('user.read')")
+    public UserResponse getByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.getUserByPublicId(publicId);
+    }
+
+    @PutMapping("/public/{publicId}")
+    @PreAuthorize("hasAuthority('user.manage')")
+    public UserResponse updateByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody UserRequest request) {
+        return systemUserService.updateUser(publicId, request);
+    }
+
+    @PostMapping("/public/{publicId}/enable")
+    @PreAuthorize("hasAuthority('user.manage')")
+    public UserResponse enableByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.enableUser(publicId);
+    }
+
+    @PostMapping("/public/{publicId}/disable")
+    @PreAuthorize("hasAuthority('user.manage')")
+    public UserResponse disableByPublicId(@PathVariable UUID publicId) {
+        return systemUserService.disableUser(publicId);
+    }
+
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('user.manage')")
+    public void deleteByPublicId(@PathVariable UUID publicId) {
+        systemUserService.deleteUser(publicId);
+    }
+
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse update(
             @PathVariable Long id,
             @Valid @RequestBody UserRequest request) {
@@ -51,12 +87,14 @@ public class UserController {
     }
 
     @PostMapping("/{id}/enable")
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse enable(@PathVariable Long id) {
 
         return systemUserService.enableUser(id);
     }
 
     @PostMapping("/{id}/disable")
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse disable(@PathVariable Long id) {
 
         return systemUserService.disableUser(id);
@@ -64,6 +102,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('user.manage')")
     public void delete(@PathVariable Long id) {
 
         systemUserService.deleteUser(id);

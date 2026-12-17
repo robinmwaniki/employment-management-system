@@ -38,7 +38,7 @@ public class CompanyProfileServiceImpl {
     }
 
     private static CompanyProfileResponse response(CompanyProfile p) {
-        return new CompanyProfileResponse(p.getCompanyName(), p.getKraPin(),
+        return new CompanyProfileResponse(p.getPublicId(), p.getCompanyName(), p.getKraPin(),
                 p.getNssfEmployerNumber(), p.getShaEmployerNumber(),
                 p.getAddress(), p.getPhoneNumber(), p.getEmail());
     }

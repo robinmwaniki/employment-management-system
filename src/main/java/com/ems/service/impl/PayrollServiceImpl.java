@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,10 +37,7 @@ public class PayrollServiceImpl implements PayrollService {
     @Override
     public PayrollResponse generatePayroll(PayrollRequest request) {
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + request.getEmployeeId()));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         payrollRepository.findByEmployeeAndPayrollMonth(
                         employee,
@@ -146,10 +144,7 @@ public class PayrollServiceImpl implements PayrollService {
                         new ResourceNotFoundException(
                                 "Payroll not found"));
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         BigDecimal basicSalary = employee.getSalary();
 
@@ -255,6 +250,18 @@ public class PayrollServiceImpl implements PayrollService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public PayrollResponse getEmployeePayroll(Long employeeId, UUID payrollPublicId) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+        Payroll payroll = findPayrollByPublicId(payrollPublicId);
+        if (!payroll.getEmployee().getId().equals(employee.getId())) {
+            throw new ResourceNotFoundException("Payroll does not belong to this employee.");
+        }
+        return PayrollMapper.toResponse(payroll);
+    }
+
+    @Override
 @Transactional(readOnly = true)
 public Page<PayrollResponse> getEmployeePayrolls(
         Long employeeId,
@@ -272,5 +279,58 @@ public Page<PayrollResponse> getEmployeePayrolls(
             .map(PayrollMapper::toResponse);
 }
 
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PayrollResponse> getEmployeePayrolls(
+            UUID employeePublicId, int page, int size) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+        Pageable pageable = PageRequest.of(page, size);
+        return payrollRepository.findByEmployee(employee, pageable)
+                .map(PayrollMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PayrollResponse getPayrollByPublicId(java.util.UUID publicId) {
+        Payroll payroll = findPayrollByPublicId(publicId);
+        return PayrollMapper.toResponse(payroll);
+    }
+
+    @Override
+    public PayrollResponse updatePayrollByPublicId(java.util.UUID publicId, PayrollRequest request) {
+        return updatePayroll(findPayrollByPublicId(publicId).getId(), request);
+    }
+
+    @Override
+    public void deletePayrollByPublicId(java.util.UUID publicId) {
+        deletePayroll(findPayrollByPublicId(publicId).getId());
+    }
+
+    private Payroll findPayrollByPublicId(java.util.UUID publicId) {
+        return payrollRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Payroll not found with public id: " + publicId));
+    }
+
+    private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
+        if (employeeId != null && employeePublicId != null) {
+            throw new IllegalArgumentException("Provide either employeeId or employeePublicId, not both.");
+        }
+        if (employeeId == null && employeePublicId == null) {
+            throw new IllegalArgumentException("An employee identifier is required.");
+        }
+        if (employeeId != null) {
+            return employeeRepository.findById(employeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Employee not found with id: " + employeeId));
+        }
+        return employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with public id: " + employeePublicId));
+    }
 
 }

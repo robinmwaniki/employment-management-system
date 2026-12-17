@@ -1,0 +1,59 @@
+package com.ems.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
+
+@Entity
+@Table(name = "access_roles")
+@Getter
+@Setter
+@NoArgsConstructor
+public class AccessRole {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Setter(AccessLevel.NONE)
+    @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+    private UUID publicId;
+
+    @PrePersist
+    protected void assignPublicId() {
+        if (publicId == null) publicId = UUID.randomUUID();
+    }
+
+    @Column(nullable = false, unique = true, length = 80)
+    private String code;
+
+    @Column(nullable = false, length = 120)
+    private String name;
+
+    @Column(length = 500)
+    private String description;
+
+    @Column(name = "built_in", nullable = false)
+    private boolean builtIn;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "access_role_bundles",
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "bundle_id"))
+    private Set<AccessBundle> bundles = new LinkedHashSet<>();
+}

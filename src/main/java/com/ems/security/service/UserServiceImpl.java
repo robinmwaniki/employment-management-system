@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final AccessRoleAssignmentService accessRoleAssignmentService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -44,6 +45,7 @@ public class UserServiceImpl implements UserService {
                 .role(Role.ROLE_EMPLOYEE)
                 .build();
 
+        accessRoleAssignmentService.synchronizeBuiltInRole(user);
         userRepository.save(user);
 
         return AuthResponse.builder()

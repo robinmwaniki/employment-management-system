@@ -1,6 +1,7 @@
 package com.ems.controller;
 
 import com.ems.dto.response.*;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.service.impl.StatutoryRemittanceReportService;
 import com.ems.service.interfaces.ReportService;
 import lombok.RequiredArgsConstructor;
@@ -20,33 +21,33 @@ public class ReportController {
     private final ReportService reportService;
     private final StatutoryRemittanceReportService statutoryReportService;
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping("/employees")
     public List<EmployeeResponse> employees() { return reportService.employeeReport(); }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping("/payroll")
     public List<PayrollResponse> payroll() { return reportService.payrollReport(); }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping("/leave")
     public List<LeaveResponse> leave() { return reportService.leaveReport(); }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping("/attendance")
     public List<AttendanceResponse> attendance() { return reportService.attendanceReport(); }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping("/performance")
     public List<PerformanceResponse> performance() { return reportService.performanceReport(); }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping("/statutory-remittances")
     public StatutoryRemittanceReportResponse statutoryRemittances(@RequestParam YearMonth month) {
         return statutoryReportService.generate(month);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR_MANAGER')")
+    @PreAuthorize("hasAuthority('reports.read')")
     @GetMapping(value = "/statutory-remittances.csv", produces = "text/csv")
     public ResponseEntity<byte[]> statutoryRemittancesCsv(@RequestParam YearMonth month) {
         var report = statutoryReportService.generate(month);

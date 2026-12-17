@@ -3,6 +3,7 @@ package com.ems.service.interfaces;
 import com.ems.dto.response.NotificationResponse;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface NotificationService {
 
@@ -23,6 +24,8 @@ public interface NotificationService {
 
     void markAsRead(Long id);
 
+    void markAsReadByPublicId(UUID publicId);
+
     void markAllAsRead();
 
     /** Employee view: only the employee's own notifications. */
@@ -31,6 +34,8 @@ public interface NotificationService {
     long getUnreadCountForEmployee(Long employeeId);
 
     void markAsReadForEmployee(Long id, Long employeeId);
+
+    void markAsReadForEmployeeByPublicId(UUID publicId, Long employeeId);
 
     void markAllAsReadForEmployee(Long employeeId);
 

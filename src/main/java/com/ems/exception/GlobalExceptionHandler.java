@@ -9,7 +9,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -23,7 +25,7 @@ import java.util.stream.Collectors;
  * Unexpected errors are logged in full but never expose internal details.
  */
 @Slf4j
-@RestControllerAdvice(basePackages = "com.ems.controller")
+@RestControllerAdvice(basePackages = "com.ems")
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -40,11 +42,32 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "Resource not found.");
     }
 
+
+    /**
+     * Preserve explicit HTTP statuses raised by controllers, including demo-only
+     * endpoints and validation paths outside the standard MVC exception types.
+     */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleResponseStatus(
+            ResponseStatusException ex) {
+
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        // Do not reflect arbitrary controller reason text into an API response.
+        return build(status, status.getReasonPhrase());
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> handleIllegalArgument(
             IllegalArgumentException ex) {
 
         return build(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(BusinessConflictException.class)
+    public ResponseEntity<ApiError> handleBusinessConflict(
+            BusinessConflictException ex) {
+
+        return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(DuplicateResourceException.class)
@@ -63,6 +86,15 @@ public class GlobalExceptionHandler {
 
         return build(HttpStatus.CONFLICT,
                 "The record was changed by another request. Refresh and try again.");
+    }
+
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return build(HttpStatus.BAD_REQUEST,
+                "Invalid request parameter or path value.");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -8,7 +8,8 @@ public final class PayrollMapper {
     private PayrollMapper() {}
     public static PayrollResponse toResponse(Payroll p) {
         return PayrollResponse.builder()
-            .id(p.getId()).employeeId(p.getEmployee().getId())
+            .id(p.getId()).publicId(p.getPublicId())
+            .employeeId(p.getEmployee().getId()).employeePublicId(p.getEmployee().getPublicId())
             .employeeName(p.getEmployee().getFirstName()+" "+p.getEmployee().getLastName())
             .payrollMonth(p.getPayrollMonth()).basicSalary(p.getBasicSalary())
             .houseAllowance(p.getHouseAllowance()).transportAllowance(p.getTransportAllowance())

@@ -1,7 +1,7 @@
 package com.ems.service.impl;
 
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.dto.response.DashboardResponse;
-import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.service.interfaces.DashboardService;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,7 @@ import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
-    @Transactional(readOnly = true)
+@Transactional(readOnly = true)
 public class DashboardServiceImpl implements DashboardService {
 
     private final EmployeeRepository employeeRepository;
@@ -21,9 +21,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public DashboardResponse getDashboardStatistics() {
-
-        LocalDate firstDayOfMonth =
-                LocalDate.now().withDayOfMonth(1);
+        LocalDate firstDayOfMonth = LocalDate.now().withDayOfMonth(1);
 
         BigDecimal totalPayroll = employeeRepository.getTotalPayroll();
         BigDecimal highestSalary = employeeRepository.getHighestSalary();
@@ -33,21 +31,11 @@ public class DashboardServiceImpl implements DashboardService {
         return DashboardResponse.builder()
                 .totalEmployees(employeeRepository.count())
                 .totalDepartments(departmentRepository.count())
-                .employeesHiredThisMonth(
-                        employeeRepository.countByHireDateAfter(firstDayOfMonth)
-                )
-                .totalPayroll(
-                        totalPayroll == null ? BigDecimal.ZERO : totalPayroll
-                )
-                .highestSalary(
-                        highestSalary == null ? BigDecimal.ZERO : highestSalary
-                )
-                .lowestSalary(
-                        lowestSalary == null ? BigDecimal.ZERO : lowestSalary
-                )
-                .averageSalary(
-                        averageSalary == null ? BigDecimal.ZERO : averageSalary
-                )
+                .employeesHiredThisMonth(employeeRepository.countByHireDateAfter(firstDayOfMonth))
+                .totalPayroll(totalPayroll == null ? BigDecimal.ZERO : totalPayroll)
+                .highestSalary(highestSalary == null ? BigDecimal.ZERO : highestSalary)
+                .lowestSalary(lowestSalary == null ? BigDecimal.ZERO : lowestSalary)
+                .averageSalary(averageSalary == null ? BigDecimal.ZERO : averageSalary)
                 .build();
     }
 }

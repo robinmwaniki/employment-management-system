@@ -1,6 +1,12 @@
 package com.ems;
 
-import org.flywaydb.core.Flyway;
+import liquibase.Liquibase;
+import liquibase.Contexts;
+import liquibase.LabelExpression;
+import liquibase.database.Database;
+import liquibase.database.DatabaseFactory;
+import liquibase.database.jvm.JdbcConnection;
+import liquibase.resource.ClassLoaderResourceAccessor;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -22,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Recreates the shape of a database that Hibernate built with ddl-auto=update
- * before Flyway was introduced, fills it with data, and checks that the
- * migrations convert it without losing anything.
+ * before managed migrations were introduced, fills it with data, and checks
+ * that Liquibase converts it without losing anything.
  */
 class LegacySchemaMigrationTests {
 
@@ -47,20 +53,19 @@ class LegacySchemaMigrationTests {
 
         createLegacySchemaWithData();
 
-        Flyway flyway = Flyway.configure()
-                .dataSource(
-                        postgres.getJdbcUrl(),
-                        postgres.getUsername(),
-                        postgres.getPassword())
-                .locations("classpath:db/migration")
-                .baselineOnMigrate(true)
-                .baselineVersion("0")
-                .load();
+        try (Connection migrationConnection = connection()) {
+            Database database = DatabaseFactory.getInstance()
+                    .findCorrectDatabaseImplementation(new JdbcConnection(migrationConnection));
+            Liquibase liquibase = new Liquibase(
+                    "db/changelog/db.changelog-master.xml",
+                    new ClassLoaderResourceAccessor(),
+                    database);
 
-        flyway.migrate();
+            liquibase.update(new Contexts(), new LabelExpression());
 
-        // Running the migrations again must change nothing and must not fail.
-        flyway.migrate();
+            // A second update must be a no-op and must not fail.
+            liquibase.update(new Contexts(), new LabelExpression());
+        }
 
         // The serialised YearMonth became readable text.
         assertThat(query("SELECT payroll_month FROM payroll")).isEqualTo("2026-10");
@@ -120,6 +125,42 @@ class LegacySchemaMigrationTests {
         assertThat(query("SELECT company_name FROM company_profile WHERE id = 1"))
                 .isEqualTo("EMS Workforce");
         assertThat(query("SELECT count(*) FROM company_profile")).isEqualTo("1");
+
+        // Existing user role is preserved and backfilled to its default access role.
+        assertThat(query("SELECT count(*) FROM user_access_roles uar "
+                + "JOIN access_roles ar ON ar.id = uar.role_id "
+                + "WHERE uar.user_id = 1 AND ar.code = 'ROLE_EMPLOYEE'"))
+                .isEqualTo("1");
+
+        // UUID cutover must backfill every legacy row, enforce NOT NULL/UNIQUE,
+        // and retain a database default for records created after deployment.
+        for (String table : new String[] {
+                "departments", "employees", "users", "attendance", "announcement",
+                "leave_requests", "notifications", "payroll", "performance_reviews",
+                "system_logs", "company_profile", "access_bundles", "access_roles"
+        }) {
+            assertPublicIdsBackfilled(table);
+        }
+    }
+
+    private void assertPublicIdsBackfilled(String table) throws SQLException {
+        assertThat(query("SELECT count(*) FROM " + table + " WHERE public_id IS NULL"))
+                .as("legacy rows in %s must receive a public UUID", table)
+                .isEqualTo("0");
+        assertThat(query("SELECT count(*) FROM " + table))
+                .as("public UUIDs in %s must be unique", table)
+                .isEqualTo(query("SELECT count(DISTINCT public_id) FROM " + table));
+        assertThat(query("SELECT count(*) FROM information_schema.columns "
+                + "WHERE table_schema = current_schema() AND table_name = '" + table + "' "
+                + "AND column_name = 'public_id' AND is_nullable = 'NO' "
+                + "AND column_default IS NOT NULL"))
+                .as("%s.public_id must be NOT NULL and database-generated", table)
+                .isEqualTo("1");
+        assertThat(query("SELECT count(*) FROM pg_constraint "
+                + "WHERE connamespace = current_schema()::regnamespace "
+                + "AND conname = '" + table + "_public_id_key'"))
+                .as("%s.public_id must have a unique constraint", table)
+                .isEqualTo("1");
     }
 
     private void assertNotNullVersionColumn(String table) throws SQLException {
@@ -187,6 +228,17 @@ class LegacySchemaMigrationTests {
 
             // payroll_month as Hibernate stored it: a Java-serialised YearMonth.
             statement.execute("""
+                    CREATE TABLE users (
+                        id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                        created_at timestamp(6), updated_at timestamp(6),
+                        employee_id bigint UNIQUE REFERENCES employees (id),
+                        username varchar(255) NOT NULL UNIQUE,
+                        password varchar(255) NOT NULL,
+                        role varchar(255) NOT NULL,
+                        enabled boolean NOT NULL DEFAULT true
+                    )""");
+
+            statement.execute("""
                     CREATE TABLE payroll (
                         id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
                         created_at timestamp(6), updated_at timestamp(6),
@@ -231,6 +283,9 @@ class LegacySchemaMigrationTests {
             statement.execute("INSERT INTO employees (first_name, last_name, email, phone_number, "
                     + "salary, hire_date, department_id) VALUES "
                     + "('Jane', 'Doe', 'jane@example.com', '0700000000', 50000, DATE '2024-01-15', 1)");
+
+            statement.execute("INSERT INTO users (employee_id, username, password, role, enabled) "
+                    + "VALUES (1, 'jane.employee', 'not-a-real-password-hash', 'ROLE_EMPLOYEE', true)");
 
             statement.execute("INSERT INTO notifications (title, message, is_read) "
                     + "VALUES ('Old', 'Shared notification', false)");

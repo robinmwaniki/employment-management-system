@@ -1,13 +1,13 @@
 package com.ems.service.impl;
 
-import com.ems.dto.request.EmployeeRequest;
+import com.ems.department.repository.DepartmentRepository;
+import com.ems.employee.dto.request.EmployeeRequest;
 import com.ems.dto.request.ProfileUpdateRequest;
-import com.ems.dto.response.EmployeeResponse;
+import com.ems.employee.dto.response.EmployeeResponse;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
+import com.ems.employee.mapper.EmployeeMapper;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.mapper.EmployeeMapper;
-import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.SystemLogService;
@@ -15,8 +15,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -27,11 +29,11 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final SystemLogService systemLogService;
 
     @Override
+    @PreAuthorize("hasAuthority('employee.create')")
     public EmployeeResponse createEmployee(EmployeeRequest request) {
         if (employeeRepository.existsByEmail(request.getEmail())) throw new IllegalArgumentException("Email already exists.");
         if (employeeRepository.existsByPhoneNumber(request.getPhoneNumber())) throw new IllegalArgumentException("Phone number already exists.");
-        Department department = departmentRepository.findById(request.getDepartmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + request.getDepartmentId()));
+        Department department = resolveDepartment(request.getDepartmentId(), request.getDepartmentPublicId());
         Employee employee = Employee.builder()
                 .firstName(request.getFirstName()).lastName(request.getLastName())
                 .email(request.getEmail()).phoneNumber(request.getPhoneNumber())
@@ -46,11 +48,13 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public Page<EmployeeResponse> getAllEmployees(int page, int size) {
         return employeeRepository.findAll(PageRequest.of(page, size)).map(EmployeeMapper::toResponse);
     }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public Page<EmployeeResponse> searchEmployees(String keyword, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return employeeRepository.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
@@ -58,13 +62,31 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('employee.read', 'employee.self.read')")
     public EmployeeResponse getEmployeeById(Long id) { return EmployeeMapper.toResponse(findEmployee(id)); }
 
+    @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
+    public EmployeeResponse getEmployeeByPublicId(UUID publicId) {
+        Employee employee = employeeRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return EmployeeMapper.toResponse(employee);
+    }
+
     @Override
+    @PreAuthorize("hasAuthority('employee.update')")
+    public EmployeeResponse updateEmployee(UUID publicId, EmployeeRequest request) {
+        Long internalId = employeeRepository.findByPublicId(publicId)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return updateEmployee(internalId, request);
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('employee.update')")
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = findEmployee(id);
-        Department department = departmentRepository.findById(request.getDepartmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + request.getDepartmentId()));
+        Department department = resolveDepartment(request.getDepartmentId(), request.getDepartmentPublicId());
         requireUniqueContact(id, request.getEmail(), request.getPhoneNumber());
         employee.setFirstName(request.getFirstName());
         employee.setLastName(request.getLastName());
@@ -73,7 +95,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setSalary(request.getSalary());
         employee.setHireDate(request.getHireDate());
         employee.setDepartment(department);
-        // Null means an older client omitted the new field; preserve it. Empty explicitly clears it.
         if (request.getKraPin() != null) employee.setKraPin(normalizeIdentifier(request.getKraPin()));
         if (request.getNssfNumber() != null) employee.setNssfNumber(normalizeIdentifier(request.getNssfNumber()));
         if (request.getShaNumber() != null) employee.setShaNumber(normalizeIdentifier(request.getShaNumber()));
@@ -85,6 +106,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     /** Self-service edits cannot change salary, department, hire date or statutory identifiers. */
     @Override
+    @PreAuthorize("hasAuthority('employee.self.update')")
     public EmployeeResponse updateOwnProfile(Long employeeId, ProfileUpdateRequest request) {
         Employee employee = findEmployee(employeeId);
         requireUniqueContact(employeeId, request.getEmail(), request.getPhoneNumber());
@@ -97,6 +119,16 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('employee.delete')")
+    public void deleteEmployee(UUID publicId) {
+        Long internalId = employeeRepository.findByPublicId(publicId)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        deleteEmployee(internalId);
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('employee.delete')")
     public void deleteEmployee(Long id) {
         Employee employee = findEmployee(id);
         systemLogService.saveLog("HR Admin", "ADMIN", "DELETE EMPLOYEE",
@@ -120,5 +152,19 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (value == null) return null;
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+    private Department resolveDepartment(Long departmentId, UUID departmentPublicId) {
+        if (departmentId != null && departmentPublicId != null) {
+            throw new IllegalArgumentException("Provide either departmentId or departmentPublicId, not both.");
+        }
+        if (departmentId == null && departmentPublicId == null) {
+            throw new IllegalArgumentException("A department identifier is required.");
+        }
+        if (departmentId != null) {
+            return departmentRepository.findById(departmentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + departmentId));
+        }
+        return departmentRepository.findByPublicId(departmentPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with public id: " + departmentPublicId));
     }
 }

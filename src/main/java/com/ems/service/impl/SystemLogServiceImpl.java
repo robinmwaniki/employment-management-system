@@ -74,6 +74,43 @@ public class SystemLogServiceImpl implements SystemLogService {
         }
     }
 
+    /**
+     * Persists a security audit event without suppressing failures. Access-control
+     * mutations call this method inside their transaction so an audit write failure
+     * aborts the mutation instead of leaving an unaudited privilege change committed.
+     */
+    @Override
+    public void saveSecurityAuditLog(
+            String username,
+            String role,
+            String action,
+            String description) {
+
+        String actor = username;
+        String actorRole = role;
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)) {
+            actor = authentication.getName();
+            actorRole = authentication.getAuthorities()
+                    .stream()
+                    .findFirst()
+                    .map(a -> a.getAuthority().replaceFirst("^ROLE_", ""))
+                    .orElse(role);
+        }
+
+        SystemLog entry = SystemLog.builder()
+                .username(actor)
+                .role(actorRole)
+                .action(action)
+                .description(abbreviate(description))
+                .build();
+        systemLogRepository.save(entry);
+    }
+
     @Override
     public Page<SystemLogResponse> getLogs(
             int page,

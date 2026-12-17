@@ -13,15 +13,23 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     Optional<Employee> findByEmail(String email);
 
+    Optional<Employee> findByPublicId(UUID publicId);
+
     /** Serializes leave-period checks for the same employee inside a transaction. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Employee e where e.id = :employeeId")
     Optional<Employee> findByIdForUpdate(@Param("employeeId") Long employeeId);
+
+    /** UUID equivalent of the locked lookup used by leave-period validation. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Employee e where e.publicId = :employeePublicId")
+    Optional<Employee> findByPublicIdForUpdate(@Param("employeePublicId") UUID employeePublicId);
 
     Optional<Employee> findByPhoneNumber(String phoneNumber);
 
