@@ -68,6 +68,51 @@ class DomainPermissionAuthorizationIntegrationTest {
     @Autowired
     private JwtService jwtService;
 
+
+    @Test
+    @Transactional
+    void staffAttendanceCheckInRequiresAttendanceManageForBothEmployeeReferences()
+            throws Exception {
+        User manager = createEmployeeUser("attendance-checkin-manager@example.test",
+                Set.of("attendance.manage"));
+        User reader = createEmployeeUser("attendance-checkin-reader@example.test",
+                Set.of("attendance.read"));
+        User unrelated = createEmployeeUser("attendance-checkin-unrelated@example.test",
+                Set.of("employee.read"));
+
+        String managerToken = tokenFor(manager.getUsername());
+        String readerToken = tokenFor(reader.getUsername());
+        String unrelatedToken = tokenFor(unrelated.getUsername());
+        String numericBody = "{\"employeeId\":" + Long.MAX_VALUE + "}";
+        String publicBody = "{\"employeePublicId\":\""
+                + java.util.UUID.randomUUID() + "\"}";
+
+        for (String body : java.util.List.of(numericBody, publicBody)) {
+            mockMvc.perform(post("/api/attendance/check-in")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + managerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isNotFound());
+
+            mockMvc.perform(post("/api/attendance/check-in")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isForbidden());
+
+            mockMvc.perform(post("/api/attendance/check-in")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + unrelatedToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isForbidden());
+
+            mockMvc.perform(post("/api/attendance/check-in")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
     @Test
     @Transactional
     void employeeWithAttendanceReadPermissionCanReadAttendanceButNotPayroll()
