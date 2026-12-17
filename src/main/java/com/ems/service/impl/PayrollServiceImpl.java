@@ -37,7 +37,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.generate')")
-        public PayrollResponse generatePayroll(PayrollRequest request) {
+    public PayrollResponse generatePayroll(PayrollRequest request) {
 
         Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
@@ -106,7 +106,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        public PayrollResponse getPayroll(Long id) {
+    public PayrollResponse getPayroll(Long id) {
 
         Payroll payroll = payrollRepository.findById(id)
                 .orElseThrow(() ->
@@ -118,7 +118,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        public List<PayrollResponse> getEmployeePayrolls(Long employeeId) {
+    public List<PayrollResponse> getEmployeePayrolls(Long employeeId) {
 
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() ->
@@ -133,7 +133,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        public Page<PayrollResponse> getAllPayrolls(int page, int size) {
+    public Page<PayrollResponse> getAllPayrolls(int page, int size) {
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -143,7 +143,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.manage')")
-        public PayrollResponse updatePayroll(Long id, PayrollRequest request) {
+    public PayrollResponse updatePayroll(Long id, PayrollRequest request) {
 
         Payroll payroll = payrollRepository.findById(id)
                 .orElseThrow(() ->
@@ -204,7 +204,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.manage')")
-        public void deletePayroll(Long id) {
+    public void deletePayroll(Long id) {
 
         Payroll payroll = payrollRepository.findById(id)
                 .orElseThrow(() ->
@@ -237,7 +237,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        public PayrollResponse getEmployeePayroll(Long employeeId, Long payrollId) {
+    public PayrollResponse getEmployeePayroll(Long employeeId, Long payrollId) {
 
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() ->
@@ -259,7 +259,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        @Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public PayrollResponse getEmployeePayroll(Long employeeId, UUID payrollPublicId) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
@@ -293,7 +293,7 @@ public Page<PayrollResponse> getEmployeePayrolls(
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        @Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public Page<PayrollResponse> getEmployeePayrolls(
             UUID employeePublicId, int page, int size) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
@@ -306,7 +306,7 @@ public Page<PayrollResponse> getEmployeePayrolls(
 
     @Override
     @PreAuthorize("hasAuthority('payroll.read')")
-        @Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public PayrollResponse getPayrollByPublicId(java.util.UUID publicId) {
         Payroll payroll = findPayrollByPublicId(publicId);
         return PayrollMapper.toResponse(payroll);
@@ -314,13 +314,13 @@ public Page<PayrollResponse> getEmployeePayrolls(
 
     @Override
     @PreAuthorize("hasAuthority('payroll.manage')")
-        public PayrollResponse updatePayrollByPublicId(java.util.UUID publicId, PayrollRequest request) {
+    public PayrollResponse updatePayrollByPublicId(java.util.UUID publicId, PayrollRequest request) {
         return updatePayroll(findPayrollByPublicId(publicId).getId(), request);
     }
 
     @Override
     @PreAuthorize("hasAuthority('payroll.manage')")
-        public void deletePayrollByPublicId(java.util.UUID publicId) {
+    public void deletePayrollByPublicId(java.util.UUID publicId) {
         deletePayroll(findPayrollByPublicId(publicId).getId());
     }
 
