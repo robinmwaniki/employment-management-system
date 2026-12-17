@@ -56,8 +56,8 @@ The employee bundle includes explicit permissions for read-only department looku
 ## Remaining work for issue #151
 
 1. Complete the full route-by-route authorization inventory and add positive and negative tests for every controller method, including legacy numeric-ID aliases.
-2. Extend last-administrator protection with PostgreSQL concurrency/integration coverage; service safeguards already reject disable/delete/demotion of the final enabled administrator using pessimistic row locking.
-3. Extend PostgreSQL integration coverage to verify durable audit rows for every access-role, bundle and user-assignment mutation, including authenticated actor, target, created timestamp and before/after state. Access-control audit insert failures now propagate and roll back the mutation.
+2. **Completed:** service safeguards reject disable/delete/demotion of the final enabled administrator using pessimistic row locking, return HTTP 409 Conflict, and PostgreSQL concurrency integration coverage verifies that concurrent requests cannot disable both remaining administrators.
+3. Extend PostgreSQL integration coverage to verify durable audit rows for every access-role, bundle and user-assignment mutation, including authenticated actor, target, created timestamp and before/after state. Bundle creation/update audit persistence, before/after permission state, and rollback on audit-insert failure are covered; role and user-assignment mutation variants remain to be verified.
 4. Complete permission-aware React navigation and action controls; these remain presentation aids, never the security boundary.
 5. Verify access revocation, account disablement, self-elevation prevention and ownership behavior with bearer-token PostgreSQL integration tests.
 6. Remove the broad legacy role fallback only after all remaining endpoints have explicit policy and allow/deny coverage.
