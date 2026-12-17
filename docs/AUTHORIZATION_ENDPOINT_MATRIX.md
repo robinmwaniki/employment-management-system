@@ -72,3 +72,153 @@ The employee bundle includes explicit permissions for read-only department looku
 - Users cannot grant themselves permissions or alter their own access assignments.
 - Built-in role/bundle assignments survive fresh-database and legacy-schema migrations.
 - Tests use isolated PostgreSQL Testcontainers data and never connect to production resources.
+
+
+## Route-by-route controller inventory (develop)
+
+The following inventory is transcribed from the application API controller mappings and method-security annotations on the current `develop` branch. The separate Spring Cloud Gateway `/gateway/fallback` internal circuit-breaker forward is not a public application API endpoint and is intentionally excluded. HTTP methods are shown explicitly so numeric compatibility aliases are not hidden behind a domain summary. `Authenticated` means the URL filter chain requires a valid bearer token and the method has no additional `@PreAuthorize` authority expression. Every other listed route is enforced by the stated method-level authority. This is an implementation inventory, not a claim that every route already has an individual positive/negative integration test.
+
+| Controller | HTTP route | Required authority / access rule |
+|---|---|---|
+| Access administration | `GET /api/access/permissions` | `access.read` or `access.manage` |
+| Access administration | `GET /api/access/bundles` | `access.read` or `access.manage` |
+| Access administration | `POST /api/access/bundles` | `access.manage` |
+| Access administration | `PUT /api/access/bundles/{id}` | `access.manage` |
+| Access administration | `GET /api/access/bundles/by-public-id/{publicId}` | `access.read` or `access.manage` |
+| Access administration | `PUT /api/access/bundles/by-public-id/{publicId}` | `access.manage` |
+| Access administration | `DELETE /api/access/bundles/by-public-id/{publicId}` | `access.manage` |
+| Access administration | `GET /api/access/roles` | `access.read` or `access.manage` |
+| Access administration | `POST /api/access/roles` | `access.manage` |
+| Access administration | `PUT /api/access/roles/{id}` | `access.manage` |
+| Access administration | `GET /api/access/roles/by-public-id/{publicId}` | `access.read` or `access.manage` |
+| Access administration | `PUT /api/access/roles/by-public-id/{publicId}` | `access.manage` |
+| Access administration | `DELETE /api/access/roles/by-public-id/{publicId}` | `access.manage` |
+| Access administration | `DELETE /api/access/bundles/{id}` | `access.manage` |
+| Access administration | `DELETE /api/access/roles/{id}` | `access.manage` |
+| Access administration | `GET /api/access/users/{userPublicId}/roles` | `access.read` or `access.manage` |
+| Access administration | `PUT /api/access/users/{userPublicId}/roles` | `access.manage` |
+| Announcements | `GET /api/announcements` | `announcement.read` |
+| Announcements | `GET /api/announcements/public/{publicId}` | `announcement.read` |
+| Announcements | `GET /api/announcements/{id}` | `announcement.read` |
+| Announcements | `POST /api/announcements` | `announcement.manage` |
+| Announcements | `PUT /api/announcements/{id}` | `announcement.manage` |
+| Announcements | `PUT /api/announcements/public/{publicId}` | `announcement.manage` |
+| Announcements | `DELETE /api/announcements/{id}` | `announcement.manage` |
+| Announcements | `DELETE /api/announcements/public/{publicId}` | `announcement.manage` |
+| Attendance | `POST /api/attendance/check-in` | `attendance.manage` |
+| Attendance | `PUT /api/attendance/check-out/{employeeId}` | `attendance.manage` |
+| Attendance | `PUT /api/attendance/check-out/public/{employeePublicId}` | `attendance.manage` |
+| Attendance | `GET /api/attendance` | `attendance.read` |
+| Attendance | `GET /api/attendance/{id}` | `attendance.read` |
+| Attendance | `GET /api/attendance/employee/public/{employeePublicId}` | `attendance.read` |
+| Attendance | `GET /api/attendance/public/{publicId}` | `attendance.read` |
+| Authentication | `POST /api/auth/login` | Public |
+| Authentication | `POST /api/auth/register` | `user.manage` |
+| Authentication | `GET /api/auth/me` | Authenticated |
+| Authentication | `POST /api/auth/change-password` | Authenticated; changes only the principal's password |
+| Company profile | `GET /api/company-profile` | `settings.manage` |
+| Company profile | `PUT /api/company-profile` | `settings.manage` |
+| Dashboard | `GET /api/dashboard` | `reports.read` |
+| Departments | `POST /api/departments` | `department.create` |
+| Departments | `GET /api/departments` | `department.read` |
+| Departments | `GET /api/departments/{id}` | `department.read` |
+| Departments | `GET /api/departments/public/{publicId}` | `department.read` |
+| Departments | `PUT /api/departments/{id}` | `department.update` |
+| Departments | `PUT /api/departments/public/{publicId}` | `department.update` |
+| Departments | `DELETE /api/departments/public/{publicId}` | `department.delete` |
+| Departments | `DELETE /api/departments/{id}` | `department.delete` |
+| Employees | `POST /api/employees` | `employee.create` |
+| Employees | `GET /api/employees` | `employee.read` |
+| Employees | `GET /api/employees/search` | `employee.read` |
+| Employees | `GET /api/employees/{id}` | `employee.read` |
+| Employees | `GET /api/employees/public/{publicId}` | `employee.read` |
+| Employees | `PUT /api/employees/{id}` | `employee.update` |
+| Employees | `PUT /api/employees/public/{publicId}` | `employee.update` |
+| Employees | `DELETE /api/employees/{id}` | `employee.delete` |
+| Employees | `DELETE /api/employees/public/{publicId}` | `employee.delete` |
+| Employees | `POST /api/employees/{id}/photo` | `employee.update` |
+| Employees | `GET /api/employees/{id}/photo` | `employee.read` |
+| Employees | `POST /api/employees/public/{publicId}/photo` | `employee.update` |
+| Employees | `GET /api/employees/public/{publicId}/photo` | `employee.read` |
+| Leave | `POST /api/leaves` | `leave.create` |
+| Leave | `GET /api/leaves` | `leave.read` |
+| Leave | `GET /api/leaves/{id}` | `leave.read` |
+| Leave | `PUT /api/leaves/{id}/approve` | `leave.approve` |
+| Leave | `PUT /api/leaves/{id}/reject` | `leave.approve` |
+| Leave | `PUT /api/leaves/{id}/cancel` | `leave.manage` |
+| Leave | `GET /api/leaves/employee/public/{employeePublicId}` | `leave.read` |
+| Leave | `GET /api/leaves/public/{publicId}` | `leave.read` |
+| Leave | `PUT /api/leaves/public/{publicId}/approve` | `leave.approve` |
+| Leave | `PUT /api/leaves/public/{publicId}/reject` | `leave.approve` |
+| Leave | `PUT /api/leaves/public/{publicId}/cancel` | `leave.manage` |
+| Self service | `GET /api/me/announcements` | `announcement.read` |
+| Self service | `GET /api/me/performance` | `performance.self.read` |
+| Self service | `GET /api/me/profile` | `employee.self.read` |
+| Self service | `PUT /api/me/profile` | `employee.self.update` |
+| Self service | `POST /api/me/photo` | `employee.self.update` |
+| Self service | `GET /api/me/photo` | `employee.self.read` |
+| Self service | `GET /api/me/leave` | `leave.self.read` |
+| Self service | `POST /api/me/leave` | `leave.self.create` |
+| Self service | `POST /api/me/leave/{id}/cancel` | `leave.self.cancel` |
+| Self service | `POST /api/me/leave/public/{publicId}/cancel` | `leave.self.cancel` |
+| Self service | `GET /api/me/attendance` | `attendance.self.read` |
+| Self service | `POST /api/me/attendance/check-in` | `attendance.self.check-in` |
+| Self service | `POST /api/me/attendance/check-out` | `attendance.self.check-out` |
+| Self service | `GET /api/me/payroll` | `payroll.self.read` |
+| Self service | `GET /api/me/payroll/public/{payrollPublicId}/payslip` | `payroll.self.read` |
+| Self service | `GET /api/me/payroll/{payrollId}/payslip` | `payroll.self.read` |
+| Self service | `GET /api/me/notifications` | `notification.self.read` |
+| Self service | `GET /api/me/notifications/unread-count` | `notification.self.read` |
+| Self service | `POST /api/me/notifications/public/{publicId}/read` | `notification.self.manage` |
+| Self service | `POST /api/me/notifications/{id}/read` | `notification.self.manage` |
+| Self service | `POST /api/me/notifications/read-all` | `notification.self.manage` |
+| Notifications | `GET /api/notifications` | `notification.read` |
+| Notifications | `POST /api/notifications/public/{publicId}/read` | `notification.manage` |
+| Notifications | `POST /api/notifications/{id}/read` | `notification.manage` |
+| Notifications | `POST /api/notifications/read-all` | `notification.manage` |
+| Payroll | `POST /api/payroll` | `payroll.generate` |
+| Payroll | `GET /api/payroll` | `payroll.read` |
+| Payroll | `GET /api/payroll/{id}` | `payroll.read` |
+| Payroll | `PUT /api/payroll/{id}` | `payroll.manage` |
+| Payroll | `DELETE /api/payroll/{id}` | `payroll.manage` |
+| Payroll | `GET /api/payroll/employee/{employeeId}` | `payroll.read` |
+| Payroll | `GET /api/payroll/employee/public/{employeePublicId}` | `payroll.read` |
+| Payroll | `GET /api/payroll/public/{publicId}` | `payroll.read` |
+| Payroll | `PUT /api/payroll/public/{publicId}` | `payroll.manage` |
+| Payroll | `DELETE /api/payroll/public/{publicId}` | `payroll.manage` |
+| Payslips | `GET /api/payslips/{payrollId}` | `payroll.read` |
+| Payslips | `GET /api/payslips/public/{payrollPublicId}` | `payroll.read` |
+| Performance | `POST /api/performance` | `performance.create` |
+| Performance | `GET /api/performance/{id}` | `performance.read` |
+| Performance | `GET /api/performance` | `performance.read` |
+| Performance | `GET /api/performance/employee/{employeeId}` | `performance.read` |
+| Performance | `PUT /api/performance/{id}` | `performance.update` |
+| Performance | `DELETE /api/performance/{id}` | `performance.delete` |
+| Performance | `GET /api/performance/employee/public/{employeePublicId}` | `performance.read` |
+| Performance | `GET /api/performance/public/{publicId}` | `performance.read` |
+| Performance | `PUT /api/performance/public/{publicId}` | `performance.update` |
+| Performance | `DELETE /api/performance/public/{publicId}` | `performance.delete` |
+| Reports | `GET /api/reports/employees` | `reports.read` |
+| Reports | `GET /api/reports/payroll` | `reports.read` |
+| Reports | `GET /api/reports/leave` | `reports.read` |
+| Reports | `GET /api/reports/attendance` | `reports.read` |
+| Reports | `GET /api/reports/performance` | `reports.read` |
+| Reports | `GET /api/reports/statutory-remittances` | `reports.read` |
+| Reports | `GET /api/reports/statutory-remittances.csv` | `reports.read` |
+| System logs | `GET /api/system-logs` | `audit.read` |
+| Users | `GET /api/users` | `user.read` |
+| Users | `POST /api/users` | `user.manage` |
+| Users | `GET /api/users/public/{publicId}` | `user.read` |
+| Users | `PUT /api/users/public/{publicId}` | `user.manage` |
+| Users | `POST /api/users/public/{publicId}/enable` | `user.manage` |
+| Users | `POST /api/users/public/{publicId}/disable` | `user.manage` |
+| Users | `DELETE /api/users/public/{publicId}` | `user.manage` |
+| Users | `PUT /api/users/{id}` | `user.manage` |
+| Users | `POST /api/users/{id}/enable` | `user.manage` |
+| Users | `POST /api/users/{id}/disable` | `user.manage` |
+| Users | `DELETE /api/users/{id}` | `user.manage` |
+| Demo profile only | `POST /api/demo/login` | Public only when the `demo` Spring profile is active; synthetic demo tokens only |
+
+### Known test coverage versus inventory
+
+Existing PostgreSQL bearer-token tests cover representative allow/deny behavior for domain permissions, reports, user read-only access, access administration, personal attendance/leave/payroll/payslips/notifications/performance, photo/profile flows, password changes, disabled-account rejection, permission revocation, and selected numeric/UUID ownership checks. They do not yet establish a per-route test for every row above. The remaining test work must enumerate each route (including numeric and UUID aliases), exercise a granted principal, a principal without the required grant, and an unauthenticated request where applicable, and separately verify resource ownership for ID-bearing routes. Do not mark issue #151 complete based on this inventory alone.
