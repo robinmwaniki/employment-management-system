@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * Unexpected errors are logged in full but never expose internal details.
  */
 @Slf4j
-@RestControllerAdvice(basePackages = "com.ems.controller")
+@RestControllerAdvice(basePackages = "com.ems")
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
