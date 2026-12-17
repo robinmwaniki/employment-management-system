@@ -1,6 +1,8 @@
 package com.ems.config;
 
+import java.net.InetAddress;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -115,15 +117,36 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
                 errors.add("DB_URL must contain a valid database host");
                 return;
             }
-            String normalizedHost = host.toLowerCase(Locale.ROOT);
-            if (normalizedHost.equals("localhost")
-                    || normalizedHost.equals("127.0.0.1")
-                    || normalizedHost.equals("0.0.0.0")
-                    || normalizedHost.equals("::1")) {
+            if (isLoopbackOrWildcardHost(host)) {
                 errors.add("DB_URL must not point to a loopback or wildcard host");
             }
         } catch (IllegalArgumentException exception) {
             errors.add("DB_URL must be a valid PostgreSQL JDBC URL");
+        }
+    }
+
+
+    private static boolean isLoopbackOrWildcardHost(String host) {
+        String normalizedHost = host.toLowerCase(Locale.ROOT);
+        if (normalizedHost.equals("localhost") || normalizedHost.endsWith(".localhost")) {
+            return true;
+        }
+
+        // Parse only numeric address literals. Never resolve a database hostname during startup.
+        String address = normalizedHost;
+        if (address.startsWith("[") && address.endsWith("]")) {
+            address = address.substring(1, address.length() - 1);
+        }
+        boolean ipv4Literal = address.matches("\\d{1,3}(\\.\\d{1,3}){3}");
+        if (!ipv4Literal && !address.contains(":")) {
+            return false;
+        }
+        try {
+            InetAddress parsed = InetAddress.getByName(address);
+            return parsed.isLoopbackAddress() || parsed.isAnyLocalAddress();
+        } catch (UnknownHostException exception) {
+            // An invalid numeric literal is rejected by URI/driver validation, not DNS lookup.
+            return false;
         }
     }
 
