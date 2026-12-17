@@ -104,7 +104,7 @@ class PerformanceServiceMethodSecurityIntegrationTest {
 
         authenticate("performance-staff-reader", "performance.read");
         assertThrows(AccessDeniedException.class,
-                () -> performanceService.getOwnPerformanceReviews("missing-performance-user", 0, 10));
+                () -> performanceService.getOwnPerformanceReviews(0, 10));
     }
 
     private void authenticate(String username, String... authorities) {
