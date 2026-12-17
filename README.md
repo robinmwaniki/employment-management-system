@@ -195,30 +195,51 @@ For hosted environments, use managed PostgreSQL, HTTPS, exact CORS origins, host
 
 ## Project structure
 
+The source tree is currently a **hybrid modular monolith**. Employee and department have domain-owned packages; other domains are still partly grouped in shared technical-layer packages. The tree below reflects the current layout rather than the target architecture.
+
 ```text
 src/
-├── main/java/com/ems/
-│   ├── config/       # Application and security configuration
-│   ├── controller/   # REST controllers
-│   ├── demo/         # Isolated demo profile support
-│   ├── dto/          # Request and response models
-│   ├── entity/       # JPA entities
-│   ├── exception/    # API exception handling
-│   ├── mapper/       # Entity/DTO mapping
-│   ├── observability/# Logging and tracing support
-│   ├── repository/   # Persistence interfaces
-│   ├── security/     # JWT and authorization
-│   └── service/      # Business logic
-├── main/resources/
-│   └── db/changelog/ # Liquibase master changelog, changesets and SQL
-└── test/             # Unit and integration tests
-gateway/              # Standalone reactive API gateway
-docs/                 # Operational and release documentation
+├── main/
+│   ├── java/com/ems/
+│   │   ├── department/       # Department domain (domain-oriented)
+│   │   ├── employee/         # Employee domain (domain-oriented)
+│   │   ├── config/           # Spring configuration
+│   │   ├── controller/       # Shared REST controllers
+│   │   ├── dto/              # Shared request/response DTOs
+│   │   ├── entity/           # Shared JPA entities
+│   │   ├── exception/        # API exception handling
+│   │   ├── mapper/           # Shared entity/DTO mapping
+│   │   ├── observability/    # Logging, metrics and tracing
+│   │   ├── payload/          # Shared payload models
+│   │   ├── repository/       # Shared persistence interfaces
+│   │   ├── security/         # JWT and authorization infrastructure
+│   │   ├── service/          # Shared service contracts/implementations
+│   │   ├── storage/          # File-storage abstractions/adapters
+│   │   └── demo/             # Isolated demo profile support
+│   └── resources/
+│       └── db/changelog/     # Liquibase master changelog, changesets and SQL
+├── test/
+│   └── java/com/ems/
+│       ├── architecture/    # Architecture/package-boundary tests
+│       ├── attendance/      # Attendance-focused tests
+│       ├── department/      # Department-focused tests
+│       ├── employee/        # Employee-focused tests
+│       ├── identity/        # Identity/authentication tests
+│       ├── leave/           # Leave workflow tests
+│       ├── notification/    # Notification tests
+│       ├── payroll/         # Payroll tests
+│       ├── performance/     # Performance tests
+│       ├── integration/     # Cross-domain integration/security tests
+│       └── security/        # Cross-cutting security tests
+gateway/                     # In-repository reactive gateway implementation
+docs/                        # Architecture, API, operational and release documentation
 Dockerfile
 docker-compose.yml
 pom.xml
 mvnw / mvnw.cmd
 ```
+
+The target package boundaries and migration sequence are documented in [docs/DOMAIN_ARCHITECTURE.md](docs/DOMAIN_ARCHITECTURE.md). Do not interpret the target map as a claim that every domain has already migrated.
 
 ## Disclaimer and maintainer
 
