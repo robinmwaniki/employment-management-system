@@ -11,7 +11,7 @@ import com.ems.entity.User;
 import com.ems.repository.AccessBundleRepository;
 import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.AttendanceRepository;
-import com.ems.repository.DepartmentRepository;
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PermissionRepository;
 import com.ems.repository.UserRepository;
