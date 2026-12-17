@@ -111,6 +111,72 @@ class ProductionConfigurationValidatorTest {
         assertTrue(exception.getMessage().contains("EMS_STORAGE_LOCAL_DIRECTORY"));
     }
 
+
+    @Test
+    void rejectsAllLoopbackAndWildcardDatabaseAddressForms() {
+        for (String host : new String[] {
+                "127.0.0.1", "127.0.0.2", "2130706433", "0177.0.0.1",
+                "0.0.0.0", "[::1]", "[::]", "[::ffff:127.0.0.1]", "[::127.0.0.1]"
+        }) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get),
+                    "Expected unsafe database host to be rejected: " + host);
+
+            assertTrue(exception.getMessage().contains(
+                    "DB_URL must not point to a loopback or wildcard host"));
+        }
+    }
+
+
+    @Test
+    void rejectsNonstandardIpv4AuthorityFormsAsInvalidDatabaseHosts() {
+        for (String host : new String[] {"127.1", "127.0.1", "0x7f.0.0.1"}) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get),
+                    "Expected nonstandard IPv4 host to be rejected: " + host);
+
+            assertTrue(exception.getMessage().contains(
+                    "DB_URL must contain a valid database host"),
+                    "Unexpected validation message for host " + host + ": "
+                            + exception.getMessage());
+        }
+    }
+
+    @Test
+    void rejectsLocalhostSubdomainsAndTrailingDotFormsWithoutResolvingDns() {
+        for (String host : new String[] {
+                "localhost.", "database.localhost", "database.localhost."
+        }) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get));
+
+            assertTrue(exception.getMessage().contains(
+                    "DB_URL must not point to a loopback or wildcard host"));
+        }
+    }
+
+
+    @Test
+    void allowsNonLoopbackPrivateDatabaseAddressLiterals() {
+        for (String host : new String[] {"10.0.0.2", "192.168.1.20", "[fd00::2]"}) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            assertDoesNotThrow(() ->
+                    ProductionConfigurationValidator.validate(properties::get),
+                    "Expected non-loopback database host to be accepted: " + host);
+        }
+    }
+
     private static Map<String, String> validProperties() {
         Map<String, String> properties = new HashMap<>();
         properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems");
