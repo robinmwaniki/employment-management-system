@@ -95,8 +95,8 @@ public class MeController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        return performanceService.getEmployeeReviews(
-                currentEmployeeId(authentication),
+        return performanceService.getOwnPerformanceReviews(
+                authentication.getName(),
                 page,
                 size);
     }
