@@ -1,57 +1,79 @@
 # Employee Management System — Project Status
 
 **Overall status: IN PROGRESS**  
-**Last updated: 16 December 2026**  
+**Last updated: 17 December 2026**  
 **Integration branch: `develop`**
 
 ## Project overview
 
 EMS consists of an API-only Spring MVC backend, a separately maintained React frontend and an independently deployable reactive Spring Cloud Gateway. The backend remains authoritative for authentication, current account state, resource ownership and authorization.
 
-## Backend delivery updates
+## Current open backend issues
 
-| Delivery | Status | Evidence / notes |
-| --- | --- | --- |
-| React-only backend cutover | Merged to `develop` | PR #131; Thymeleaf runtime retired from the backend |
-| Liquibase migration engine | Merged to `develop` | PR #137; replaces Flyway runtime and retains legacy Flyway history for cutover audit |
-| PostgreSQL migration tests | Included in Liquibase delivery | PR #137 CI reported 95 passing tests and successful Docker image build; see issue #134 for remaining coverage |
-| Public UUID identifiers | Implemented on `develop`, acceptance verification pending | Employee, Department, User and access-control entities have public UUID support; issue #132 remains open until endpoint/migration coverage is verified |
-| Permission bundles | Partially implemented on `develop` | Permission catalogue, built-in bundles/roles, user-role assignments and authority loading exist; issue #151 remains open for complete endpoint enforcement, revocation semantics, audit logging, UI and security test matrix |
-| Domain package organization | Not started as a broad migration | Keep the modular-monolith migration incremental; issue #133 remains open |
-| Production database cutover | Not verified | Requires isolated staging rehearsal, backup/restore validation and operator review |
-
-## Gateway delivery record
-
-The gateway is a separate WebFlux application in [ems-gateway](https://github.com/robinmwaniki/ems-gateway). Do not infer issue completion from older project-status entries: verify the current PR and CI state.
+The following are the open backend issues confirmed during the 17 December 2026 repository audit:
 
 | Issue | Scope | Current status |
 | --- | --- | --- |
-| #4 | Discovery-based load balancing and resilient upstream routing | In progress; PR #47 addresses HTTP 5xx circuit-breaker accounting and recovery behavior. The latest CI run failed because Spring Cloud Gateway's open-breaker `ServiceUnavailableException` was mapped to 500. A follow-up handler fix is committed; its new CI result is not yet available. Discovery-based routing and multi-instance tests remain outstanding. |
-| #13 | Aggregated OpenAPI documentation | Open |
-| #16 | Safe route-specific caching | Open |
+| #132 | Stable UUID public identifiers | Open; public UUID support is present for Employee, Department, User and access-control entities. Complete endpoint inventory, migration verification and remaining acceptance tests before closure. |
+| #133 | Domain-oriented backend packages | Open; architecture and test taxonomy are documented. Department and employee domain packages exist. PR #256 adds ArchUnit guardrails for their package boundaries; incremental migration remains incomplete. |
+| #135 | Documentation and production release gates | Open; production configuration validation and release documentation exist. Reconcile the remaining operational evidence and keep the release status IN PROGRESS. |
+| #151 | Configurable access bundles and fine-grained permissions | Open; permission catalogue, built-in bundles/roles, assignments and authority loading exist. Endpoint coverage is being extended through separate PRs; revocation semantics, audit logging, UI integration and the complete security matrix remain to be verified. |
 
-Earlier gateway milestones for JWT validation, CORS, standardized errors, Redis rate limiting, metrics and tracing should be checked against their merged PRs before being treated as release evidence.
+The following previously tracked backend issues are closed and must not be described as open work: #128 (Reawap WhatsApp integration), #134 (PostgreSQL integration coverage), #178 (database migration portability), #179 (durable file storage), #136 (Liquibase migration), #85 (gateway entry point), #83 (capacity engineering), and #73 (React-only backend cutover).
+
+## Permission implementation progress — issue #151
+
+The following changes are already merged into `develop`:
+
+- PR #243: PostgreSQL-backed authorization coverage for numeric and public-UUID attendance check-out routes.
+- PR #244: Lombok and annotation processor update to 1.18.48; the superseded Dependabot PR #187 was closed.
+
+The following focused authorization test PRs are currently open against `develop`:
+
+| PR | Coverage | Current state |
+| --- | --- | --- |
+| #243 | Attendance check-out route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
+| #245 | Leave read, approve, reject and cancel route aliases | Merged after required CI passed. |
+| #246 | Payroll read/delete route aliases | Merged after required CI passed. |
+| #247 | Employee read/delete route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
+| #248 | Employee directory read routes and REST exception-advice scope | Open; corrective handling for explicit and invalid typed HTTP arguments is committed; fresh CI is being retried after a Maven Central parent-POM resolution failure. |
+| #251 | Access-role and user-role-assignment audit persistence | Merged after Maven/PostgreSQL and Docker checks passed. |
+| #253 | Department read/delete route aliases | Merged after Maven/PostgreSQL and Docker checks passed. |
+| #255 | Announcement read/delete route permissions | Tests and Docker build passed; mergeability needs refresh against latest `develop`. |
+| #257 | Performance read/create/update/delete route permissions | Maven/PostgreSQL tests passed; Docker build is still running. |
+| #256 | Employee and department architecture boundaries | Open; ArchUnit guardrail CI is running. |
+
+These PRs are separate incremental coverage changes, not completion of issue #151. Re-check current CI, reviews and mergeability before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
+
+## Gateway delivery record
+
+The independently maintained [ems-gateway](https://github.com/robinmwaniki/ems-gateway) repository had no open issues or open pull requests at the time of this audit. Its previously tracked issues #4 (discovery-based load balancing), #13 (aggregated OpenAPI documentation), #16 (safe route-specific caching), #51 (streamed oversized request response test) and #52 (Finance upstream authentication contract) are closed.
+
+Do not carry forward older gateway issue states from historical project-status notes without checking the current gateway repository. Gateway issue closure is not, by itself, evidence that production deployment or end-to-end staging verification has been completed.
 
 ## Frontend delivery record
 
-The separately maintained [ems_frontend](https://github.com/robinmwaniki/ems_frontend) repository contains the React client. Data Integrated branding is the approved client-facing identity. The frontend release PR remains subject to its own deployment, authentication, monitoring and browser workflow gates; see [PR #31](https://github.com/robinmwaniki/ems_frontend/pull/31).
+The separately maintained [ems_frontend](https://github.com/robinmwaniki/ems_frontend) repository contains the React client. Data Integrated branding is the approved client-facing identity.
+
+Frontend issue #5 (privacy-safe Sentry monitoring) remains open only for external verification of a controlled non-production event and source-map upload/symbolication. The application integration, privacy scrubbing, error boundary, replay-disabled defaults and source-map build workflow have been implemented in earlier merged PRs. That external verification requires the dedicated test DSN and Sentry upload secrets; do not invent or expose credentials.
+
+Frontend release PR #31 remains a draft. Its production deployment, frontend-to-backend connectivity, authentication, CORS, browser workflow and monitoring gates must be verified before promotion to `main`.
 
 ## Remaining work and release gates
 
-- Rehearse the Flyway V7 to Liquibase cutover against an isolated, production-like database copy; verify backup, restore and failure recovery.
-- Expand PostgreSQL-backed integration coverage for the HR workflows listed in issue #134.
-- Complete documentation and automated production configuration validation under issue #135.
+The provider-neutral deployment and isolated-staging smoke-test runbook was added in PR #250 and merged to `develop`. This documents the release procedure; no staging or production deployment is claimed by that documentation change.
+
 - Complete stable public UUID identifier acceptance criteria under issue #132.
-- Complete backend permission enforcement, revocation, audit logging, frontend integration and security test coverage under issue #151.
 - Migrate one low-risk domain and its tests as the reference implementation under issue #133; do not move all packages in one change.
-- Obtain the official Reawap API contract before implementing the WhatsApp adapter under issue #128.
-- Complete gateway discovery-based routing, resilient recovery and OpenAPI work under issues #4 and #13.
-- Keep the isolated demo environment under issue #88 blocked until hosting and database resources are explicitly approved.
+- Complete documentation reconciliation and verify production configuration guardrails under issue #135.
+- Complete backend permission enforcement, revocation, audit logging, frontend integration and security test coverage under issue #151.
+- Complete external Sentry event-ingestion and source-map verification for frontend issue #5 when the required non-production credentials are configured.
+- Rehearse the Flyway V7 to Liquibase cutover against an isolated, production-like database copy; verify backup, restore and failure recovery.
 - Complete gateway/React staging integration, browser workflow parity and measured capacity testing before production release.
 
 ## Delivery rules
 
-1. Feature work targets `develop`; do not promote to `master` without an explicit release decision.
+1. Feature work targets `develop`; do not promote to `master` or `main` without an explicit release decision.
 2. Use one focused branch and pull request per coherent change; combine related issues only when they share the same repository and can be validated together.
 3. Require all applicable CI, integration-test and Docker checks to pass before merge.
 4. Never run tests against production or modify production data during development.
