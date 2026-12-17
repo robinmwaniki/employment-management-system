@@ -132,15 +132,19 @@ class ProductionConfigurationValidatorTest {
     }
 
     @Test
-    void rejectsLocalhostSubdomainsWithoutResolvingDns() {
-        Map<String, String> properties = validProperties();
-        properties.put("DB_URL", "jdbc:postgresql://database.localhost:5432/ems");
+    void rejectsLocalhostSubdomainsAndTrailingDotFormsWithoutResolvingDns() {
+        for (String host : new String[] {
+                "localhost.", "database.localhost", "database.localhost."
+        }) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
-                () -> ProductionConfigurationValidator.validate(properties::get));
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get));
 
-        assertTrue(exception.getMessage().contains(
-                "DB_URL must not point to a loopback or wildcard host"));
+            assertTrue(exception.getMessage().contains(
+                    "DB_URL must not point to a loopback or wildcard host"));
+        }
     }
 
 
