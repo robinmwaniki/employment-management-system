@@ -1,6 +1,7 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
+import com.ems.exception.ResourceNotFoundException;
 import com.ems.service.interfaces.ReportService;
 import com.ems.service.impl.StatutoryRemittanceReportService;
 import java.time.YearMonth;
@@ -53,7 +54,7 @@ class ReportAndAuditServiceMethodSecurityIntegrationTest {
         reportService.leaveReport();
         reportService.attendanceReport();
         reportService.performanceReport();
-        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> statutoryRemittanceReportService.generate(YearMonth.of(2026, 10)));
 
         authenticate("report-denied", "audit.read");
