@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
@@ -69,6 +70,34 @@ class SelfServiceOwnershipTests {
 
         assertThrows(ResourceNotFoundException.class,
                 () -> payrollService.getEmployeePayroll(10L, 501L));
+    }
+
+    @Test
+    void employeeCannotCancelAnotherEmployeesLeaveRequestByPublicUuid() {
+        UUID leavePublicId = UUID.randomUUID();
+        Employee leaveOwner = Employee.builder().id(20L).build();
+        LeaveRequestEntity leave = LeaveRequestEntity.builder()
+                .id(602L)
+                .employee(leaveOwner)
+                .status(LeaveStatus.PENDING)
+                .build();
+
+        when(leaveRepository.findByPublicId(leavePublicId))
+                .thenReturn(Optional.of(leave));
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> leaveService.cancelOwnLeave(leavePublicId, 10L));
+
+        verify(leaveRepository, never()).saveAndFlush(leave);
+        verify(systemLogService, never()).saveLog(
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString());
+        verify(emailService, never()).sendEmail(
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString());
     }
 
     @Test
