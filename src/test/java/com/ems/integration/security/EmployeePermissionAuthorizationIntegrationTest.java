@@ -188,12 +188,13 @@ class EmployeePermissionAuthorizationIntegrationTest {
                   "firstName": "%s",
                   "lastName": "Updated",
                   "email": "%s",
-                  "phoneNumber": "+254712345678",
+                  "phoneNumber": "+2547%s",
                   "salary": 30000.00,
                   "hireDate": "2025-01-01",
                   "departmentId": %d
                 }
                 """.formatted(firstName, "updated-" + UUID.randomUUID() + "@example.test",
+                String.format("%08d", Math.floorMod(employee.getId(), 100_000_000L)),
                 employee.getDepartment().getId());
     }
 
