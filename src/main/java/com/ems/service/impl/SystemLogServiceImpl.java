@@ -14,6 +14,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @Slf4j
 @Service
@@ -112,6 +113,7 @@ public class SystemLogServiceImpl implements SystemLogService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('audit.read')")
     public Page<SystemLogResponse> getLogs(
             int page,
             int size) {
