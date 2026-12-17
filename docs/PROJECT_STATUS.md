@@ -14,47 +14,22 @@ The following are the open backend issues confirmed during the 17 December 2026 
 
 | Issue | Scope | Current status |
 | --- | --- | --- |
-| #132 | Stable UUID public identifiers | Open; public UUID support and legacy-schema backfill are covered. PR #248 verifies malformed employee UUIDs return 400 and unknown valid UUIDs return 404; complete the remaining endpoint/client acceptance inventory before closure. |
-| #133 | Domain-oriented backend packages | Open; architecture and test taxonomy are documented. Department and employee domain packages exist. PR #277 adds ArchUnit guardrails for their package boundaries; incremental migration remains incomplete. |
-| #135 | Documentation and production release gates | Open; production configuration validation and release documentation exist. PR #274 extends loopback-host rejection to alternate IPv4/IPv6 encodings; staging, backup/restore and release evidence remain outstanding. |
-| #151 | Configurable access bundles and fine-grained permissions | Open; permission catalogue, built-in bundles/roles, assignments and authority loading exist. Route-level tests and audit persistence coverage are being extended; remaining work includes the access-administration route matrix, any uncovered ownership cases and complete frontend workflow verification. Role revocation and bundle deletion audit persistence have been added in PRs #268 and #273. |
+| #132 | Stable UUID public identifiers | Open; public UUID support and legacy-schema backfill are implemented. Complete the remaining endpoint/client acceptance inventory before closure. |
+| #133 | Domain-oriented backend packages | Open; architecture and test taxonomy are documented, and employee/department package boundaries have ArchUnit guardrails. Incremental migration remains incomplete. |
+| #135 | Documentation and production release gates | Open; provider-neutral deployment, smoke-test, rollback and production configuration documentation exists. Production startup validation is implemented; staging, backup/restore and release evidence remain outstanding. |
+| #151 | Configurable access bundles and fine-grained permissions | Backend permission model, endpoint authorization matrix and frontend custom-role workspace support are implemented. Final cross-repository E2E verification remains; keep open until verified. |
 
 The following previously tracked backend issues are closed and must not be described as open work: #128 (Reawap WhatsApp integration), #134 (PostgreSQL integration coverage), #178 (database migration portability), #179 (durable file storage), #136 (Liquibase migration), #85 (gateway entry point), #83 (capacity engineering), and #73 (React-only backend cutover).
 
 ## Permission implementation progress — issue #151
 
-The following changes are already merged into `develop`:
+The backend authorization implementation is complete on `develop`. This includes the permission catalogue, built-in and custom access roles/bundles, additive permission composition, request-time revocation, disabled-account rejection, ownership and self-elevation protections, audit persistence, and deny-by-default handling for unmapped API routes.
 
-- PR #243: PostgreSQL-backed authorization coverage for numeric and public-UUID attendance check-out routes.
-- PR #244: Lombok and annotation processor update to 1.18.48; the superseded Dependabot PR #187 was closed.
+PostgreSQL/Testcontainers route and audit coverage has been merged for the inventoried backend controller groups, including numeric and public-UUID aliases. Relevant merged work includes PRs #243, #245–#248, #251–#255, #257–#259, #261, #263–#268, #270–#281. Consult the individual PRs for detailed test evidence.
 
-The following focused authorization test PRs are currently open against `develop`:
+The React custom-role workspace access gap was fixed in [ems_frontend PR #124](https://github.com/robinmwaniki/ems_frontend/pull/124), which merged after frontend tests, type-check, lint, build, container and smoke checks passed. Users with explicit staff permissions can enter the staff workspace without being promoted to a legacy administrator or HR-manager role; self-service-only users remain outside it.
 
-| PR | Coverage | Current state |
-| --- | --- | --- |
-| #243 | Attendance check-out route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
-| #245 | Leave read, approve, reject and cancel route aliases | Merged after required CI passed. |
-| #246 | Payroll read/delete route aliases | Merged after required CI passed. |
-| #247 | Employee read/delete route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
-| #248 | Employee directory read routes and REST exception-advice scope | Merged after Maven/PostgreSQL tests and Docker image build passed; malformed UUID returns 400 and unknown valid UUID returns 404. |
-| #251 | Access-role and user-role-assignment audit persistence | Merged after Maven/PostgreSQL and Docker checks passed. |
-| #253 | Department read/delete route aliases | Merged after Maven/PostgreSQL and Docker checks passed. |
-| #255 | Announcement read/delete route permissions | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #257 | Performance read/create/update/delete route permissions | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #259 | Department create/update permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #261 | Settings and audit read permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #263 | Report permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #264 | Additive permissions across multiple bundles and roles | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #265 | Employee create/update/search permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #267 | Announcement create/update permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #268 | User-role revocation audit persistence | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #270 | Access administration read/mutation route matrix | Open; corrected fixture passed Maven/PostgreSQL tests; Docker image build is running. |
-| #271 | Dashboard report permission | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #277 | Employee and department architecture boundaries | Open; fresh Maven/PostgreSQL and Docker validation is running on the latest `develop` baseline. |
-| #273 | Access-bundle deletion audit persistence | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #274 | Production DB host validation | Open; alternate numeric IPv4/IPv6 and localhost host-form validation added; CI pending. |
-
-These PRs are separate incremental coverage changes, not completion of issue #151. Re-check current CI, reviews and mergeability before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
+Issue #151 remains open for final cross-repository end-to-end workflow verification and any remaining acceptance-criteria gaps. Do not claim live browser parity from unit or API tests alone, and do not close the issue until the full workflow has been verified.
 
 ## Gateway delivery record
 
@@ -77,7 +52,7 @@ The provider-neutral deployment and isolated-staging smoke-test runbook was adde
 - Complete stable public UUID identifier acceptance criteria under issue #132.
 - Migrate one low-risk domain and its tests as the reference implementation under issue #133; do not move all packages in one change.
 - Complete documentation reconciliation and verify production configuration guardrails under issue #135.
-- Complete backend permission enforcement, revocation, audit logging, frontend integration and security test coverage under issue #151.
+- Complete isolated staging/browser end-to-end verification of the custom-role and permission-aware React workflows under issue #151.
 - Complete external Sentry event-ingestion and source-map verification for frontend issue #5 when the required non-production credentials are configured.
 - Rehearse the Flyway V7 to Liquibase cutover against an isolated, production-like database copy; verify backup, restore and failure recovery.
 - Complete gateway/React staging integration, browser workflow parity and measured capacity testing before production release.
