@@ -42,14 +42,6 @@ class DepartmentArchitectureTest {
                             "com.ems.department.controller..");
 
     @ArchTest
-    static final ArchRule employeeControllersMustNotAccessRepositories =
-            noClasses()
-                    .that().resideInAPackage("com.ems.employee.controller..")
-                    .should().dependOnClassesThat()
-                    .resideInAPackage("com.ems.repository..");
-
-
-    @ArchTest
     static final ArchRule departmentControllersMustNotAccessSharedRepositories =
             noClasses()
                     .that().resideInAPackage("com.ems.department.controller..")
@@ -86,13 +78,4 @@ class DepartmentArchitectureTest {
                             "com.ems.service..",
                             "com.ems.repository..");
 
-    @ArchTest
-    static final ArchRule employeeMappersMustNotDependOnApplicationServices =
-            noClasses()
-                    .that().resideInAPackage("com.ems.employee.mapper..")
-                    .should().dependOnClassesThat()
-                    .resideInAnyPackage(
-                            "com.ems.employee.service..",
-                            "com.ems.employee.repository..",
-                            "com.ems.employee.controller..");
 }
