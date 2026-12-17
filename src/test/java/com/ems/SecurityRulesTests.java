@@ -537,4 +537,32 @@ class SecurityRulesTests {
                 .andExpect(status().isNotFound());
     }
 
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void administratorCannotReachUnmappedApiRoutesThroughLegacyFallback() throws Exception {
+        mockMvc.perform(get("/api/not-a-real-endpoint"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "HR_MANAGER")
+    void hrManagerCannotReachUnmappedApiRoutesThroughLegacyFallback() throws Exception {
+        mockMvc.perform(get("/api/not-a-real-endpoint"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ROLE_EMPLOYEE", "reports.read"})
+    void customPermissionHolderCannotReachUnmappedApiRoutes() throws Exception {
+        mockMvc.perform(get("/api/not-a-real-endpoint"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anonymousUnmappedApiRequestRemainsUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/not-a-real-endpoint"))
+                .andExpect(status().isUnauthorized());
+    }
+
 }
