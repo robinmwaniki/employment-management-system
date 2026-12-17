@@ -151,13 +151,13 @@ class AttendancePermissionAuthorizationIntegrationTest {
 
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
         AccessRole role = new AccessRole();
-        role.setCode("TEST_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
+        role.setCode("TEST_ROLE_" + UUID.randomUUID().toString().replace("-", ""));
         role.setName("Integration test access role");
         role.setDescription("Temporary role created inside a rolled-back test transaction.");
         role.setBuiltIn(false);
 
         AccessBundle bundle = new AccessBundle();
-        bundle.setCode("TEST_BUNDLE_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
+        bundle.setCode("TEST_BUNDLE_" + UUID.randomUUID().toString().replace("-", ""));
         bundle.setName("Integration test access bundle");
         bundle.setDescription("Temporary bundle created inside a rolled-back test transaction.");
         bundle.setBuiltIn(false);
