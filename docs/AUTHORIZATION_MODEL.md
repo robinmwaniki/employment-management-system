@@ -34,7 +34,7 @@ Employee self-service methods have operation-specific authorities and continue t
 
 ## Audit and administration
 
-Access role, bundle and user-assignment mutations write system-log audit entries using the authenticated actor from the security context. Create/update/delete operations include the target and the relevant before/after permission, bundle or role state. The access service prevents self-assignment, self-modification of assigned roles/bundles, mutation of built-in roles/bundles, and deletion while resources remain assigned.
+Access role, bundle and user-assignment mutations write system-log audit entries using the authenticated actor from the security context. Create/update/delete operations include the target and the relevant before/after permission, bundle or role state. These security audit writes use a strict persistence path inside the access-administration transaction: if the audit insert fails, the access mutation fails and rolls back. General application logs retain their non-blocking behavior. The access service prevents self-assignment, self-modification of assigned roles/bundles, mutation of built-in roles/bundles, and deletion while resources remain assigned.
 
 The remaining authorization acceptance work includes a durable audit-failure policy, last-administrator safeguards, a complete endpoint allow/deny matrix, and permission-aware React workflows. Do not treat the current rollout as complete until those gates pass.
 
