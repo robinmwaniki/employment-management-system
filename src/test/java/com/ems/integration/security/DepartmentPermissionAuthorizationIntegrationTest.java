@@ -21,11 +21,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -68,6 +71,9 @@ class DepartmentPermissionAuthorizationIntegrationTest {
                 Set.of("department.read"));
         String readerToken = bearer(tokenFor(reader.getUsername()));
 
+        mockMvc.perform(get("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, readerToken))
+                .andExpect(status().isOk());
         mockMvc.perform(get("/api/departments/" + department.getId())
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
                 .andExpect(status().isOk());
@@ -84,6 +90,8 @@ class DepartmentPermissionAuthorizationIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, deniedToken))
                 .andExpect(status().isForbidden());
 
+        mockMvc.perform(get("/api/departments"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/departments/" + department.getId()))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/departments/public/" + department.getPublicId()))
@@ -121,6 +129,89 @@ class DepartmentPermissionAuthorizationIntegrationTest {
         mockMvc.perform(delete("/api/departments/" + protectedDepartment.getId()))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/departments/public/" + protectedDepartment.getPublicId()))
+                .andExpect(status().isUnauthorized());
+    }
+
+
+    @Test
+    @Transactional
+    void departmentCreateRequiresDepartmentCreatePermission() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+        User creator = createEmployeeUser("department-create-" + suffix + "@example.test",
+                Set.of("department.create"));
+        User reader = createEmployeeUser("department-create-reader-" + suffix + "@example.test",
+                Set.of("department.read"));
+        String request = """
+                {
+                  "name": "Created Department %s",
+                  "code": "CD%s"
+                }
+                """.formatted(suffix, suffix);
+
+        mockMvc.perform(post("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(creator.getUsername())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/departments")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(reader.getUsername())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/departments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Transactional
+    void departmentUpdateRequiresDepartmentUpdatePermissionOnBothIdForms() throws Exception {
+        Department numericDepartment = createDepartment();
+        Department publicDepartment = createDepartment();
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+        User updater = createEmployeeUser("department-update-" + suffix + "@example.test",
+                Set.of("department.update"));
+        User reader = createEmployeeUser("department-update-reader-" + suffix + "@example.test",
+                Set.of("department.read"));
+        String numericRequest = """
+                {"name":"Updated Numeric %s","code":"UN%s"}
+                """.formatted(suffix, suffix);
+        String publicRequest = """
+                {"name":"Updated Public %s","code":"UP%s"}
+                """.formatted(suffix, suffix);
+
+        mockMvc.perform(put("/api/departments/" + numericDepartment.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(updater.getUsername())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(numericRequest))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/departments/public/" + publicDepartment.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(updater.getUsername())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(publicRequest))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/departments/" + numericDepartment.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(reader.getUsername())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(numericRequest))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/departments/public/" + publicDepartment.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(reader.getUsername())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(publicRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/departments/" + numericDepartment.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(numericRequest))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/departments/public/" + publicDepartment.getPublicId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(publicRequest))
                 .andExpect(status().isUnauthorized());
     }
 
