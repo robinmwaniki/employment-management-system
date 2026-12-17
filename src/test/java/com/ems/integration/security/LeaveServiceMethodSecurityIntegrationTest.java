@@ -1,6 +1,7 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
+import com.ems.dto.request.LeaveRequest;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.service.interfaces.LeaveService;
 import java.util.UUID;
@@ -66,12 +67,12 @@ class LeaveServiceMethodSecurityIntegrationTest {
 
         authenticate("leave-manager", "leave.manage");
         assertThrows(ResourceNotFoundException.class, () -> leaveService.cancelLeave(Long.MAX_VALUE));
-        assertThrows(AccessDeniedException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> leaveService.cancelLeaveByPublicId(UUID.randomUUID()));
     }
 
     @Test
-    void employeeSelfCancellationRequiresSelfCancelPermissionAndStaffApplyAllowsEitherCreatePermission() {
+    void employeeSelfCancellationAndLeaveApplicationRequireTheirDedicatedPermissions() {
         authenticate("leave-reader", "leave.read");
         assertThrows(AccessDeniedException.class,
                 () -> leaveService.cancelOwnLeave(UUID.randomUUID(), Long.MAX_VALUE));
@@ -79,6 +80,14 @@ class LeaveServiceMethodSecurityIntegrationTest {
         authenticate("employee-canceller", "leave.self.cancel");
         assertThrows(ResourceNotFoundException.class,
                 () -> leaveService.cancelOwnLeave(UUID.randomUUID(), Long.MAX_VALUE));
+
+        authenticate("staff-applicant", "leave.create");
+        assertThrows(IllegalArgumentException.class,
+                () -> leaveService.applyLeave(new LeaveRequest()));
+
+        authenticate("employee-applicant", "leave.self.create");
+        assertThrows(IllegalArgumentException.class,
+                () -> leaveService.applyLeave(new LeaveRequest()));
     }
 
     private void authenticate(String username, String... authorities) {
