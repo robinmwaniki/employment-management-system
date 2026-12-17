@@ -15,6 +15,7 @@ import com.ems.security.service.AccessRoleAssignmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class SystemUserServiceImpl implements UserService {
     private final AccessRoleAssignmentService accessRoleAssignmentService;
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse createUser(UserRequest request) {
 
         Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
@@ -57,6 +59,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse updateUser(UUID publicId, UserRequest request) {
         Long internalId = userRepository.findByPublicId(publicId)
                 .map(User::getId)
@@ -65,6 +68,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse updateUser(Long id,
                                    UserRequest request) {
 
@@ -98,6 +102,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.read')")
     public UserResponse getUserByPublicId(UUID publicId) {
         User user = userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -105,6 +110,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.read')")
     public UserResponse getUser(Long id) {
 
         User user = userRepository.findById(id)
@@ -115,6 +121,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.read')")
     public Page<UserResponse> getAllUsers(int page,
                                           int size) {
 
@@ -123,6 +130,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public void deleteUser(UUID publicId) {
         Long internalId = userRepository.findByPublicId(publicId)
                 .map(User::getId)
@@ -131,6 +139,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public void deleteUser(Long id) {
 
         User user = userRepository.findById(id)
@@ -142,6 +151,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse enableUser(UUID publicId) {
         Long internalId = userRepository.findByPublicId(publicId)
                 .map(User::getId)
@@ -150,6 +160,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse enableUser(Long id) {
 
         User user = userRepository.findById(id)
@@ -163,6 +174,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse disableUser(UUID publicId) {
         Long internalId = userRepository.findByPublicId(publicId)
                 .map(User::getId)
@@ -171,6 +183,7 @@ public class SystemUserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user.manage')")
     public UserResponse disableUser(Long id) {
 
         User user = userRepository.findById(id)
