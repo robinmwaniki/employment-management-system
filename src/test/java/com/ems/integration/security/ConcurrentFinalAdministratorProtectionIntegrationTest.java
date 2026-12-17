@@ -86,6 +86,7 @@ class ConcurrentFinalAdministratorProtectionIntegrationTest {
                             throw new IllegalStateException("Timed out waiting to start concurrent admin updates");
                         }
                         try {
+                            SecurityContextHolder.setContext(SecurityContextHolder.createEmptyContext());
                             SecurityContextHolder.getContext().setAuthentication(
                                     new UsernamePasswordAuthenticationToken(
                                             "concurrent-admin-test",
