@@ -115,7 +115,9 @@ class ProductionConfigurationValidatorTest {
     @Test
     void rejectsAllLoopbackAndWildcardDatabaseAddressForms() {
         for (String host : new String[] {
-                "127.0.0.1", "127.0.0.2", "0.0.0.0", "[::1]", "[::]"
+                "127.0.0.1", "127.0.0.2", "127.1", "127.0.1", "2130706433",
+                "0177.0.0.1", "0x7f.0.0.1", "0.0.0.0", "[::1]", "[::]",
+                "[::ffff:127.0.0.1]", "[::127.0.0.1]"
         }) {
             Map<String, String> properties = validProperties();
             properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
@@ -139,6 +141,19 @@ class ProductionConfigurationValidatorTest {
 
         assertTrue(exception.getMessage().contains(
                 "DB_URL must not point to a loopback or wildcard host"));
+    }
+
+
+    @Test
+    void allowsNonLoopbackPrivateDatabaseAddressLiterals() {
+        for (String host : new String[] {"10.0.0.2", "192.168.1.20", "[fd00::2]"}) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            assertDoesNotThrow(() ->
+                    ProductionConfigurationValidator.validate(properties::get),
+                    "Expected non-loopback database host to be accepted: " + host);
+        }
     }
 
     private static Map<String, String> validProperties() {
