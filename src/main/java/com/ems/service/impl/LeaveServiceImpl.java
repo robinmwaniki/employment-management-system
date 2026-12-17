@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class LeaveServiceImpl implements LeaveService {
     private final EmailService emailService;
 
     @Override
+    @PreAuthorize("hasAnyAuthority('leave.create', 'leave.self.create')")
     public LeaveResponse applyLeave(LeaveRequest request) {
 
         Employee employee = resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId());
@@ -92,6 +94,7 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.read')")
     public Page<LeaveResponse> getAllLeaves(int page, int size) {
 
         Pageable pageable = PageRequest.of(page, size);
@@ -101,12 +104,14 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.read')")
     public LeaveResponse getLeaveById(Long id) {
 
         return LeaveMapper.toResponse(findLeave(id));
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.approve')")
     public LeaveResponse approveLeave(Long id) {
 
         LeaveRequestEntity leave = findLeave(id);
@@ -140,6 +145,7 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.approve')")
     public LeaveResponse rejectLeave(Long id) {
 
         LeaveRequestEntity leave = findLeave(id);
@@ -172,6 +178,7 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.manage')")
     public LeaveResponse cancelLeave(Long id) {
 
         LeaveRequestEntity leave = findLeave(id);
@@ -187,6 +194,7 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.self.cancel')")
     public LeaveResponse cancelOwnLeave(Long leaveId, Long employeeId) {
 
         LeaveRequestEntity leave = findLeave(leaveId);
@@ -206,6 +214,7 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.self.cancel')")
     public LeaveResponse cancelOwnLeave(UUID leavePublicId, Long employeeId) {
         LeaveRequestEntity leave = findLeaveByPublicId(leavePublicId);
 
@@ -220,6 +229,7 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.self.read')")
     public Page<LeaveResponse> getEmployeeLeaves(
             Long employeeId,
             int page,
@@ -240,6 +250,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('leave.read')")
     public Page<LeaveResponse> getEmployeeLeavesByPublicId(
             UUID employeePublicId, int page, int size) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
@@ -295,22 +306,26 @@ public class LeaveServiceImpl implements LeaveService {
     }
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('leave.read')")
     public LeaveResponse getLeaveByPublicId(java.util.UUID publicId) {
         LeaveRequestEntity leave = findLeaveByPublicId(publicId);
         return LeaveMapper.toResponse(leave);
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.approve')")
     public LeaveResponse approveLeaveByPublicId(java.util.UUID publicId) {
         return approveLeave(findLeaveByPublicId(publicId).getId());
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.approve')")
     public LeaveResponse rejectLeaveByPublicId(java.util.UUID publicId) {
         return rejectLeave(findLeaveByPublicId(publicId).getId());
     }
 
     @Override
+    @PreAuthorize("hasAuthority('leave.manage')")
     public LeaveResponse cancelLeaveByPublicId(java.util.UUID publicId) {
         return cancelLeave(findLeaveByPublicId(publicId).getId());
     }
