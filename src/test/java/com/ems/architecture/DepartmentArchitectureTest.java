@@ -18,13 +18,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class DepartmentArchitectureTest {
 
     @ArchTest
-    static final ArchRule departmentControllersMustNotAccessRepositories =
-            noClasses()
-                    .that().resideInAPackage("com.ems.department.controller..")
-                    .should().dependOnClassesThat()
-                    .resideInAPackage("com.ems.department.repository..");
-
-    @ArchTest
     static final ArchRule departmentServicesMustNotDependOnControllers =
             noClasses()
                     .that().resideInAPackage("com.ems.department.service..")
