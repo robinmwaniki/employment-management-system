@@ -73,6 +73,12 @@ public class SystemUserServiceImpl implements UserService {
 
         Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
+        if (user.getRole() == com.ems.entity.Role.ROLE_ADMIN
+                && Boolean.TRUE.equals(user.getEnabled())
+                && request.getRole() != com.ems.entity.Role.ROLE_ADMIN) {
+            requireAnotherEnabledAdministrator(user);
+        }
+
         user.setEmployee(employee);
         user.setUsername(request.getUsername());
 
@@ -130,6 +136,7 @@ public class SystemUserServiceImpl implements UserService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
 
+        requireAnotherEnabledAdministrator(user);
         userRepository.delete(user);
     }
 
@@ -169,10 +176,28 @@ public class SystemUserServiceImpl implements UserService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
 
+        requireAnotherEnabledAdministrator(user);
         user.setEnabled(false);
 
         return UserMapper.toResponse(
                 userRepository.save(user));
+    }
+
+    /**
+     * Prevents deleting, disabling, or demoting the final enabled administrator.
+     * The repository locks the active administrator rows in stable ID order so
+     * concurrent account changes cannot both pass using the same stale count.
+     */
+    private void requireAnotherEnabledAdministrator(User target) {
+        if (target.getRole() != com.ems.entity.Role.ROLE_ADMIN
+                || !Boolean.TRUE.equals(target.getEnabled())) {
+            return;
+        }
+
+        if (userRepository.lockEnabledAdministrators(com.ems.entity.Role.ROLE_ADMIN).size() <= 1) {
+            throw new IllegalStateException(
+                    "The last enabled administrator cannot be disabled, deleted, or demoted.");
+        }
     }
 
     private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
