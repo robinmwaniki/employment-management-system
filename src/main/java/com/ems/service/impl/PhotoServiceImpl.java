@@ -120,6 +120,7 @@ public class PhotoServiceImpl implements PhotoService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('employee.self.read')")
     public Optional<PhotoContent> findOwnPhoto() {
+        String username = currentUsername();
         Employee employee = userRepository.findByUsername(username)
                 .map(com.ems.entity.User::getEmployee)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
