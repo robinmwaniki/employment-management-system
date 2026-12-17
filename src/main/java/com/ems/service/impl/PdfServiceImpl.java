@@ -3,6 +3,7 @@ package com.ems.service.impl;
 import com.ems.entity.Payroll;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.PayrollRepository;
+import com.ems.repository.UserRepository;
 import com.ems.exception.ResourceNotFoundException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.ems.service.interfaces.PdfService;
@@ -48,6 +49,7 @@ public class PdfServiceImpl implements PdfService {
     private static final Color WHITE = new DeviceRgb(255, 255, 255);
 
     private final PayrollRepository payrollRepository;
+    private final UserRepository userRepository;
 
     @Value("${ems.company.name:Data Integrated}")
     private String companyName;
@@ -62,9 +64,10 @@ public class PdfServiceImpl implements PdfService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.self.read')")
-    public byte[] generateEmployeePayslip(Long employeeId, Long payrollId) {
+    public byte[] generateEmployeePayslip(String username, Long payrollId) {
         Payroll payroll = payrollRepository.findById(payrollId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
+        Long employeeId = resolveEmployeeId(username);
         if (!payroll.getEmployee().getId().equals(employeeId)) {
             throw new ResourceNotFoundException("Payroll does not belong to this employee.");
         }
@@ -72,7 +75,7 @@ public class PdfServiceImpl implements PdfService {
     }
 
     @PreAuthorize("hasAuthority('payroll.self.read')")
-    public byte[] generateEmployeePayslip(Long employeeId, UUID payrollPublicId) {
+    public byte[] generateEmployeePayslip(String username, UUID payrollPublicId) {
         Payroll payroll = payrollRepository.findByPublicId(payrollPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
         if (!payroll.getEmployee().getId().equals(employeeId)) {
@@ -87,6 +90,14 @@ public class PdfServiceImpl implements PdfService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Payroll not found with id: " + payrollId));
         return generatePayslipDocument(payroll);
+    }
+
+    private Long resolveEmployeeId(String username) {
+        return userRepository.findByUsername(username)
+                .map(com.ems.entity.User::getEmployee)
+                .map(com.ems.entity.Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No employee profile is linked to this account."));
     }
 
     private byte[] generatePayslipDocument(Payroll payroll) {
