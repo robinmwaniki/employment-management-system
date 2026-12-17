@@ -35,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ReportsPermissionAuthorizationIntegrationTest {
 
     private static final String[] REPORT_ROUTES = {
+            "/api/dashboard",
             "/api/reports/employees",
             "/api/reports/payroll",
             "/api/reports/leave",
