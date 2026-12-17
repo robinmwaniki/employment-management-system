@@ -81,9 +81,9 @@ class SettingsDashboardPayslipMethodSecurityIntegrationTest {
 
         authenticate("payslip-staff-only", "payroll.read");
         assertThrows(AccessDeniedException.class,
-                () -> pdfService.generateEmployeePayslip("missing-user", Long.MAX_VALUE));
+                () -> pdfService.generateEmployeePayslip(Long.MAX_VALUE));
         assertThrows(AccessDeniedException.class,
-                () -> pdfService.generateEmployeePayslip("missing-user", UUID.randomUUID()));
+                () -> pdfService.generateEmployeePayslip(UUID.randomUUID()));
     }
 
     private void authenticate(String username, String... authorities) {
