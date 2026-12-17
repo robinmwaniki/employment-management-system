@@ -40,6 +40,17 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     }
 
     @Override
+    public AnnouncementResponse updateAnnouncement(UUID publicId, AnnouncementRequest request) {
+        Announcement announcement = repository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Announcement not found"));
+        announcement.setTitle(request.getTitle());
+        announcement.setMessage(request.getMessage());
+        announcement.setPublishDate(request.getPublishDate());
+        announcement.setExpiryDate(request.getExpiryDate());
+        return AnnouncementMapper.toResponse(repository.save(announcement));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public AnnouncementResponse getAnnouncement(Long id) {
         return AnnouncementMapper.toResponse(findAnnouncement(id));
@@ -69,6 +80,13 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     @Override
     public void deleteAnnouncement(Long id) {
         Announcement announcement = findAnnouncement(id);
+        repository.delete(announcement);
+    }
+
+    @Override
+    public void deleteAnnouncement(UUID publicId) {
+        Announcement announcement = repository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Announcement not found"));
         repository.delete(announcement);
     }
 

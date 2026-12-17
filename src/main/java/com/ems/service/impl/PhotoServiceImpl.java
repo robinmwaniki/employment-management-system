@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Validates employee photos before delegating persistence to the configured
@@ -65,6 +66,21 @@ public class PhotoServiceImpl implements PhotoService {
                 "UPDATE PHOTO",
                 "Updated profile photo of employee "
                         + employee.getFirstName() + " " + employee.getLastName());
+    }
+
+    @Override
+    public void storePhoto(UUID employeePublicId, MultipartFile file) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        storePhoto(employee.getId(), file);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<PhotoContent> findPhoto(UUID employeePublicId) {
+        Employee employee = employeeRepository.findByPublicId(employeePublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
+        return findPhoto(employee.getId());
     }
 
     @Override

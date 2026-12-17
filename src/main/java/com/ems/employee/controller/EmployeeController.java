@@ -110,4 +110,24 @@ public class EmployeeController {
                 .contentType(MediaType.parseMediaType(photo.contentType()))
                 .body(photo.data());
     }
+
+    @PreAuthorize("hasAuthority('employee.update')")
+    @PostMapping(value = "/public/{publicId}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public String uploadEmployeePhotoByPublicId(
+            @PathVariable UUID publicId,
+            @RequestParam("file") MultipartFile file) {
+        photoService.storePhoto(publicId, file);
+        return "Profile photo uploaded successfully.";
+    }
+
+    @PreAuthorize("hasAuthority('employee.read')")
+    @GetMapping("/public/{publicId}/photo")
+    public ResponseEntity<byte[]> getEmployeePhotoByPublicId(@PathVariable UUID publicId) {
+        var photo = photoService.findPhoto(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee does not have a profile photo."));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(photo.contentType()))
+                .body(photo.data());
+    }
 }

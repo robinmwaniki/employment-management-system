@@ -13,6 +13,8 @@ public interface AnnouncementService {
 
     AnnouncementResponse updateAnnouncement(Long id, AnnouncementRequest request);
 
+    AnnouncementResponse updateAnnouncement(UUID publicId, AnnouncementRequest request);
+
     AnnouncementResponse getAnnouncement(Long id);
 
     AnnouncementResponse getAnnouncementById(Long id);
@@ -22,6 +24,8 @@ public interface AnnouncementService {
     Page<AnnouncementResponse> getAllAnnouncements(int page, int size);
 
     void deleteAnnouncement(Long id);
+
+    void deleteAnnouncement(UUID publicId);
 
     List<AnnouncementResponse> getLatestAnnouncements();
 }

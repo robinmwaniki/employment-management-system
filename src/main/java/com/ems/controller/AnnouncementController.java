@@ -88,11 +88,26 @@ public class AnnouncementController {
         return announcementService.updateAnnouncement(id, request);
     }
 
+    @PutMapping("/public/{publicId}")
+    @PreAuthorize("hasAuthority('announcement.manage')")
+    public AnnouncementResponse updateByPublicId(
+            @PathVariable UUID publicId,
+            @Valid @RequestBody AnnouncementRequest request) {
+        return announcementService.updateAnnouncement(publicId, request);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('announcement.manage')")
     public void delete(@PathVariable Long id) {
 
         announcementService.deleteAnnouncement(id);
+    }
+
+    @DeleteMapping("/public/{publicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('announcement.manage')")
+    public void deleteByPublicId(@PathVariable UUID publicId) {
+        announcementService.deleteAnnouncement(publicId);
     }
 }
