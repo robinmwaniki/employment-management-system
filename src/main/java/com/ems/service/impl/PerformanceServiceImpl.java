@@ -14,6 +14,8 @@ import com.ems.service.interfaces.PerformanceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -153,7 +155,9 @@ public class PerformanceServiceImpl
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('performance.self.read')")
-    public Page<PerformanceResponse> getOwnPerformanceReviews(String username, int page, int size) {
+    public Page<PerformanceResponse> getOwnPerformanceReviews(int page, int size) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
         Employee employee = userRepository.findByUsername(username)
                 .map(com.ems.entity.User::getEmployee)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
