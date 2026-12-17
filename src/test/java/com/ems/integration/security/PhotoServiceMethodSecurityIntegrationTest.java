@@ -66,9 +66,9 @@ class PhotoServiceMethodSecurityIntegrationTest {
 
         authenticate("photo-staff-only", "employee.read", "employee.update");
         assertThrows(AccessDeniedException.class,
-                () -> photoService.findOwnPhoto("missing-user"));
+                () -> photoService.findOwnPhoto());
         assertThrows(AccessDeniedException.class,
-                () -> photoService.storeOwnPhoto("missing-user", emptyPhoto()));
+                () -> photoService.storeOwnPhoto(emptyPhoto()));
     }
 
     private MockMultipartFile emptyPhoto() {
