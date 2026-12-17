@@ -29,6 +29,7 @@ import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -95,6 +96,43 @@ class DomainPermissionAuthorizationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isForbidden());
+    }
+
+
+    @Test
+    @Transactional
+    void staffAttendanceCheckOutNumericAndPublicEmployeeRoutesRequireAttendanceManage()
+            throws Exception {
+        User manager = createEmployeeUser("attendance-checkout-manager@example.test",
+                Set.of("attendance.manage"));
+        User reader = createEmployeeUser("attendance-checkout-reader@example.test",
+                Set.of("attendance.read"));
+        String managerToken = tokenFor(manager.getUsername());
+        String readerToken = tokenFor(reader.getUsername());
+        String publicEmployeeId = java.util.UUID.randomUUID().toString();
+        String numericRoute = "/api/attendance/check-out/" + Long.MAX_VALUE;
+        String publicRoute = "/api/attendance/check-out/public/" + publicEmployeeId;
+
+        // An authorized caller reaches the service layer; the deliberately
+        // nonexistent employee produces 404 rather than an authorization error.
+        mockMvc.perform(put(numericRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + managerToken))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put(publicRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + managerToken))
+                .andExpect(status().isNotFound());
+
+        // Read permission alone cannot invoke either staff check-out alias.
+        mockMvc.perform(put(numericRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put(publicRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isForbidden());
+
+        // Both aliases remain protected by the authenticated URL filter chain.
+        mockMvc.perform(put(numericRoute)).andExpect(status().isUnauthorized());
+        mockMvc.perform(put(publicRoute)).andExpect(status().isUnauthorized());
     }
 
     @Test
