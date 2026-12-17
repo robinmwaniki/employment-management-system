@@ -10,7 +10,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,39 +38,48 @@ class AccessAdministrationAuditBeforeAfterIntegrationTest {
 
     @Test
     void updatingAccessBundlePersistsPreviousAndNewPermissionSetsInAudit() {
-        String suffix = UUID.randomUUID().toString().replace("-", "");
-        String bundleCode = "TEST_AUDIT_CHANGE_" + suffix;
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "audit-test-admin",
+                        "not-used",
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        try {
+            String suffix = UUID.randomUUID().toString().replace("-", "");
+            String bundleCode = "TEST_AUDIT_CHANGE_" + suffix;
 
-        var created = accessAdministrationService.createBundle(new AccessBundleRequest(
-                bundleCode,
-                "Audit before after test",
-                "Verifies permission changes are fully auditable.",
-                Set.of("employee.read")));
+            var created = accessAdministrationService.createBundle(new AccessBundleRequest(
+                    bundleCode,
+                    "Audit before after test",
+                    "Verifies permission changes are fully auditable.",
+                    Set.of("employee.read")));
 
-        accessAdministrationService.updateBundle(created.publicId(), new AccessBundleRequest(
-                bundleCode,
-                "Audit before after test",
-                "Verifies permission changes are fully auditable.",
-                Set.of("department.read")));
+            accessAdministrationService.updateBundle(created.publicId(), new AccessBundleRequest(
+                    bundleCode,
+                    "Audit before after test",
+                    "Verifies permission changes are fully auditable.",
+                    Set.of("department.read")));
 
-        var persistedBundle = accessBundleRepository
-                .findWithPermissionsByPublicId(created.publicId())
-                .orElseThrow(() -> new AssertionError("Updated access bundle was not persisted"));
-        assertThat(persistedBundle.getPermissions())
-                .extracting("code")
-                .containsExactly("department.read");
+            var persistedBundle = accessBundleRepository
+                    .findWithPermissionsByPublicId(created.publicId())
+                    .orElseThrow(() -> new AssertionError("Updated access bundle was not persisted"));
+            assertThat(persistedBundle.getPermissions())
+                    .extracting("code")
+                    .containsExactly("department.read");
 
-        SystemLog audit = systemLogRepository.findAll().stream()
-                .filter(entry -> "UPDATE ACCESS BUNDLE".equals(entry.getAction()))
-                .filter(entry -> entry.getDescription().contains(bundleCode))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("Access bundle update audit was not persisted"));
+            SystemLog audit = systemLogRepository.findAll().stream()
+                    .filter(entry -> "UPDATE ACCESS BUNDLE".equals(entry.getAction()))
+                    .filter(entry -> entry.getDescription().contains(bundleCode))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Access bundle update audit was not persisted"));
 
-        assertThat(audit.getDescription())
-                .contains("permissions before=[employee.read]")
-                .contains("after=[department.read]");
-        assertThat(audit.getUsername()).isNotBlank();
-        assertThat(audit.getRole()).isNotBlank();
-        assertThat(audit.getCreatedAt()).isNotNull();
+            assertThat(audit.getDescription())
+                    .contains("permissions before=[employee.read]")
+                    .contains("after=[department.read]");
+            assertThat(audit.getUsername()).isEqualTo("audit-test-admin");
+            assertThat(audit.getRole()).isEqualTo("ADMIN");
+            assertThat(audit.getCreatedAt()).isNotNull();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 }
