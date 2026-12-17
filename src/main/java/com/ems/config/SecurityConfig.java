@@ -138,7 +138,7 @@ public class SecurityConfig {
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/announcements/public/**")
                         .hasAnyRole(ADMIN, HR_MANAGER, "EMPLOYEE")
-                        .requestMatchers("/api/**").hasAnyRole(ADMIN, HR_MANAGER)
+                        .requestMatchers("/api/**").denyAll()
                         .anyRequest().denyAll())
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
