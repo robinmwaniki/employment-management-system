@@ -82,4 +82,44 @@ class AccessAdministrationAuditBeforeAfterIntegrationTest {
             SecurityContextHolder.clearContext();
         }
     }
+
+    @Test
+    void deletingUnassignedAccessBundlePersistsActorAndPermissionSnapshot() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "audit-delete-admin",
+                        "not-used",
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        try {
+            String suffix = UUID.randomUUID().toString().replace("-", "");
+            String bundleCode = "TEST_AUDIT_DELETE_" + suffix;
+
+            var created = accessAdministrationService.createBundle(new AccessBundleRequest(
+                    bundleCode,
+                    "Audit delete test",
+                    "Verifies bundle deletion retains its permission snapshot.",
+                    Set.of("employee.read", "department.read")));
+
+            accessAdministrationService.deleteBundle(created.publicId());
+
+            assertThat(accessBundleRepository.findWithPermissionsByPublicId(created.publicId()))
+                    .isEmpty();
+
+            SystemLog audit = systemLogRepository.findAll().stream()
+                    .filter(entry -> "DELETE ACCESS BUNDLE".equals(entry.getAction()))
+                    .filter(entry -> entry.getDescription() != null
+                            && entry.getDescription().contains(bundleCode))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Access bundle deletion audit was not persisted"));
+
+            assertThat(audit.getDescription())
+                    .contains(bundleCode)
+                    .contains("permissions=[department.read, employee.read]");
+            assertThat(audit.getUsername()).isEqualTo("audit-delete-admin");
+            assertThat(audit.getRole()).isEqualTo("ADMIN");
+            assertThat(audit.getCreatedAt()).isNotNull();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
 }
