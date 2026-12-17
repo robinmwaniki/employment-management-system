@@ -14,11 +14,17 @@ import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.SystemLogService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import java.util.List;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,6 +54,19 @@ class PayrollGenerationPostgresIntegrationTests {
 
     @Autowired
     private EntityManager entityManager;
+
+    @BeforeEach
+    void authenticatePayrollGenerator() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "payroll-generation-test", "not-used",
+                        List.of(new SimpleGrantedAuthority("payroll.generate"))));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     @MockitoBean
     private EmailService emailService;
