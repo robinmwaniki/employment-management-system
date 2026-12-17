@@ -128,26 +128,140 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
 
     private static boolean isLoopbackOrWildcardHost(String host) {
         String normalizedHost = host.toLowerCase(Locale.ROOT);
+        while (normalizedHost.endsWith(".")) {
+            normalizedHost = normalizedHost.substring(0, normalizedHost.length() - 1);
+        }
         if (normalizedHost.equals("localhost") || normalizedHost.endsWith(".localhost")) {
             return true;
         }
 
-        // Parse only numeric address literals. Never resolve a database hostname during startup.
         String address = normalizedHost;
         if (address.startsWith("[") && address.endsWith("]")) {
             address = address.substring(1, address.length() - 1);
         }
-        boolean ipv4Literal = address.matches("\\d{1,3}(\\.\\d{1,3}){3}");
-        if (!ipv4Literal && !address.contains(":")) {
+
+        // inet_aton-compatible numeric IPv4 forms include 127.1, integer,
+        // octal and hexadecimal representations. Parse them locally so startup
+        // never performs DNS resolution for a configured database hostname.
+        if (isIpv4LiteralCandidate(address)) {
+            Long ipv4 = parseIpv4Literal(address);
+            if (ipv4 == null) {
+                return true;
+            }
+            return isLoopbackOrWildcardIpv4(ipv4);
+        }
+
+        // A colon guarantees this is an IPv6 literal candidate; strip an optional
+        // zone identifier before asking the JDK parser to inspect the address.
+        if (address.contains(":")) {
+            int zoneIndex = address.indexOf('%');
+            String ipv6 = zoneIndex >= 0 ? address.substring(0, zoneIndex) : address;
+            try {
+                return isLoopbackOrWildcardIpv6(InetAddress.getByName(ipv6).getAddress());
+            } catch (UnknownHostException exception) {
+                // Reject malformed IPv6 literals instead of treating them as hostnames.
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean isIpv4LiteralCandidate(String address) {
+        return address.matches("(?i)(?:0x[0-9a-f]+|[0-9]+)(?:\\.(?:0x[0-9a-f]+|[0-9]+)){0,3}");
+    }
+
+    private static Long parseIpv4Literal(String address) {
+        String[] parts = address.split("\\.", -1);
+        if (parts.length < 1 || parts.length > 4) {
+            return null;
+        }
+
+        long result = 0;
+        for (int index = 0; index < parts.length; index++) {
+            String part = parts[index];
+            int radix = 10;
+            if (part.startsWith("0x") || part.startsWith("0X")) {
+                radix = 16;
+                part = part.substring(2);
+            } else if (part.length() > 1 && part.startsWith("0")) {
+                radix = 8;
+                part = part.substring(1);
+            }
+            if (part.isEmpty()) {
+                return null;
+            }
+
+            final long value;
+            try {
+                value = Long.parseLong(part, radix);
+            } catch (NumberFormatException exception) {
+                return null;
+            }
+
+            boolean lastPart = index == parts.length - 1;
+            long maximum = lastPart
+                    ? 0xffff_ffffL >>> (8 * (parts.length - 1))
+                    : 0xffL;
+            if (value < 0 || value > maximum) {
+                return null;
+            }
+
+            if (lastPart) {
+                result |= value;
+            } else {
+                result |= value << (24 - (8 * index));
+            }
+        }
+        return result;
+    }
+
+    private static boolean isLoopbackOrWildcardIpv4(long address) {
+        return address == 0L || (address & 0xff00_0000L) == 0x7f00_0000L;
+    }
+
+    private static boolean isLoopbackOrWildcardIpv6(byte[] address) {
+        if (address.length == 4) {
+            long ipv4 = ((address[0] & 0xffL) << 24)
+                    | ((address[1] & 0xffL) << 16)
+                    | ((address[2] & 0xffL) << 8)
+                    | (address[3] & 0xffL);
+            return isLoopbackOrWildcardIpv4(ipv4);
+        }
+        if (address.length != 16) {
             return false;
         }
-        try {
-            InetAddress parsed = InetAddress.getByName(address);
-            return parsed.isLoopbackAddress() || parsed.isAnyLocalAddress();
-        } catch (UnknownHostException exception) {
-            // An invalid numeric literal is rejected by URI/driver validation, not DNS lookup.
-            return false;
+
+        boolean allZero = true;
+        boolean loopback = address[15] == 1;
+        for (int index = 0; index < 16; index++) {
+            if (address[index] != 0) {
+                allZero = false;
+            }
+            if (index < 15 && address[index] != 0) {
+                loopback = false;
+            }
         }
+        if (allZero || loopback) {
+            return true;
+        }
+
+        boolean ipv4Mapped = address[10] == (byte) 0xff && address[11] == (byte) 0xff;
+        boolean ipv4Compatible = true;
+        for (int index = 0; index < 12; index++) {
+            if (address[index] != 0) {
+                ipv4Compatible = false;
+                break;
+            }
+        }
+        if (ipv4Mapped || ipv4Compatible) {
+            long ipv4 = ((address[12] & 0xffL) << 24)
+                    | ((address[13] & 0xffL) << 16)
+                    | ((address[14] & 0xffL) << 8)
+                    | (address[15] & 0xffL);
+            return isLoopbackOrWildcardIpv4(ipv4);
+        }
+        return false;
     }
 
     private static void validateJwtSecret(String value, List<String> errors) {
