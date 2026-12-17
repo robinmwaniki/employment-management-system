@@ -25,7 +25,9 @@ public interface EmployeeService {
     /**
      * Self-service update: changes only name, email and phone number.
      */
-    EmployeeResponse updateOwnProfile(Long employeeId, ProfileUpdateRequest request);
+    EmployeeResponse getOwnProfile();
+
+    EmployeeResponse updateOwnProfile(ProfileUpdateRequest request);
 
     void deleteEmployee(Long id);
 
