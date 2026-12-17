@@ -48,7 +48,7 @@ class MeControllerPhotoResponseTest {
     void employeeReceivesOwnPhotoBytesAndDetectedContentType() {
         byte[] photoBytes = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x01};
         Authentication authentication = authenticationFor("employee.user");
-        when(photoService.findOwnPhoto("employee.user"))
+        when(photoService.findOwnPhoto())
                 .thenReturn(Optional.of(new PhotoService.PhotoContent("image/jpeg", photoBytes)));
 
         var response = meController.photo(authentication);
@@ -56,7 +56,7 @@ class MeControllerPhotoResponseTest {
         assertEquals(200, response.getStatusCode().value());
         assertEquals(MediaType.IMAGE_JPEG, response.getHeaders().getContentType());
         assertArrayEquals(photoBytes, response.getBody());
-        verify(photoService).findOwnPhoto("employee.user");
+        verify(photoService).findOwnPhoto();
     }
 
     @Test
