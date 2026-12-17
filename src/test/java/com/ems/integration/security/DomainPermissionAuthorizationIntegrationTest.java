@@ -228,6 +228,149 @@ class DomainPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @Transactional
+    void accessReadPermissionAllowsCatalogReadsButCannotMutateAccessConfiguration()
+            throws Exception {
+        mockMvc.perform(get("/api/access/permissions"))
+                .andExpect(status().isUnauthorized());
+
+        User employeeWithoutAccessRead = createEmployeeUser(
+                "access-catalog-denied@example.test", Set.of());
+        mockMvc.perform(get("/api/access/permissions")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor(employeeWithoutAccessRead.getUsername())))
+                .andExpect(status().isForbidden());
+
+        User employee = createEmployeeUser("access-read-only@example.test",
+                Set.of("access.read"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(get("/api/access/permissions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/access/bundles")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/access/roles")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+
+        String bundleRequest = """
+                {
+                  "code": "READ_ONLY_TEST_BUNDLE",
+                  "name": "Read only test bundle",
+                  "description": "Must not be created by a read-only user.",
+                  "permissionCodes": ["employee.read"]
+                }
+                """;
+        String roleRequest = """
+                {
+                  "code": "READ_ONLY_TEST_ROLE",
+                  "name": "Read only test role",
+                  "description": "Must not be created by a read-only user.",
+                  "bundleIds": [1]
+                }
+                """;
+        String assignmentRequest = """
+                {
+                  "roleIds": [1],
+                  "rolePublicIds": []
+                }
+                """;
+        String authHeader = "Bearer " + token;
+        String publicId = java.util.UUID.randomUUID().toString();
+
+        mockMvc.perform(post("/api/access/bundles")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bundleRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/access/bundles/1")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bundleRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/access/bundles/by-public-id/" + publicId)
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bundleRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/access/bundles/1")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/access/bundles/by-public-id/" + publicId)
+                        .header(HttpHeaders.AUTHORIZATION, authHeader))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/access/roles")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/access/roles/1")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/access/roles/by-public-id/" + publicId)
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleRequest))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/access/roles/1")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/access/roles/by-public-id/" + publicId)
+                        .header(HttpHeaders.AUTHORIZATION, authHeader))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/access/users/" + publicId + "/roles")
+                        .header(HttpHeaders.AUTHORIZATION, authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(assignmentRequest))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void accessManagePermissionCanCreateAccessBundle()
+            throws Exception {
+        User employee = createEmployeeUser("access-manager@example.test",
+                Set.of("access.manage"));
+        String token = tokenFor(employee.getUsername());
+
+        mockMvc.perform(post("/api/access/bundles")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "TEST_CREATED_BUNDLE",
+                                  "name": "Test created bundle",
+                                  "description": "Created by a user with access.manage.",
+                                  "permissionCodes": ["employee.read"]
+                                }
+                                """))
+                .andExpect(status().isCreated());
+    }
+
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
         AccessRole role = new AccessRole();
         role.setCode("TEST_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
