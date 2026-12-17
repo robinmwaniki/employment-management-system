@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -41,7 +42,7 @@ class SystemUserServiceMethodSecurityIntegrationTest {
     @Transactional
     void userDirectoryReadsRequireUserReadAtServiceBoundary() {
         SecurityContextHolder.clearContext();
-        assertThrows(AccessDeniedException.class,
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
                 () -> userService.getAllUsers(0, 20));
 
         authenticate("user-reader", "user.read");
@@ -66,7 +67,7 @@ class SystemUserServiceMethodSecurityIntegrationTest {
                 () -> userService.createUser(request));
 
         SecurityContextHolder.clearContext();
-        assertThrows(AccessDeniedException.class,
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
                 () -> userService.createUser(request));
 
         authenticate("user-manager", "user.manage");
