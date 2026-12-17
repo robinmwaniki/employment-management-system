@@ -77,4 +77,37 @@ class DepartmentArchitectureTest {
                             "com.ems.employee.controller..",
                             "com.ems.service..",
                             "com.ems.repository..");
+
+    @ArchTest
+    static final ArchRule departmentDtosMustNotDependOnPersistenceOrApplicationServices =
+            noClasses()
+                    .that().resideInAPackage("com.ems.department.dto..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.ems.department.repository..",
+                            "com.ems.repository..",
+                            "com.ems.department.service..",
+                            "com.ems.service..");
+
+    @ArchTest
+    static final ArchRule employeeDtosMustNotDependOnPersistenceOrApplicationServices =
+            noClasses()
+                    .that().resideInAPackage("com.ems.employee.dto..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.ems.employee.repository..",
+                            "com.ems.repository..",
+                            "com.ems.employee.service..",
+                            "com.ems.service..");
+
+    @ArchTest
+    static final ArchRule domainMappersMustNotDependOnOtherDomainControllers =
+            noClasses()
+                    .that().resideInAnyPackage(
+                            "com.ems.department.mapper..",
+                            "com.ems.employee.mapper..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.ems.department.controller..",
+                            "com.ems.employee.controller..");
 }
