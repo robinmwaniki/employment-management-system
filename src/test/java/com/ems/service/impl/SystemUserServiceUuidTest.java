@@ -4,6 +4,7 @@ import com.ems.dto.request.UserRequest;
 import com.ems.entity.Employee;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.exception.BusinessConflictException;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.service.AccessRoleAssignmentService;
@@ -46,7 +47,7 @@ class SystemUserServiceUuidTest {
         when(userRepository.lockEnabledAdministrators(Role.ROLE_ADMIN))
                 .thenReturn(List.of(administrator));
 
-        assertThrows(IllegalStateException.class, () -> service.disableUser(9L));
+        assertThrows(BusinessConflictException.class, () -> service.disableUser(9L));
 
         verify(userRepository, never()).save(administrator);
     }
@@ -63,7 +64,7 @@ class SystemUserServiceUuidTest {
         when(userRepository.lockEnabledAdministrators(Role.ROLE_ADMIN))
                 .thenReturn(List.of(administrator));
 
-        assertThrows(IllegalStateException.class, () -> service.deleteUser(9L));
+        assertThrows(BusinessConflictException.class, () -> service.deleteUser(9L));
 
         verify(userRepository, never()).delete(administrator);
     }
@@ -86,7 +87,7 @@ class SystemUserServiceUuidTest {
         when(userRepository.lockEnabledAdministrators(Role.ROLE_ADMIN))
                 .thenReturn(List.of(administrator));
 
-        assertThrows(IllegalStateException.class, () -> service.updateUser(9L, request));
+        assertThrows(BusinessConflictException.class, () -> service.updateUser(9L, request));
 
         verify(userRepository, never()).save(administrator);
     }
