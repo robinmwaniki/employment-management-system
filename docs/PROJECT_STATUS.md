@@ -15,7 +15,7 @@ The following are the open backend issues confirmed during the 17 December 2026 
 | Issue | Scope | Current status |
 | --- | --- | --- |
 | #132 | Stable UUID public identifiers | Open; public UUID support is present for Employee, Department, User and access-control entities. Complete endpoint inventory, migration verification and remaining acceptance tests before closure. |
-| #133 | Domain-oriented backend packages | Open; architecture and test taxonomy are documented. Department and employee domain packages exist. PR #262 adds ArchUnit guardrails for their package boundaries; incremental migration remains incomplete. |
+| #133 | Domain-oriented backend packages | Open; architecture and test taxonomy are documented. Department and employee domain packages exist. PR #266 adds ArchUnit guardrails for their package boundaries; incremental migration remains incomplete. |
 | #135 | Documentation and production release gates | Open; production configuration validation and release documentation exist. Reconcile the remaining operational evidence and keep the release status IN PROGRESS. |
 | #151 | Configurable access bundles and fine-grained permissions | Open; permission catalogue, built-in bundles/roles, assignments and authority loading exist. Endpoint coverage is being extended through separate PRs; revocation semantics, audit logging, UI integration and the complete security matrix remain to be verified. |
 
@@ -43,7 +43,10 @@ The following focused authorization test PRs are currently open against `develop
 | #257 | Performance read/create/update/delete route permissions | Merged after Maven/PostgreSQL tests and Docker image build passed. |
 | #259 | Department create/update permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
 | #261 | Settings and audit read permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #262 | Employee and department architecture boundaries | Open; ArchUnit guardrail CI is running. |
+| #263 | Report permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
+| #264 | Additive permissions across multiple bundles and roles | Open; Maven/PostgreSQL tests passed; Docker image build is running. |
+| #265 | Employee create/update/search permission routes | Open; Maven/PostgreSQL CI is running. |
+| #266 | Employee and department architecture boundaries | Open; ArchUnit guardrail CI is running. |
 
 These PRs are separate incremental coverage changes, not completion of issue #151. Re-check current CI, reviews and mergeability before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
 
