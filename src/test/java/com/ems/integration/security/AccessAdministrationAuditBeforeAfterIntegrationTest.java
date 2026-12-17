@@ -49,10 +49,10 @@ class AccessAdministrationAuditBeforeAfterIntegrationTest {
                 "Verifies permission changes are fully auditable.",
                 Set.of("department.read")));
 
-        assertThat(accessBundleRepository.findWithPermissionsByPublicId(created.publicId()))
-                .get()
-                .extracting(bundle -> bundle.getPermissions())
-                .asList()
+        var persistedBundle = accessBundleRepository
+                .findWithPermissionsByPublicId(created.publicId())
+                .orElseThrow(() -> new AssertionError("Updated access bundle was not persisted"));
+        assertThat(persistedBundle.getPermissions())
                 .extracting("code")
                 .containsExactly("department.read");
 
