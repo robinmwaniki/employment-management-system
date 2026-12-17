@@ -114,6 +114,29 @@ class MeLeaveCancellationBearerIntegrationTest {
                 .andExpect(jsonPath("$.id").value(leave.getId()))
                 .andExpect(jsonPath("$.employeeId").value(owner.getId()))
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
+        LeaveRequestEntity publicIdLeave = leaveRepository.saveAndFlush(
+                LeaveRequestEntity.builder()
+                        .employee(owner)
+                        .leaveType(LeaveType.ANNUAL)
+                        .startDate(LocalDate.of(2026, 12, 28))
+                        .endDate(LocalDate.of(2026, 12, 30))
+                        .reason("Synthetic public UUID ownership fixture")
+                        .status(LeaveStatus.PENDING)
+                        .appliedDate(LocalDate.of(2026, 11, 22))
+                        .build());
+
+        mockMvc.perform(post("/api/me/leave/public/{publicId}/cancel", publicIdLeave.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("leave-cancel-other@example.test")))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/api/me/leave/public/{publicId}/cancel", publicIdLeave.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor("leave-cancel-owner@example.test")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publicId").value(publicIdLeave.getPublicId().toString()))
+                .andExpect(jsonPath("$.employeeId").value(owner.getId()))
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
     }
 
     private Employee createEmployee(
