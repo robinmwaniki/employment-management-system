@@ -51,11 +51,8 @@ public class GlobalExceptionHandler {
             ResponseStatusException ex) {
 
         HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
-        String message = ex.getReason();
-
-        return build(status, message == null || message.isBlank()
-                ? status.getReasonPhrase()
-                : message);
+        // Do not reflect arbitrary controller reason text into an API response.
+        return build(status, status.getReasonPhrase());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
