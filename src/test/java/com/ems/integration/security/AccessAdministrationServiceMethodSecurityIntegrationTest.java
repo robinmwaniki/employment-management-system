@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,7 +41,7 @@ class AccessAdministrationServiceMethodSecurityIntegrationTest {
     @Transactional
     void accessCatalogueReadsRequireAccessReadOrAccessManage() {
         SecurityContextHolder.clearContext();
-        assertThrows(AccessDeniedException.class,
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
                 () -> accessAdministrationService.getPermissions());
 
         authenticate("access-reader", "access.read");
@@ -68,7 +69,7 @@ class AccessAdministrationServiceMethodSecurityIntegrationTest {
                 () -> accessAdministrationService.createBundle(request));
 
         SecurityContextHolder.clearContext();
-        assertThrows(AccessDeniedException.class,
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
                 () -> accessAdministrationService.createBundle(request));
 
         authenticate("access-manager", "access.manage");
