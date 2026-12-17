@@ -6,11 +6,13 @@ import jakarta.persistence.PersistenceContext;
 import com.ems.entity.AccessBundle;
 import com.ems.entity.AccessRole;
 import com.ems.entity.Role;
+import com.ems.entity.SystemLog;
 import com.ems.entity.User;
 import com.ems.repository.AccessBundleRepository;
 import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.PermissionRepository;
 import com.ems.repository.UserRepository;
+import com.ems.repository.SystemLogRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
@@ -55,6 +57,9 @@ class DomainPermissionAuthorizationIntegrationTest {
 
     @Autowired
     private PermissionRepository permissionRepository;
+
+    @Autowired
+    private SystemLogRepository systemLogRepository;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -369,6 +374,19 @@ class DomainPermissionAuthorizationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated());
+
+        SystemLog audit = systemLogRepository.findAll().stream()
+                .filter(entry -> "CREATE ACCESS BUNDLE".equals(entry.getAction()))
+                .filter(entry -> entry.getDescription().contains("TEST_CREATED_BUNDLE"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Access bundle audit event was not persisted"));
+
+        org.junit.jupiter.api.Assertions.assertEquals(employee.getUsername(), audit.getUsername());
+        org.junit.jupiter.api.Assertions.assertNotNull(audit.getRole());
+        org.junit.jupiter.api.Assertions.assertNotNull(audit.getCreatedAt());
+        org.junit.jupiter.api.Assertions.assertTrue(
+                audit.getDescription().contains("employee.read"),
+                "Audit entry must capture the assigned permission state");
     }
 
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
