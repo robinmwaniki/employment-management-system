@@ -141,13 +141,17 @@ Existing Flyway-managed databases must be at successful Flyway V7 before the doc
 
 ## Security and access-control model
 
-EMS retains the compatibility roles `ROLE_ADMIN`, `ROLE_HR_MANAGER` and `ROLE_EMPLOYEE`, while introducing a permission-based access model:
+EMS retains the compatibility roles `ROLE_ADMIN`, `ROLE_HR_MANAGER` and `ROLE_EMPLOYEE`, while introducing permission-based authorization:
 
-- **Permissions** are named by domain and action (for example `employee.read`, `leave.approve` and `payroll.generate`).
-- **Access bundles** group permissions into reusable sets, such as administrator full access, HR operations and employee self-service.
-- **Access roles** combine one or more bundles and are assigned to users. Built-in roles preserve the existing role model while administrator-managed roles provide a path to custom least-privilege access.
+- **Permissions** use the `domain.action` convention (for example `employee.read`, `leave.approve` and `payroll.generate`).
+- **Access bundles** group permissions into reusable sets.
+- **Access roles** combine one or more bundles and can be assigned to users. Users may hold multiple roles.
+- **Composition is additive:** effective custom permissions are the union of all assigned roles and bundles. There is no explicit deny override; a permission granted by any assigned role remains effective.
+- **Role assignment** replaces a user's custom-role set while preserving built-in compatibility roles. Administrators cannot change their own role assignments or modify roles/bundles assigned to themselves.
+- **Revocation is request-time:** the backend reloads persisted assignments for every authenticated request and does not trust JWT permission claims as grants. Removing the last source of a permission or disabling an account takes effect on the next request with the same otherwise-valid token.
 - **Backend authorization** is the security boundary. Hiding a frontend control is not authorization; protected API operations must enforce permissions server-side.
-- **Revocation and auditability** remain part of the active security backlog. Do not assume a changed bundle immediately invalidates already-issued JWT authorities until the session/token refresh behavior is verified.
+
+See [docs/AUTHORIZATION_MODEL.md](docs/AUTHORIZATION_MODEL.md) for composition, assignment and audit semantics, and [docs/AUTHORIZATION_ENDPOINT_MATRIX.md](docs/AUTHORIZATION_ENDPOINT_MATRIX.md) for the route-by-route policy inventory. Both documents track ongoing work under [issue #151](https://github.com/robinmwaniki/employment-management-system/issues/151); they do not claim that every route has completed individual integration coverage.
 
 API clients authenticate with a bearer token:
 
@@ -157,7 +161,7 @@ Authorization: Bearer <access-token>
 
 The gateway provides defense-in-depth JWT and route checks. The backend remains authoritative and rechecks current user state, resource ownership and permissions. Never log or commit credentials, tokens, cookies, employee PII or payroll data.
 
-The permission catalogue, built-in bundles and role-to-user backfill are represented in Liquibase changesets `008` and `009`. The complete endpoint permission matrix, role/bundle administration workflow, revocation semantics, audit log and React permission-aware controls are still being verified under [issue #151](https://github.com/robinmwaniki/employment-management-system/issues/151). This documentation does not mark that issue complete.
+The permission catalogue, built-in bundles and role-to-user backfill are represented in Liquibase changesets `008` and `009`. New permission codes require reviewed Liquibase changesets. Keep this rollout marked IN PROGRESS until all issue #151 acceptance criteria and verification gates are complete.
 
 ## Testing
 
