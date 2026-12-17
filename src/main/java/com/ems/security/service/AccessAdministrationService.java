@@ -17,6 +17,7 @@ import com.ems.repository.PermissionRepository;
 import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,7 @@ public class AccessAdministrationService {
     private final SystemLogService systemLogService;
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<PermissionResponse> getPermissions() {
         return permissionRepository.findAll().stream()
                 .sorted(java.util.Comparator.comparing(Permission::getCode))
@@ -55,6 +57,7 @@ public class AccessAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessBundleResponse> getBundles() {
         return accessBundleRepository.findAll().stream()
                 .map(this::toBundleResponse)
@@ -63,6 +66,7 @@ public class AccessAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessRoleResponse> getRoles() {
         return accessRoleRepository.findAll().stream()
                 .map(this::toRoleResponse)
@@ -71,12 +75,14 @@ public class AccessAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public AccessBundleResponse getBundle(UUID publicId) {
         return accessBundleRepository.findWithPermissionsByPublicId(publicId)
                 .map(this::toBundleResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public AccessBundleResponse createBundle(AccessBundleRequest request) {
         if (accessBundleRepository.existsByCode(request.code())) {
             throw new DuplicateResourceException("Access bundle code already exists.");
@@ -97,12 +103,14 @@ public class AccessAdministrationService {
         return toBundleResponse(saved);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public AccessBundleResponse updateBundle(UUID publicId, AccessBundleRequest request) {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
         return updateBundleEntity(bundle, request);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public AccessBundleResponse updateBundle(Long id, AccessBundleRequest request) {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
@@ -129,12 +137,14 @@ public class AccessAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public AccessRoleResponse getRole(UUID publicId) {
         return accessRoleRepository.findWithBundlesByPublicId(publicId)
                 .map(this::toRoleResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public AccessRoleResponse createRole(AccessRoleRequest request) {
         if (accessRoleRepository.existsByCode(request.code())) {
             throw new DuplicateResourceException("Access role code already exists.");
@@ -155,12 +165,14 @@ public class AccessAdministrationService {
         return toRoleResponse(saved);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public AccessRoleResponse updateRole(UUID publicId, AccessRoleRequest request) {
         AccessRole role = accessRoleRepository.findWithBundlesByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
         return updateRoleEntity(role, request);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public AccessRoleResponse updateRole(Long id, AccessRoleRequest request) {
         AccessRole role = accessRoleRepository.findWithBundlesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
@@ -187,12 +199,14 @@ public class AccessAdministrationService {
         return toRoleResponse(saved);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public void deleteBundle(UUID publicId) {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
         deleteBundleEntity(bundle);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public void deleteBundle(Long id) {
         AccessBundle bundle = accessBundleRepository.findWithPermissionsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access bundle not found."));
@@ -212,12 +226,14 @@ public class AccessAdministrationService {
                 "Deleted bundle " + code + "; permissions=" + permissions);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public void deleteRole(UUID publicId) {
         AccessRole role = accessRoleRepository.findWithBundlesByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
         deleteRoleEntity(role);
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public void deleteRole(Long id) {
         AccessRole role = accessRoleRepository.findWithBundlesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Access role not found."));
@@ -238,6 +254,7 @@ public class AccessAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('access.read', 'access.manage')")
     public List<AccessRoleResponse> getUserRoles(UUID userPublicId) {
         User user = userRepository.findWithAccessControlByPublicId(userPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -247,10 +264,12 @@ public class AccessAdministrationService {
                 .toList();
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds) {
         assignCustomRoles(userPublicId, roleIds, Set.of());
     }
 
+    @PreAuthorize("hasAuthority('access.manage')")
     public void assignCustomRoles(UUID userPublicId, Set<Long> roleIds, Set<UUID> rolePublicIds) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User target = userRepository.findWithAccessControlByPublicId(userPublicId)
