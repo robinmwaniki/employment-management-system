@@ -61,12 +61,35 @@ public class PdfServiceImpl implements PdfService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('payroll.self.read')")
+    public byte[] generateEmployeePayslip(Long employeeId, Long payrollId) {
+        Payroll payroll = payrollRepository.findById(payrollId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
+        if (!payroll.getEmployee().getId().equals(employeeId)) {
+            throw new ResourceNotFoundException("Payroll does not belong to this employee.");
+        }
+        return generatePayslipDocument(payroll);
+    }
+
+    @PreAuthorize("hasAuthority('payroll.self.read')")
+    public byte[] generateEmployeePayslip(Long employeeId, UUID payrollPublicId) {
+        Payroll payroll = payrollRepository.findByPublicId(payrollPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
+        if (!payroll.getEmployee().getId().equals(employeeId)) {
+            throw new ResourceNotFoundException("Payroll does not belong to this employee.");
+        }
+        return generatePayslipDocument(payroll);
+    }
+
     @PreAuthorize("hasAuthority('payroll.read')")
     public byte[] generatePayslip(Long payrollId) {
         Payroll payroll = payrollRepository.findById(payrollId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Payroll not found with id: " + payrollId));
+        return generatePayslipDocument(payroll);
+    }
 
+    private byte[] generatePayslipDocument(Payroll payroll) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PdfDocument pdfDocument = new PdfDocument(new PdfWriter(output));
         Document document = new Document(pdfDocument);
