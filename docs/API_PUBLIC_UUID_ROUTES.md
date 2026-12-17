@@ -1,53 +1,57 @@
 # Public UUID resource routes and request references
 
-Public UUIDs are stable resource identifiers, not credentials. Existing numeric routes and request fields remain available for compatibility while clients migrate.
+**Contract scope:** backend `develop`. This document records implemented controller mappings on that branch; it does not claim that the deployed backend `master` branch or every downstream client has migrated.
+
+Public UUIDs are stable resource identifiers, not credentials or authorization grants. Existing numeric routes and request fields remain available during the compatibility period.
 
 ## UUID routes
 
 | Domain | Method | Route | Permission / behavior |
 |---|---|---|---|
 | Employee | GET | `/api/employees/public/{publicId}` | `employee.read` |
-| Employee | PUT / DELETE | `/api/employees/public/{publicId}` | Existing update/delete permissions and service validation |
-| Employee photo | GET / POST | `/api/employees/public/{publicId}/photo` | Employee read/update permissions |
-| Department | GET / PUT / DELETE | `/api/departments/public/{publicId}` | Existing department permissions |
-| User | GET / PUT / DELETE | `/api/users/public/{publicId}` | Existing user read/manage permissions |
+| Employee | PUT | `/api/employees/public/{publicId}` | `employee.update`; same validation and service operation as numeric route |
+| Employee | DELETE | `/api/employees/public/{publicId}` | `employee.delete` |
+| Employee photo | GET | `/api/employees/public/{publicId}/photo` | `employee.read`; photo identity is the employee UUID |
+| Employee photo | POST | `/api/employees/public/{publicId}/photo` | `employee.update`; multipart upload |
+| Department | GET / PUT / DELETE | `/api/departments/public/{publicId}` | Existing department read/update/delete permissions |
+| User | GET | `/api/users/public/{publicId}` | `user.read` |
+| User | PUT / DELETE | `/api/users/public/{publicId}` | `user.manage` |
 | User | POST | `/api/users/public/{publicId}/enable`, `/disable` | `user.manage` |
-| Announcement | GET / PUT / DELETE | `/api/announcements/public/{publicId}` | Read/manage permissions; employee visibility dates remain enforced |
-| Payslip | GET | `/api/payslips/public/{payrollPublicId}` | `payroll.read`; staff payslip download |
-| Self-service payslip | GET | `/api/me/payroll/public/{payrollPublicId}/payslip` | `payroll.self.read`; verifies ownership against authenticated employee |
-| Self-service leave | POST | `/api/me/leave/public/{publicId}/cancel` | `leave.self.cancel`; verifies ownership and pending status |
-
-
-| Domain | Method | Route | Permission / behavior |
-|---|---|---|---|
 | Attendance | GET | `/api/attendance/public/{publicId}` | Existing attendance read authorization |
-| Attendance | GET | `/api/attendance/employee/public/{employeePublicId}` | `attendance.read`; paginated employee attendance |
+| Attendance | GET | `/api/attendance/employee/public/{employeePublicId}` | `attendance.read`; paginated employee history |
 | Leave | GET | `/api/leaves/public/{publicId}` | Existing leave read authorization |
-| Leave | GET | `/api/leaves/employee/public/{employeePublicId}` | `leave.read`; paginated employee leave history |
-| Leave | PUT | `/api/leaves/public/{publicId}/approve` | Existing approval authorization and pending-state rule |
-| Leave | PUT | `/api/leaves/public/{publicId}/reject` | Existing rejection authorization and pending-state rule |
-| Leave | PUT | `/api/leaves/public/{publicId}/cancel` | Existing staff cancellation authorization and status rule |
-| Payroll | GET | `/api/payroll/public/{publicId}` | Existing payroll read authorization |
-| Payroll | GET | `/api/payroll/employee/public/{employeePublicId}` | `payroll.read`; paginated employee payroll history |
-| Payroll | PUT | `/api/payroll/public/{publicId}` | Existing payroll update authorization |
-| Payroll | DELETE | `/api/payroll/public/{publicId}` | Existing payroll delete authorization |
-| Performance | GET | `/api/performance/public/{publicId}` | `performance.read` |
-| Performance | GET | `/api/performance/employee/public/{employeePublicId}` | `performance.read`; paginated employee reviews |
-| Performance | PUT | `/api/performance/public/{publicId}` | `performance.update` |
-| Performance | DELETE | `/api/performance/public/{publicId}` | `performance.delete` |
+| Leave | GET | `/api/leaves/employee/public/{employeePublicId}` | `leave.read`; paginated employee history |
+| Leave | PUT | `/api/leaves/public/{publicId}/approve`, `/reject`, `/cancel` | Existing leave approval/rejection/cancellation authorization and state rules |
+| Payroll | GET / PUT / DELETE | `/api/payroll/public/{publicId}` | Existing payroll read/update/delete authorization |
+| Payroll | GET | `/api/payroll/employee/public/{employeePublicId}` | `payroll.read`; paginated employee history |
+| Staff payslip | GET | `/api/payslips/public/{payrollPublicId}` | `payroll.read` |
+| Self-service payslip | GET | `/api/me/payroll/public/{payrollPublicId}/payslip` | `payroll.self.read`; verifies ownership against the authenticated employee |
+| Performance review | GET / PUT / DELETE | `/api/performance/public/{publicId}` | Existing performance read/update/delete authorization |
+| Performance review | GET | `/api/performance/employee/public/{employeePublicId}` | `performance.read`; paginated employee history |
+| Announcement | GET / PUT / DELETE | `/api/announcements/public/{publicId}` | `announcement.read` / `announcement.manage`; publication and expiry visibility rules remain enforced |
+| Staff notification | POST | `/api/notifications/public/{publicId}/read` | `notification.manage` |
+| Self-service notification | POST | `/api/me/notifications/public/{publicId}/read` | `notification.self.manage`; verifies the notification belongs to the authenticated employee |
+| Self-service leave | POST | `/api/me/leave/public/{publicId}/cancel` | `leave.self.cancel`; verifies ownership and pending status |
+| Access bundle | GET / PUT / DELETE | `/api/access/bundles/by-public-id/{publicId}` | `access.read` for GET; `access.manage` for mutations |
+| Access role | GET / PUT / DELETE | `/api/access/roles/by-public-id/{publicId}` | `access.read` for GET; `access.manage` for mutations |
+| User access assignments | GET / PUT | `/api/access/users/{userPublicId}/roles` | `access.read` for GET; `access.manage` for assignment; request supports `rolePublicIds` |
 
-Malformed UUID path values are rejected by Spring MVC as a bad request; unknown valid UUIDs use the existing resource-not-found response handler. Self-service UUID operations derive the employee identity from the authenticated principal and do not accept a client-supplied employee ID.
+Collection routes such as `/api/employees`, `/api/notifications`, and self-service `/api/me/**` list routes remain collection- or actor-scoped and do not need artificial UUID path segments.
 
-## Employee references in request payloads
+## Employee and access references in request payloads
 
 Attendance, leave, payroll and performance request payloads accept either:
 
 - `employeePublicId`: the stable public UUID; or
 - `employeeId`: the legacy numeric identifier.
 
-Exactly one identifier must be supplied. Supplying both or neither is rejected with a bad-request response. Numeric request payloads remain compatible with existing clients.
+Exactly one employee identifier must be supplied. Supplying both or neither is rejected with a bad-request response.
 
-Example:
+Employee create/update accepts exactly one of `departmentPublicId` or legacy `departmentId`. User create/update accepts exactly one of `employeePublicId` or legacy `employeeId`.
+
+Access-role create/update accepts `bundlePublicIds` as the stable references to access bundles. The compatibility `bundleIds` field remains supported. Custom-role assignment accepts `rolePublicIds`; compatibility `roleIds` remains supported. When both forms are supplied, the service resolves both sets and rejects missing or duplicate references.
+
+Example leave request:
 
 ```json
 {
@@ -58,13 +62,6 @@ Example:
   "reason": "Annual leave"
 }
 ```
-
-Employee and user administration requests also support stable references:
-
-- Employee create/update accepts exactly one of `departmentPublicId` or legacy `departmentId`.
-- User create/update accepts exactly one of `employeePublicId` or legacy `employeeId`.
-- Performance review updates resolve the employee using the same exclusive `employeePublicId` / `employeeId` contract as creation.
-- Existing numeric request fields remain supported; sending both identifiers or neither is rejected rather than silently preferring one.
 
 Example employee request:
 
@@ -80,30 +77,44 @@ Example employee request:
 }
 ```
 
-Example user request:
+Example access-role request:
 
 ```json
 {
-  "employeePublicId": "6f5f6a1c-5d6a-4c25-9db0-6dbbfa9d2a2c",
-  "username": "amina.otieno",
-  "password": "use-a-strong-secret",
-  "role": "ROLE_EMPLOYEE"
+  "code": "CUSTOM_STAFF",
+  "name": "Custom staff",
+  "description": "Read employee and leave data",
+  "bundlePublicIds": [
+    "6f5f6a1c-5d6a-4c25-9db0-6dbbfa9d2a2c"
+  ]
 }
 ```
 
-The leave workflow uses a pessimistic employee-row lock for both numeric and UUID lookups, preserving the existing concurrent date-overlap protection.
+Example custom-role assignment:
+
+```json
+{
+  "rolePublicIds": [
+    "6f5f6a1c-5d6a-4c25-9db0-6dbbfa9d2a2c"
+  ]
+}
+```
+
+Self-service routes derive the employee identity from the authenticated principal. They must not accept a client-supplied employee ID as proof of ownership.
 
 ## Compatibility and security
 
-- Existing numeric routes, request fields and internal BIGINT primary/foreign keys are unchanged.
-- UUID lookups use the unique `public_id` database column.
-- Mutating UUID routes delegate to the same service operations as numeric routes, preserving validation, state transitions, notifications, logging and permission checks.
-- Public UUIDs are identifiers only; they must never be treated as authentication tokens or authorization grants.
-- Employee-scoped list routes use the employee's public UUID and are paginated with `page` and `size` query parameters (defaults: 0 and 10).
-- Complete gateway/frontend caller migration remains follow-up work.
+- Existing BIGINT primary keys and foreign keys remain internal persistence identifiers; this migration does not replace them.
+- Existing numeric routes and request fields remain available during the compatibility period.
+- UUID lookups use unique `public_id` columns and delegate to the same service operations as their numeric counterparts.
+- Public UUIDs are identifiers only. Authorization, ownership, state transitions, audit logging and validation remain server-side.
+- Malformed UUID path values are rejected as bad requests; unknown valid UUIDs use the resource-not-found response handler.
+- Employee-scoped collection routes remain paginated and derive their actor from the authenticated principal where applicable.
 
-Employee, department and user UUID routes are documented in the main API README.
+## Deployment compatibility
+
+The connected Render account currently deploys the frontend from `Develop` and the backend from `master`. The deployed backend `master` revision does not yet expose the full UUID and permission contract documented here. The frontend caller migration is tracked in [ems_frontend PR #127](https://github.com/robinmwaniki/ems_frontend/pull/127), which passes CI but is intentionally not merged until backend release compatibility and deployment order are approved. Do not promote this contract based on backend `develop` tests alone.
 
 ## Full resource inventory
 
-See [API_PUBLIC_UUID_INVENTORY.md](API_PUBLIC_UUID_INVENTORY.md) for the controller/entity audit, resources that still expose numeric identifiers, and the remaining migration and test work.
+See [API_PUBLIC_UUID_INVENTORY.md](API_PUBLIC_UUID_INVENTORY.md) for the entity audit, persistence identifiers, resources that still expose numeric identifiers, and remaining migration and test work.
