@@ -1,4 +1,4 @@
-package com.ems.integration.security;
+package com.ems.employee.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.department.repository.DepartmentRepository;
