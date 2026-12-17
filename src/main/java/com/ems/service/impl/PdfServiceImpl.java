@@ -32,6 +32,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -49,6 +50,13 @@ public class PdfServiceImpl implements PdfService {
 
     @Value("${ems.company.name:Data Integrated}")
     private String companyName;
+
+    @Override
+    public byte[] generatePayslip(UUID payrollPublicId) {
+        Payroll payroll = payrollRepository.findByPublicId(payrollPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
+        return generatePayslip(payroll.getId());
+    }
 
     @Override
     public byte[] generatePayslip(UUID payrollPublicId) {
