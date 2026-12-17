@@ -253,7 +253,7 @@ public class MeController {
             @PathVariable UUID payrollPublicId) {
         Long employeeId = currentEmployeeId(authentication);
         PayrollResponse payroll = payrollService.getEmployeePayroll(employeeId, payrollPublicId);
-        byte[] pdf = pdfService.generateEmployeePayslip(authentication.getName(), payroll.getId());
+        byte[] pdf = pdfService.generateEmployeePayslip(payroll.getId());
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
         headers.setContentDisposition(ContentDisposition.attachment()
@@ -273,7 +273,7 @@ public class MeController {
         // when the record is absent or belongs to another employee.
         payrollService.getEmployeePayroll(employeeId, payrollId);
 
-        byte[] pdf = pdfService.generateEmployeePayslip(authentication.getName(), payrollId);
+        byte[] pdf = pdfService.generateEmployeePayslip(payrollId);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
         headers.setContentDisposition(
