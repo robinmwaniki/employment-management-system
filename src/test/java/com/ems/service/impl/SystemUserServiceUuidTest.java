@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +33,63 @@ class SystemUserServiceUuidTest {
     @Mock private AccessRoleAssignmentService accessRoleAssignmentService;
 
     @InjectMocks private SystemUserServiceImpl service;
+
+    @Test
+    void cannotDisableTheLastEnabledAdministrator() {
+        User administrator = User.builder()
+                .id(9L)
+                .username("only-admin")
+                .role(Role.ROLE_ADMIN)
+                .enabled(true)
+                .build();
+        when(userRepository.findById(9L)).thenReturn(Optional.of(administrator));
+        when(userRepository.lockEnabledAdministrators(Role.ROLE_ADMIN))
+                .thenReturn(List.of(administrator));
+
+        assertThrows(IllegalStateException.class, () -> service.disableUser(9L));
+
+        verify(userRepository, never()).save(administrator);
+    }
+
+    @Test
+    void cannotDeleteTheLastEnabledAdministrator() {
+        User administrator = User.builder()
+                .id(9L)
+                .username("only-admin")
+                .role(Role.ROLE_ADMIN)
+                .enabled(true)
+                .build();
+        when(userRepository.findById(9L)).thenReturn(Optional.of(administrator));
+        when(userRepository.lockEnabledAdministrators(Role.ROLE_ADMIN))
+                .thenReturn(List.of(administrator));
+
+        assertThrows(IllegalStateException.class, () -> service.deleteUser(9L));
+
+        verify(userRepository, never()).delete(administrator);
+    }
+
+    @Test
+    void cannotDemoteTheLastEnabledAdministrator() {
+        User administrator = User.builder()
+                .id(9L)
+                .username("only-admin")
+                .role(Role.ROLE_ADMIN)
+                .enabled(true)
+                .build();
+        Employee employee = Employee.builder().id(22L).build();
+        UserRequest request = new UserRequest();
+        request.setEmployeeId(22L);
+        request.setUsername("only-admin");
+        request.setRole(Role.ROLE_HR_MANAGER);
+        when(userRepository.findById(9L)).thenReturn(Optional.of(administrator));
+        when(employeeRepository.findById(22L)).thenReturn(Optional.of(employee));
+        when(userRepository.lockEnabledAdministrators(Role.ROLE_ADMIN))
+                .thenReturn(List.of(administrator));
+
+        assertThrows(IllegalStateException.class, () -> service.updateUser(9L, request));
+
+        verify(userRepository, never()).save(administrator);
+    }
 
     @Test
     void updateUserResolvesEmployeeByPublicUuid() {
