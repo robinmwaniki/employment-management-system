@@ -56,7 +56,7 @@ The employee bundle includes explicit permissions for read-only department looku
 ## Remaining work for issue #151
 
 1. Complete the full route-by-route authorization inventory and add positive and negative tests for every controller method, including legacy numeric-ID aliases.
-2. Add last-administrator protection and verify account disable/delete/role-change flows cannot strand the installation without an administrator.
+2. Extend last-administrator protection with PostgreSQL concurrency/integration coverage; service safeguards already reject disable/delete/demotion of the final enabled administrator using pessimistic row locking.
 3. Verify audit events are durable and complete for every access-role, bundle, permission and user-assignment mutation, including actor, target, timestamp and before/after state.
 4. Complete permission-aware React navigation and action controls; these remain presentation aids, never the security boundary.
 5. Verify access revocation, account disablement, self-elevation prevention and ownership behavior with bearer-token PostgreSQL integration tests.
@@ -68,6 +68,7 @@ The employee bundle includes explicit permissions for read-only department looku
 - Authorized bundle can perform the operation; authenticated user without the grant receives 403; unauthenticated user receives 401.
 - Employee cannot access another employee's record by changing a numeric ID or public UUID.
 - Permission and bundle revocation deny the next request.
+- Removing the final enabled administrator is rejected with HTTP 409 Conflict; account disable/delete/demotion paths are covered by service regression tests and database row locking.
 - Users cannot grant themselves permissions or alter their own access assignments.
 - Built-in role/bundle assignments survive fresh-database and legacy-schema migrations.
 - Tests use isolated PostgreSQL Testcontainers data and never connect to production resources.

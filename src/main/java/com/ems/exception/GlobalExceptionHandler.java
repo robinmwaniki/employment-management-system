@@ -47,6 +47,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
+    @ExceptionHandler(BusinessConflictException.class)
+    public ResponseEntity<ApiError> handleBusinessConflict(
+            BusinessConflictException ex) {
+
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiError> handleDuplicate(
             DuplicateResourceException ex) {
