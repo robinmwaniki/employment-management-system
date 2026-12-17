@@ -28,6 +28,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -110,6 +111,16 @@ class AttendancePermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @WithMockUser(authorities = "attendance.read")
+    void publicUuidLookupRejectsMalformedAndUnknownAttendanceIdentifiers() throws Exception {
+        mockMvc.perform(get("/api/attendance/public/not-a-uuid"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/attendance/public/" + UUID.randomUUID()))
+                .andExpect(status().isNotFound());
+    }
+
     private Attendance createAttendance() {
         String unique = suffix();
         Department department = departmentRepository.saveAndFlush(Department.builder()
@@ -135,13 +146,13 @@ class AttendancePermissionAuthorizationIntegrationTest {
 
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
         AccessRole role = new AccessRole();
-        role.setCode("TEST_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
+        role.setCode("TEST_ROLE_" + UUID.randomUUID().toString().replace("-", ""));
         role.setName("Integration test access role");
         role.setDescription("Temporary role created inside a rolled-back test transaction.");
         role.setBuiltIn(false);
 
         AccessBundle bundle = new AccessBundle();
-        bundle.setCode("TEST_BUNDLE_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
+        bundle.setCode("TEST_BUNDLE_" + UUID.randomUUID().toString().replace("-", ""));
         bundle.setName("Integration test access bundle");
         bundle.setDescription("Temporary bundle created inside a rolled-back test transaction.");
         bundle.setBuiltIn(false);
