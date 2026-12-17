@@ -61,14 +61,14 @@ class AccessAdministrationAuditAtomicityIntegrationTest {
                                 new SimpleGrantedAuthority("access.manage"))));
         try {
             doThrow(new IllegalStateException("Audit persistence unavailable"))
-                .when(systemLogService)
-                .saveSecurityAuditLog(any(), any(), eq("CREATE ACCESS BUNDLE"), anyString());
+                    .when(systemLogService)
+                    .saveSecurityAuditLog(any(), any(), eq("CREATE ACCESS BUNDLE"), anyString());
 
-        assertThrows(IllegalStateException.class,
-                () -> accessAdministrationService.createBundle(request));
+            assertThrows(IllegalStateException.class,
+                    () -> accessAdministrationService.createBundle(request));
 
-        // The service method owns the transaction. This assertion runs after
-        // its proxy has rolled the transaction back.
+            // The service method owns the transaction. This assertion runs after
+            // its proxy has rolled the transaction back.
             assertThat(accessBundleRepository.existsByCode(bundleCode)).isFalse();
         } finally {
             SecurityContextHolder.clearContext();
