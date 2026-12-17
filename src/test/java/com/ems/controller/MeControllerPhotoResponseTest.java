@@ -61,7 +61,7 @@ class MeControllerPhotoResponseTest {
 
     @Test
     void missingPhotoReturnsNotFoundForAuthenticatedEmployee() {
-        Authentication authentication = authenticationFor("employee.user");
+        Authentication authentication = mock(Authentication.class);
         when(photoService.findOwnPhoto()).thenReturn(Optional.empty());
 
         var response = meController.photo(authentication);
