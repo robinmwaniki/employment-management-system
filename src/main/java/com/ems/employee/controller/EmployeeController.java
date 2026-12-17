@@ -20,13 +20,15 @@ import java.util.UUID;
 @RequestMapping("/api/employees")
 @RequiredArgsConstructor
 public class EmployeeController {
+
     private final EmployeeService employeeService;
     private final PhotoService photoService;
 
     @PreAuthorize("hasAuthority('employee.create')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EmployeeResponse createEmployee(@Valid @RequestBody EmployeeRequest request) {
+    public EmployeeResponse createEmployee(
+            @Valid @RequestBody EmployeeRequest request) {
         return employeeService.createEmployee(request);
     }
 
@@ -61,14 +63,17 @@ public class EmployeeController {
 
     @PreAuthorize("hasAuthority('employee.update')")
     @PutMapping("/{id}")
-    public EmployeeResponse updateEmployee(@PathVariable Long id, @Valid @RequestBody EmployeeRequest request) {
+    public EmployeeResponse updateEmployee(
+            @PathVariable Long id,
+            @Valid @RequestBody EmployeeRequest request) {
         return employeeService.updateEmployee(id, request);
     }
 
     @PreAuthorize("hasAuthority('employee.update')")
     @PutMapping("/public/{publicId}")
     public EmployeeResponse updateEmployeeByPublicId(
-            @PathVariable UUID publicId, @Valid @RequestBody EmployeeRequest request) {
+            @PathVariable UUID publicId,
+            @Valid @RequestBody EmployeeRequest request) {
         return employeeService.updateEmployee(publicId, request);
     }
 
@@ -88,7 +93,9 @@ public class EmployeeController {
 
     @PreAuthorize("hasAuthority('employee.update')")
     @PostMapping(value = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String uploadEmployeePhoto(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+    public String uploadEmployeePhoto(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
         photoService.storePhoto(id, file);
         return "Profile photo uploaded successfully.";
     }
@@ -96,15 +103,19 @@ public class EmployeeController {
     @PreAuthorize("hasAuthority('employee.read')")
     @GetMapping("/{id}/photo")
     public ResponseEntity<byte[]> getEmployeePhoto(@PathVariable Long id) {
-        var photo = photoService.findPhoto(id).orElseThrow(() ->
-                new ResourceNotFoundException("Employee does not have a profile photo."));
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.contentType())).body(photo.data());
+        var photo = photoService.findPhoto(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee does not have a profile photo."));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(photo.contentType()))
+                .body(photo.data());
     }
 
     @PreAuthorize("hasAuthority('employee.update')")
     @PostMapping(value = "/public/{publicId}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String uploadEmployeePhotoByPublicId(
-            @PathVariable UUID publicId, @RequestParam("file") MultipartFile file) {
+            @PathVariable UUID publicId,
+            @RequestParam("file") MultipartFile file) {
         photoService.storePhoto(publicId, file);
         return "Profile photo uploaded successfully.";
     }
@@ -112,8 +123,11 @@ public class EmployeeController {
     @PreAuthorize("hasAuthority('employee.read')")
     @GetMapping("/public/{publicId}/photo")
     public ResponseEntity<byte[]> getEmployeePhotoByPublicId(@PathVariable UUID publicId) {
-        var photo = photoService.findPhoto(publicId).orElseThrow(() ->
-                new ResourceNotFoundException("Employee does not have a profile photo."));
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.contentType())).body(photo.data());
+        var photo = photoService.findPhoto(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee does not have a profile photo."));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(photo.contentType()))
+                .body(photo.data());
     }
 }
