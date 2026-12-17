@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
@@ -28,6 +29,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final SystemLogService systemLogService;
 
     @Override
+    @PreAuthorize("hasAuthority('employee.create')")
     public EmployeeResponse createEmployee(EmployeeRequest request) {
         if (employeeRepository.existsByEmail(request.getEmail())) throw new IllegalArgumentException("Email already exists.");
         if (employeeRepository.existsByPhoneNumber(request.getPhoneNumber())) throw new IllegalArgumentException("Phone number already exists.");
@@ -46,11 +48,13 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public Page<EmployeeResponse> getAllEmployees(int page, int size) {
         return employeeRepository.findAll(PageRequest.of(page, size)).map(EmployeeMapper::toResponse);
     }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public Page<EmployeeResponse> searchEmployees(String keyword, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return employeeRepository.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
@@ -58,9 +62,11 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('employee.read', 'employee.self.read')")
     public EmployeeResponse getEmployeeById(Long id) { return EmployeeMapper.toResponse(findEmployee(id)); }
 
     @Override @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public EmployeeResponse getEmployeeByPublicId(UUID publicId) {
         Employee employee = employeeRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
@@ -68,6 +74,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('employee.update')")
     public EmployeeResponse updateEmployee(UUID publicId, EmployeeRequest request) {
         Long internalId = employeeRepository.findByPublicId(publicId)
                 .map(Employee::getId)
@@ -76,6 +83,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('employee.update')")
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = findEmployee(id);
         Department department = resolveDepartment(request.getDepartmentId(), request.getDepartmentPublicId());
@@ -98,6 +106,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     /** Self-service edits cannot change salary, department, hire date or statutory identifiers. */
     @Override
+    @PreAuthorize("hasAuthority('employee.self.update')")
     public EmployeeResponse updateOwnProfile(Long employeeId, ProfileUpdateRequest request) {
         Employee employee = findEmployee(employeeId);
         requireUniqueContact(employeeId, request.getEmail(), request.getPhoneNumber());
@@ -110,6 +119,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('employee.delete')")
     public void deleteEmployee(UUID publicId) {
         Long internalId = employeeRepository.findByPublicId(publicId)
                 .map(Employee::getId)
@@ -118,6 +128,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('employee.delete')")
     public void deleteEmployee(Long id) {
         Employee employee = findEmployee(id);
         systemLogService.saveLog("HR Admin", "ADMIN", "DELETE EMPLOYEE",
