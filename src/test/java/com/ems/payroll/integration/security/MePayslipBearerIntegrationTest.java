@@ -95,7 +95,7 @@ class MePayslipBearerIntegrationTest {
         createEmployeeUser(other, "payslip-other@example.test");
         Payroll ownPayroll = createPayroll(owner);
         Payroll otherPayroll = createPayroll(other);
-        when(pdfService.generatePayslip(ownPayroll.getId())).thenReturn(PDF_BYTES);
+        when(pdfService.generateEmployeePayslip(ownPayroll.getId())).thenReturn(PDF_BYTES);
 
         mockMvc.perform(get("/api/me/payroll/{payrollId}/payslip", ownPayroll.getId())
                         .header(HttpHeaders.AUTHORIZATION,
@@ -106,7 +106,7 @@ class MePayslipBearerIntegrationTest {
                         "attachment; filename=\"Payslip-" + ownPayroll.getId() + ".pdf\""))
                 .andExpect(content().bytes(PDF_BYTES));
 
-        verify(pdfService).generatePayslip(ownPayroll.getId());
+        verify(pdfService).generateEmployeePayslip(ownPayroll.getId());
         clearInvocations(pdfService);
 
         mockMvc.perform(get("/api/me/payroll/public/{payrollPublicId}/payslip", ownPayroll.getPublicId())
@@ -118,7 +118,7 @@ class MePayslipBearerIntegrationTest {
                         "attachment; filename=\"Payslip-" + ownPayroll.getPublicId() + ".pdf\""))
                 .andExpect(content().bytes(PDF_BYTES));
 
-        verify(pdfService).generatePayslip(ownPayroll.getId());
+        verify(pdfService).generateEmployeePayslip(ownPayroll.getId());
         clearInvocations(pdfService);
 
         mockMvc.perform(get("/api/me/payroll/public/{payrollPublicId}/payslip", otherPayroll.getPublicId())
