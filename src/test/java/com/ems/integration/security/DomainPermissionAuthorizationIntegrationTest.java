@@ -232,6 +232,16 @@ class DomainPermissionAuthorizationIntegrationTest {
     @Transactional
     void accessReadPermissionAllowsCatalogReadsButCannotMutateAccessConfiguration()
             throws Exception {
+        mockMvc.perform(get("/api/access/permissions"))
+                .andExpect(status().isUnauthorized());
+
+        User employeeWithoutAccessRead = createEmployeeUser(
+                "access-catalog-denied@example.test", Set.of());
+        mockMvc.perform(get("/api/access/permissions")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenFor(employeeWithoutAccessRead.getUsername())))
+                .andExpect(status().isForbidden());
+
         User employee = createEmployeeUser("access-read-only@example.test",
                 Set.of("access.read"));
         String token = tokenFor(employee.getUsername());
