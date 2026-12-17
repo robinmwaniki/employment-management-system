@@ -1,5 +1,6 @@
-package com.ems;
+package com.ems.announcement.integration.security;
 
+import com.ems.TestcontainersConfiguration;
 import com.ems.entity.Announcement;
 import com.ems.entity.Department;
 import com.ems.entity.Employee;
