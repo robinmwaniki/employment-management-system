@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,6 +39,23 @@ public class GlobalExceptionHandler {
             NoResourceFoundException ex) {
 
         return build(HttpStatus.NOT_FOUND, "Resource not found.");
+    }
+
+
+    /**
+     * Preserve explicit HTTP statuses raised by controllers, including demo-only
+     * endpoints and validation paths outside the standard MVC exception types.
+     */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleResponseStatus(
+            ResponseStatusException ex) {
+
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String message = ex.getReason();
+
+        return build(status, message == null || message.isBlank()
+                ? status.getReasonPhrase()
+                : message);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
