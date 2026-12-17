@@ -42,7 +42,9 @@ class SystemLogSecurityAuditTest {
                 UsernamePasswordAuthenticationToken.authenticated(
                         "security-admin@example.test",
                         "not-used",
-                        List.of(new SimpleGrantedAuthority("access.manage"))));
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_ADMIN"),
+                                new SimpleGrantedAuthority("access.manage"))));
 
         systemLogService.saveSecurityAuditLog(
                 "spoofed-actor",
@@ -55,7 +57,7 @@ class SystemLogSecurityAuditTest {
 
         SystemLog saved = captor.getValue();
         assertEquals("security-admin@example.test", saved.getUsername());
-        assertEquals("access.manage", saved.getRole());
+        assertEquals("ADMIN", saved.getRole());
         assertEquals("UPDATE ACCESS ROLE", saved.getAction());
         org.junit.jupiter.api.Assertions.assertTrue(
                 saved.getDescription().contains("bundles before=[HR_READ]"));
