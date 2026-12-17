@@ -48,6 +48,21 @@ The following previously tracked backend issues are closed and must not be descr
 | #279 | User directory and account lifecycle numeric/public-UUID route matrix |
 | #281 | Staff attendance check-in numeric/public-UUID request authorization |
 
+| #284 | Attendance permission tests and authorization coverage | Merged |
+| #285 | Access-administration service security | Merged |
+| #289 | Department service-level permission enforcement | Merged |
+| #290 | Attendance authorization test package alignment | Merged |
+| #291 | Malformed and unknown user public UUID validation | Merged |
+| #293 | Employee and attendance service-level authorization | Merged |
+| #294 | Malformed and unknown attendance public UUID validation | Merged |
+| #296 | Announcement service-level authorization | Merged |
+| #300 | README package tree reconciled with the actual hybrid source layout | Merged |
+| #302 | Malformed leave public UUID validation | Merged |
+| #307 | Malformed access-bundle and access-role public UUID validation | Open; Code Test passed, merge action not yet completed |
+| #308 | Public UUID lookup validation for user, announcement, payroll and notification routes | Open; Code Test rerunning after notification cases were added |
+| #309 | Payroll service-level authorization | Open; Code Test running |
+| #310 | Leave service-level authorization | Open; refreshed on current develop and awaiting CI |
+
 The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
 
 ## Frontend delivery record
