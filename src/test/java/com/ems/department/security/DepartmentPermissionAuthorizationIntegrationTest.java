@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -96,6 +97,16 @@ class DepartmentPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/departments/public/" + department.getPublicId()))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(authorities = "department.read")
+    void publicUuidLookupRejectsMalformedAndUnknownIdentifiers() throws Exception {
+        mockMvc.perform(get("/api/departments/public/not-a-uuid"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/departments/public/" + UUID.randomUUID()))
+                .andExpect(status().isNotFound());
     }
 
     @Test
