@@ -100,10 +100,14 @@ class AccessAdministrationPermissionAuthorizationIntegrationTest {
                   "permissionCodes": ["employee.read"]
                 }
                 """.formatted(suffix);
-        Long existingBundleId = accessBundleRepository.findAll().stream()
-                .findFirst()
-                .orElseThrow()
-                .getId();
+        AccessBundle roleBundleFixture = new AccessBundle();
+        roleBundleFixture.setCode("ACCESS_ROLE_FIXTURE_BUNDLE_" + suffix);
+        roleBundleFixture.setName("Access role route test bundle");
+        roleBundleFixture.setDescription("Custom bundle assigned to the synthetic role fixture.");
+        roleBundleFixture.setBuiltIn(false);
+        roleBundleFixture.setPermissions(Set.of(
+                permissionRepository.findById("employee.read").orElseThrow()));
+        Long existingBundleId = accessBundleRepository.saveAndFlush(roleBundleFixture).getId();
         String roleBody = """
                 {
                   "code": "ACCESS_TEST_ROLE_%s",
