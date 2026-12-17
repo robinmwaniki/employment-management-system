@@ -5,6 +5,8 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.PayrollRepository;
 import com.ems.repository.UserRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.PdfService;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
@@ -63,10 +65,10 @@ public class PdfServiceImpl implements PdfService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.self.read')")
-    public byte[] generateEmployeePayslip(String username, Long payrollId) {
+    public byte[] generateEmployeePayslip(Long payrollId) {
         Payroll payroll = payrollRepository.findById(payrollId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
-        Long employeeId = resolveEmployeeId(username);
+        Long employeeId = resolveEmployeeId();
         if (!payroll.getEmployee().getId().equals(employeeId)) {
             throw new ResourceNotFoundException("Payroll does not belong to this employee.");
         }
@@ -75,7 +77,7 @@ public class PdfServiceImpl implements PdfService {
 
     @Override
     @PreAuthorize("hasAuthority('payroll.self.read')")
-    public byte[] generateEmployeePayslip(String username, UUID payrollPublicId) {
+    public byte[] generateEmployeePayslip(UUID payrollPublicId) {
         Payroll payroll = payrollRepository.findByPublicId(payrollPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
         Long employeeId = resolveEmployeeId(username);
@@ -93,7 +95,9 @@ public class PdfServiceImpl implements PdfService {
         return generatePayslipDocument(payroll);
     }
 
-    private Long resolveEmployeeId(String username) {
+    private Long resolveEmployeeId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
         return userRepository.findByUsername(username)
                 .map(com.ems.entity.User::getEmployee)
                 .map(com.ems.entity.Employee::getId)
