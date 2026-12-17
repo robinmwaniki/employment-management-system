@@ -9,6 +9,7 @@ import com.ems.exception.DuplicateResourceException;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final SystemLogService systemLogService;
 
     @Override
+    @PreAuthorize("hasAuthority('department.create')")
     public DepartmentResponse createDepartment(DepartmentRequest request) {
         if (departmentRepository.existsByName(request.getName())) {
             throw new DuplicateResourceException("Department name already exists.");
@@ -39,11 +41,13 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.read')")
     public List<DepartmentResponse> getAllDepartments() {
         return departmentRepository.findAll().stream().map(DepartmentMapper::toResponse).toList();
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.read')")
     public DepartmentResponse getDepartmentByPublicId(UUID publicId) {
         Department department = departmentRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found."));
@@ -51,6 +55,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.read')")
     public DepartmentResponse getDepartmentById(Long id) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
@@ -58,6 +63,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.update')")
     public DepartmentResponse updateDepartment(UUID publicId, DepartmentRequest request) {
         Long internalId = departmentRepository.findByPublicId(publicId)
                 .map(Department::getId)
@@ -66,6 +72,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.update')")
     public DepartmentResponse updateDepartment(Long id, DepartmentRequest request) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
@@ -78,6 +85,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.delete')")
     public void deleteDepartment(UUID publicId) {
         Long internalId = departmentRepository.findByPublicId(publicId)
                 .map(Department::getId)
@@ -86,6 +94,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('department.delete')")
     public void deleteDepartment(Long id) {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found with id: " + id));
