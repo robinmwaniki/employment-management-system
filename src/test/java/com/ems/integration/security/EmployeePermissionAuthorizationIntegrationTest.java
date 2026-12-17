@@ -26,10 +26,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -129,6 +131,73 @@ class EmployeePermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/employees/public/" + protectedEmployee.getPublicId()))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Transactional
+    void employeeUpdatePermissionProtectsNumericAndPublicUuidRoutes() throws Exception {
+        Employee numericEmployee = createEmployee("update-numeric");
+        Employee publicEmployee = createEmployee("update-public");
+
+        User manager = createEmployeeUser("employee-update-alias-manager@example.test",
+                Set.of("employee.update"));
+        String managerToken = bearer(tokenFor(manager.getUsername()));
+        String numericPayload = employeeUpdatePayload(numericEmployee, "Updated Numeric");
+        String publicPayload = employeeUpdatePayload(publicEmployee, "Updated Public");
+
+        mockMvc.perform(put("/api/employees/" + numericEmployee.getId())
+                        .header(HttpHeaders.AUTHORIZATION, managerToken)
+                        .contentType("application/json")
+                        .content(numericPayload))
+                .andDo(print())
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/employees/public/" + publicEmployee.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, managerToken)
+                        .contentType("application/json")
+                        .content(publicPayload))
+                .andExpect(status().isOk());
+
+        User reader = createEmployeeUser("employee-update-alias-reader@example.test",
+                Set.of("employee.read"));
+        String readerToken = bearer(tokenFor(reader.getUsername()));
+        mockMvc.perform(put("/api/employees/" + numericEmployee.getId())
+                        .header(HttpHeaders.AUTHORIZATION, readerToken)
+                        .contentType("application/json")
+                        .content(numericPayload))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/employees/public/" + publicEmployee.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, readerToken)
+                        .contentType("application/json")
+                        .content(publicPayload))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/employees/" + numericEmployee.getId())
+                        .contentType("application/json")
+                        .content(numericPayload))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(put("/api/employees/public/" + publicEmployee.getPublicId())
+                        .contentType("application/json")
+                        .content(publicPayload))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String employeeUpdatePayload(Employee employee, String firstName) {
+        return """
+                {
+                  "firstName": "%s",
+                  "lastName": "Updated",
+                  "email": "%s",
+                  "phoneNumber": "+2547%s",
+                  "salary": 30000.00,
+                  "hireDate": "2025-01-01",
+                  "departmentId": %d
+                }
+                """.formatted(firstName, "updated-" + UUID.randomUUID() + "@example.test",
+                String.format("%08d", Math.floorMod(employee.getId(), 100_000_000L)),
+                employee.getDepartment().getId());
     }
 
     private Employee createEmployee(String suffix) {
