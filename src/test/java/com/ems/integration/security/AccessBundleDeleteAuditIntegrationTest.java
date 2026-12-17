@@ -46,7 +46,8 @@ class AccessBundleDeleteAuditIntegrationTest {
                 UsernamePasswordAuthenticationToken.authenticated(
                         "audit-bundle-admin",
                         "not-used",
-                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"),
+                        new SimpleGrantedAuthority("access.manage"))));
 
         String suffix = UUID.randomUUID().toString().replace("-", "");
         String bundleCode = "BUNDLE_DELETE_AUDIT_" + suffix;
