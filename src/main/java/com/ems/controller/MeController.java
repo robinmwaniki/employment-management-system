@@ -180,6 +180,19 @@ public class MeController {
         return leaveService.cancelOwnLeave(id, currentEmployeeId(authentication));
     }
 
+    /**
+     * UUID-addressed equivalent of the legacy self-service cancellation route.
+     * Ownership is still derived exclusively from the authenticated principal.
+     */
+    @PreAuthorize("hasAuthority('leave.self.cancel')")
+    @PostMapping("/leave/public/{publicId}/cancel")
+    public LeaveResponse cancelLeaveByPublicId(
+            Authentication authentication,
+            @PathVariable UUID publicId) {
+
+        return leaveService.cancelOwnLeave(publicId, currentEmployeeId(authentication));
+    }
+
     // ----- Attendance -----
 
     @PreAuthorize("hasAuthority('attendance.self.read')")
