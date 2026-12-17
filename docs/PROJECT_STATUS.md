@@ -60,7 +60,7 @@ The following previously tracked backend issues are closed and must not be descr
 | #302 | Malformed leave public UUID validation | Merged |
 | #307 | Malformed access-bundle and access-role public UUID validation | Merged; Code Test passed |
 | #308 | Public UUID lookup validation for user, announcement, payroll and notification routes, including malformed notification UUIDs | Merged; Code Test passed |
-| #309 | Payroll service-level authorization | Open; Code Test running |
+| #309 | Payroll service-level authorization | Merged; Code Test passed |
 | #310 | Leave service-level authorization | Open; refreshed on current develop and awaiting CI |
 | #312 | Notification service-level authorization for staff and employee-scoped operations | Open; Code Test pending |
 | #313 | Malformed performance review and employee-history public UUID validation | Open; Code Test running |
