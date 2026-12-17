@@ -85,6 +85,14 @@ class PerformancePermissionAuthorizationIntegrationTest {
         mockMvc.perform(get("/api/performance/public/" + publicReviewId)
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
                 .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/performance/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, readerToken))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/performance/employee/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, readerToken))
+                .andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/performance/employee/" + MISSING_ID)
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
                 .andExpect(status().isNotFound());
