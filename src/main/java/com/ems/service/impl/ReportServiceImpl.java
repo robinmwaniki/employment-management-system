@@ -18,6 +18,7 @@ import com.ems.repository.PerformanceRepository;
 import com.ems.service.interfaces.ReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -34,6 +35,7 @@ public class ReportServiceImpl implements ReportService {
     private final PerformanceRepository performanceRepository;
 
     @Override
+    @PreAuthorize("hasAuthority('reports.read')")
     public List<EmployeeResponse> employeeReport() {
 
         return employeeRepository.findAll()
@@ -43,6 +45,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('reports.read')")
     public List<PayrollResponse> payrollReport() {
 
         return payrollRepository.findAll()
@@ -52,6 +55,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('reports.read')")
     public List<LeaveResponse> leaveReport() {
 
         return leaveRepository.findAll()
@@ -61,6 +65,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('reports.read')")
     public List<AttendanceResponse> attendanceReport() {
 
         return attendanceRepository.findAll()
@@ -70,6 +75,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('reports.read')")
     public List<PerformanceResponse> performanceReport() {
 
         return performanceRepository.findAll()
