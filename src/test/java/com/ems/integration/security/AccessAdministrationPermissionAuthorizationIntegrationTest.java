@@ -100,15 +100,19 @@ class AccessAdministrationPermissionAuthorizationIntegrationTest {
                   "permissionCodes": ["employee.read"]
                 }
                 """.formatted(suffix);
+        Long existingBundleId = accessBundleRepository.findAll().stream()
+                .findFirst()
+                .orElseThrow()
+                .getId();
         String roleBody = """
                 {
                   "code": "ACCESS_TEST_ROLE_%s",
                   "name": "Access administration test role",
                   "description": "Synthetic role used by a rolled-back authorization test.",
-                  "bundleIds": [],
+                  "bundleIds": [%d],
                   "bundlePublicIds": []
                 }
-                """.formatted(suffix);
+                """.formatted(suffix, existingBundleId);
         String assignmentBody = """
                 {
                   "roleIds": [],
