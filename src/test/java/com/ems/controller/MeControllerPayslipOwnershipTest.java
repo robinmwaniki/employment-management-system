@@ -88,7 +88,7 @@ class MeControllerPayslipOwnershipTest {
 
         when(userRepository.findByUsername("employee.user"))
                 .thenReturn(Optional.of(user));
-        when(pdfService.generatePayslip(payrollId)).thenReturn(pdfBytes);
+        when(pdfService.generateEmployeePayslip(payrollId)).thenReturn(pdfBytes);
 
         var response = meController.downloadMyPayslip(authentication, payrollId);
 
@@ -99,7 +99,7 @@ class MeControllerPayslipOwnershipTest {
         assertArrayEquals(pdfBytes, response.getBody());
 
         verify(payrollService).getEmployeePayroll(employeeId, payrollId);
-        verify(pdfService).generatePayslip(payrollId);
+        verify(pdfService).generateEmployeePayslip(payrollId);
     }
 
     @Test
@@ -155,7 +155,7 @@ class MeControllerPayslipOwnershipTest {
         when(payrollService.getEmployeePayroll(employeeId, payrollPublicId))
                 .thenReturn(PayrollResponse.builder().id(payrollId).build());
         byte[] bytes = new byte[] {'%', 'P', 'D', 'F'};
-        when(pdfService.generatePayslip(payrollId)).thenReturn(bytes);
+        when(pdfService.generateEmployeePayslip(payrollId)).thenReturn(bytes);
 
         var response = meController.downloadMyPayslipByPublicId(authentication, payrollPublicId);
 
@@ -164,7 +164,7 @@ class MeControllerPayslipOwnershipTest {
                 response.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION));
         assertArrayEquals(bytes, response.getBody());
         verify(payrollService).getEmployeePayroll(employeeId, payrollPublicId);
-        verify(pdfService).generatePayslip(payrollId);
+        verify(pdfService).generateEmployeePayslip(payrollId);
     }
 
     @Test

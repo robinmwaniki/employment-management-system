@@ -7,6 +7,7 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.CompanyProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -16,10 +17,12 @@ public class CompanyProfileServiceImpl {
     private final CompanyProfileRepository repository;
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('settings.manage')")
     public CompanyProfileResponse getProfile() {
         return response(findProfile());
     }
 
+    @PreAuthorize("hasAuthority('settings.manage')")
     public CompanyProfileResponse updateProfile(CompanyProfileRequest request) {
         CompanyProfile profile = findProfile();
         profile.setCompanyName(request.getCompanyName().trim());

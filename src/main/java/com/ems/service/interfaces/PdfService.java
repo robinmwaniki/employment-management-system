@@ -8,4 +8,8 @@ public interface PdfService {
 
     byte[] generatePayslip(UUID payrollPublicId);
 
+    byte[] generateEmployeePayslip(Long payrollId);
+
+    byte[] generateEmployeePayslip(UUID payrollPublicId);
+
 }
