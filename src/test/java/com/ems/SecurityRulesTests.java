@@ -390,7 +390,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(username = "employee-a-photo@example.test", authorities = {"ROLE_EMPLOYEE", "employee.self.read"})
+    @WithMockUser(username = "employee-a-photo@example.test", authorities = {"ROLE_EMPLOYEE", "employee.self.read", "employee.update"})
     void employeeCanReadOwnPhotoButCannotReadAnotherEmployeesPhoto() throws Exception {
 
         Department department = departmentRepository.save(Department.builder()
@@ -448,7 +448,7 @@ class SecurityRulesTests {
 
     @Test
     @Transactional
-    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "employee.read"})
+    @WithMockUser(authorities = {"ROLE_HR_MANAGER", "employee.read", "employee.update"})
     void hrManagerCanReadEmployeePhotoForStaffWorkflows() throws Exception {
 
         Department department = departmentRepository.save(Department.builder()
