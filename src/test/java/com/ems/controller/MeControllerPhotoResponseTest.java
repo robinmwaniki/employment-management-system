@@ -47,7 +47,7 @@ class MeControllerPhotoResponseTest {
     @Test
     void employeeReceivesOwnPhotoBytesAndDetectedContentType() {
         byte[] photoBytes = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x01};
-        Authentication authentication = authenticationFor("employee.user");
+        Authentication authentication = mock(Authentication.class);
         when(photoService.findOwnPhoto())
                 .thenReturn(Optional.of(new PhotoService.PhotoContent("image/jpeg", photoBytes)));
 
@@ -70,9 +70,4 @@ class MeControllerPhotoResponseTest {
         verify(photoService).findOwnPhoto();
     }
 
-    private Authentication authenticationFor(String username) {
-        Authentication authentication = mock(Authentication.class);
-        when(authentication.getName()).thenReturn(username);
-        return authentication;
-    }
 }
