@@ -23,11 +23,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -136,6 +139,94 @@ class AnnouncementPermissionAuthorizationIntegrationTest {
         mockMvc.perform(delete("/api/announcements/" + protectedNumeric.getId()))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/announcements/public/" + protectedPublic.getPublicId()))
+                .andExpect(status().isUnauthorized());
+    }
+
+
+    @Test
+    @Transactional
+    void announcementCreateRequiresManagePermission() throws Exception {
+        String suffix = suffix();
+        User manager = createUser("announcement-create-manager-" + suffix + "@example.test",
+                "announcement.manage");
+        User reader = createUser("announcement-create-reader-" + suffix + "@example.test",
+                "announcement.read");
+        String request = """
+                {
+                  "title": "Created announcement %s",
+                  "message": "Synthetic authorization integration test announcement.",
+                  "publishDate": "%s",
+                  "expiryDate": "%s"
+                }
+                """.formatted(suffix, LocalDate.now(java.time.ZoneId.of("Africa/Nairobi")),
+                LocalDate.now(java.time.ZoneId.of("Africa/Nairobi")).plusDays(1));
+
+        mockMvc.perform(post("/api/announcements")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/announcements")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/announcements")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Transactional
+    void announcementUpdateRequiresManagePermissionOnNumericAndPublicUuidRoutes()
+            throws Exception {
+        String suffix = suffix();
+        Announcement numericAnnouncement = createAnnouncement("update-numeric-" + suffix);
+        Announcement publicAnnouncement = createAnnouncement("update-public-" + suffix);
+        User manager = createUser("announcement-update-manager-" + suffix + "@example.test",
+                "announcement.manage");
+        User reader = createUser("announcement-update-reader-" + suffix + "@example.test",
+                "announcement.read");
+        String request = """
+                {
+                  "title": "Updated announcement %s",
+                  "message": "Updated by the authorization integration test.",
+                  "publishDate": "%s",
+                  "expiryDate": "%s"
+                }
+                """.formatted(suffix, LocalDate.now(java.time.ZoneId.of("Africa/Nairobi")),
+                LocalDate.now(java.time.ZoneId.of("Africa/Nairobi")).plusDays(1));
+
+        mockMvc.perform(put("/api/announcements/" + numericAnnouncement.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/announcements/public/" + publicAnnouncement.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/announcements/" + numericAnnouncement.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/announcements/public/" + publicAnnouncement.getPublicId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/announcements/" + numericAnnouncement.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/announcements/public/" + publicAnnouncement.getPublicId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
                 .andExpect(status().isUnauthorized());
     }
 
