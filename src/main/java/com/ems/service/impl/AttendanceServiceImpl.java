@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final SystemLogService systemLogService;
 
     @Override
+    @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-in')")
     public AttendanceResponse checkIn(AttendanceRequest request) {
 
         Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
@@ -71,6 +73,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.manage')")
     public AttendanceResponse checkOutByPublicId(UUID employeePublicId) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -79,6 +82,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-out')")
     public AttendanceResponse checkOut(Long employeeId) {
 
         Employee employee = employeeRepository.findById(employeeId)
@@ -129,6 +133,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.read')")
     public Page<AttendanceResponse> getAllAttendance(
             int page,
             int size) {
@@ -140,6 +145,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.self.read')")
     public Page<AttendanceResponse> getEmployeeAttendance(
             Long employeeId,
             int page,
@@ -159,6 +165,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('attendance.read')")
     public Page<AttendanceResponse> getEmployeeAttendanceByPublicId(
             UUID employeePublicId, int page, int size) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
@@ -170,6 +177,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('attendance.read')")
     public AttendanceResponse getAttendanceById(Long id) {
 
         Attendance attendance =
@@ -182,6 +190,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('attendance.read')")
     public AttendanceResponse getAttendanceByPublicId(java.util.UUID publicId) {
         Attendance attendance = attendanceRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException(
