@@ -1,4 +1,4 @@
-package com.ems.integration.security;
+package com.ems.department.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.department.dto.request.DepartmentRequest;
