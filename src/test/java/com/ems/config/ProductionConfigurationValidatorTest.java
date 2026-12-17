@@ -111,6 +111,36 @@ class ProductionConfigurationValidatorTest {
         assertTrue(exception.getMessage().contains("EMS_STORAGE_LOCAL_DIRECTORY"));
     }
 
+
+    @Test
+    void rejectsAllLoopbackAndWildcardDatabaseAddressForms() {
+        for (String host : new String[] {
+                "127.0.0.1", "127.0.0.2", "0.0.0.0", "[::1]", "[::]"
+        }) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get),
+                    "Expected unsafe database host to be rejected: " + host);
+
+            assertTrue(exception.getMessage().contains(
+                    "DB_URL must not point to a loopback or wildcard host"));
+        }
+    }
+
+    @Test
+    void rejectsLocalhostSubdomainsWithoutResolvingDns() {
+        Map<String, String> properties = validProperties();
+        properties.put("DB_URL", "jdbc:postgresql://database.localhost:5432/ems");
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+
+        assertTrue(exception.getMessage().contains(
+                "DB_URL must not point to a loopback or wildcard host"));
+    }
+
     private static Map<String, String> validProperties() {
         Map<String, String> properties = new HashMap<>();
         properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems");
