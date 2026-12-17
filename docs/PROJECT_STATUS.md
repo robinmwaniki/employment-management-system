@@ -36,7 +36,7 @@ The following focused authorization test PRs are currently open against `develop
 | #245 | Leave read, approve, reject and cancel route aliases | Merged after required CI passed. |
 | #246 | Payroll read/delete route aliases | Merged after required CI passed. |
 | #247 | Employee read/delete route aliases | Merged after Maven/PostgreSQL integration tests and Docker image build passed. |
-| #248 | Employee directory read routes and REST exception-advice scope | Open; corrective handling for explicit and invalid typed HTTP arguments is committed; Maven/PostgreSQL tests passed on retry and the Docker image build is running. |
+| #248 | Employee directory read routes and REST exception-advice scope | Merged after Maven/PostgreSQL tests and Docker image build passed; malformed UUID returns 400 and unknown valid UUID returns 404. |
 | #251 | Access-role and user-role-assignment audit persistence | Merged after Maven/PostgreSQL and Docker checks passed. |
 | #253 | Department read/delete route aliases | Merged after Maven/PostgreSQL and Docker checks passed. |
 | #255 | Announcement read/delete route permissions | Merged after Maven/PostgreSQL tests and Docker image build passed. |
