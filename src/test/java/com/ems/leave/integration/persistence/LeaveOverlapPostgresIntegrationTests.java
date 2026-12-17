@@ -14,6 +14,8 @@ import com.ems.service.impl.LeaveServiceImpl;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -54,6 +56,19 @@ class LeaveOverlapPostgresIntegrationTests {
 
     @MockitoBean
     private SystemLogService systemLogService;
+
+    @BeforeEach
+    void authenticateLeaveApplicant() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "leave-overlap-test", "not-used",
+                        List.of(new SimpleGrantedAuthority("leave.create"))));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     @Transactional
