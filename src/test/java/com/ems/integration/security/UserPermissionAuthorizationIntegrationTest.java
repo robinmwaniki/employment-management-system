@@ -174,6 +174,109 @@ class UserPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
+
+    @Test
+    @Transactional
+    void userManagePermissionProtectsUserCreation() throws Exception {
+        String suffix = suffix();
+        User manager = createUser("user-create-manager-" + suffix + "@example.test",
+                Set.of("user.manage"));
+        User reader = createUser("user-create-reader-" + suffix + "@example.test",
+                Set.of("user.read"));
+        Employee employee = createEmployee("user-create-" + suffix);
+        String request = """
+                {
+                  "employeeId": %d,
+                  "username": "user-created-%s@example.test",
+                  "password": "Temporary-Integration-Password-123!",
+                  "role": "ROLE_EMPLOYEE"
+                }
+                """.formatted(employee.getId(), suffix);
+
+        mockMvc.perform(post("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/users")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Transactional
+    void userManagePermissionProtectsLegacyNumericAccountMutationRoutes() throws Exception {
+        String suffix = suffix();
+        User manager = createUser("user-numeric-manager-" + suffix + "@example.test",
+                Set.of("user.manage"));
+        User reader = createUser("user-numeric-reader-" + suffix + "@example.test",
+                Set.of("user.read"));
+        User target = createTargetUser("user-numeric-target-" + suffix + "@example.test");
+        User protectedTarget = createTargetUser(
+                "user-numeric-protected-" + suffix + "@example.test");
+        Employee employee = createEmployee("user-numeric-" + suffix);
+        String updateRequest = """
+                {
+                  "employeeId": %d,
+                  "username": "user-numeric-updated-%s@example.test",
+                  "password": "",
+                  "role": "ROLE_EMPLOYEE"
+                }
+                """.formatted(employee.getId(), suffix);
+
+        mockMvc.perform(put("/api/users/" + target.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateRequest))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/users/" + target.getId() + "/disable")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(false));
+        mockMvc.perform(post("/api/users/" + target.getId() + "/enable")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(true));
+
+        mockMvc.perform(put("/api/users/" + protectedTarget.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateRequest))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/users/" + protectedTarget.getId() + "/disable")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/users/" + protectedTarget.getId() + "/enable")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/users/" + protectedTarget.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(reader)))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/users/" + protectedTarget.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateRequest))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/users/" + protectedTarget.getId() + "/disable"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/users/" + protectedTarget.getId() + "/enable"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/users/" + protectedTarget.getId()))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(delete("/api/users/" + target.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(manager)))
+                .andExpect(status().isNoContent());
+    }
+
     private User createUser(String username, Set<String> permissionCodes) {
         String suffix = suffix();
         Set<Permission> permissions = permissionCodes.stream()
