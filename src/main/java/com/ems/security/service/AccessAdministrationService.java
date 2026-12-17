@@ -91,7 +91,7 @@ public class AccessAdministrationService {
         bundle.setPermissions(permissions);
 
         AccessBundle saved = accessBundleRepository.saveAndFlush(bundle);
-        systemLogService.saveLog(null, null, "CREATE ACCESS BUNDLE",
+        systemLogService.saveSecurityAuditLog(null, null, "CREATE ACCESS BUNDLE",
                 "Created bundle " + saved.getCode()
                         + "; permissions=" + permissionCodes(permissions));
         return toBundleResponse(saved);
@@ -121,7 +121,7 @@ public class AccessAdministrationService {
         bundle.setPermissions(permissions);
 
         AccessBundle saved = accessBundleRepository.saveAndFlush(bundle);
-        systemLogService.saveLog(null, null, "UPDATE ACCESS BUNDLE",
+        systemLogService.saveSecurityAuditLog(null, null, "UPDATE ACCESS BUNDLE",
                 "Updated bundle " + saved.getCode()
                         + "; permissions before=" + before
                         + "; after=" + permissionCodes(permissions));
@@ -150,7 +150,7 @@ public class AccessAdministrationService {
         role.setBundles(bundles);
 
         AccessRole saved = accessRoleRepository.saveAndFlush(role);
-        systemLogService.saveLog(null, null, "CREATE ACCESS ROLE",
+        systemLogService.saveSecurityAuditLog(null, null, "CREATE ACCESS ROLE",
                 "Created role " + saved.getCode() + "; bundles=" + bundleCodes(bundles));
         return toRoleResponse(saved);
     }
@@ -180,7 +180,7 @@ public class AccessAdministrationService {
         role.setBundles(bundles);
 
         AccessRole saved = accessRoleRepository.saveAndFlush(role);
-        systemLogService.saveLog(null, null, "UPDATE ACCESS ROLE",
+        systemLogService.saveSecurityAuditLog(null, null, "UPDATE ACCESS ROLE",
                 "Updated role " + saved.getCode()
                         + "; bundles before=" + before
                         + "; after=" + bundleCodes(bundles));
@@ -208,7 +208,7 @@ public class AccessAdministrationService {
         String code = bundle.getCode();
         Set<String> permissions = permissionCodes(bundle.getPermissions());
         accessBundleRepository.delete(bundle);
-        systemLogService.saveLog(null, null, "DELETE ACCESS BUNDLE",
+        systemLogService.saveSecurityAuditLog(null, null, "DELETE ACCESS BUNDLE",
                 "Deleted bundle " + code + "; permissions=" + permissions);
     }
 
@@ -233,7 +233,7 @@ public class AccessAdministrationService {
         String code = role.getCode();
         Set<String> bundles = bundleCodes(role.getBundles());
         accessRoleRepository.delete(role);
-        systemLogService.saveLog(null, null, "DELETE ACCESS ROLE",
+        systemLogService.saveSecurityAuditLog(null, null, "DELETE ACCESS ROLE",
                 "Deleted role " + code + "; bundles=" + bundles);
     }
 
@@ -295,7 +295,7 @@ public class AccessAdministrationService {
 
         Set<String> after = assignments.stream().map(AccessRole::getCode)
                 .collect(Collectors.toCollection(TreeSet::new));
-        systemLogService.saveLog(null, null, "ASSIGN ACCESS ROLES",
+        systemLogService.saveSecurityAuditLog(null, null, "ASSIGN ACCESS ROLES",
                 "Changed access roles for user " + target.getPublicId()
                         + "; before=" + before + "; after=" + after);
     }

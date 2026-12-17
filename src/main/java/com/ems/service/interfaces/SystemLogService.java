@@ -11,6 +11,16 @@ public interface SystemLogService {
             String action,
             String description);
 
+    /**
+     * Persists a security audit event as part of the caller's transaction.
+     * Persistence failures propagate so the protected access mutation can roll back.
+     */
+    void saveSecurityAuditLog(
+            String username,
+            String role,
+            String action,
+            String description);
+
     Page<SystemLogResponse> getLogs(
             int page,
             int size);
