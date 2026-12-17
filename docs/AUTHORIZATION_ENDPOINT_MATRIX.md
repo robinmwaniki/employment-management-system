@@ -76,7 +76,7 @@ The employee bundle includes explicit permissions for read-only department looku
 
 ## Route-by-route controller inventory (develop)
 
-The following inventory is transcribed from the controller mappings and method-security annotations on the current `develop` branch. HTTP methods are shown explicitly so numeric compatibility aliases are not hidden behind a domain summary. `Authenticated` means the URL filter chain requires a valid bearer token and the method has no additional `@PreAuthorize` authority expression. Every other listed route is enforced by the stated method-level authority. This is an implementation inventory, not a claim that every route already has an individual positive/negative integration test.
+The following inventory is transcribed from the application API controller mappings and method-security annotations on the current `develop` branch. The separate Spring Cloud Gateway `/gateway/fallback` internal circuit-breaker forward is not a public application API endpoint and is intentionally excluded. HTTP methods are shown explicitly so numeric compatibility aliases are not hidden behind a domain summary. `Authenticated` means the URL filter chain requires a valid bearer token and the method has no additional `@PreAuthorize` authority expression. Every other listed route is enforced by the stated method-level authority. This is an implementation inventory, not a claim that every route already has an individual positive/negative integration test.
 
 | Controller | HTTP route | Required authority / access rule |
 |---|---|---|
