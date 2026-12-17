@@ -119,6 +119,18 @@ class PayrollPermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @Transactional
+    void malformedPublicUuidIsRejectedBeforePayrollLookup() throws Exception {
+        User reader = createEmployeeUser("payroll-malformed-uuid-reader@example.test",
+                Set.of("payroll.read"));
+        String token = bearer(tokenFor(reader.getUsername()));
+
+        mockMvc.perform(get("/api/payroll/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isBadRequest());
+    }
+
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
         AccessRole role = new AccessRole();
         role.setCode("TEST_" + username.replaceAll("[^A-Za-z0-9]", "_").toUpperCase());
