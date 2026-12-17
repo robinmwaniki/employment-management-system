@@ -73,6 +73,10 @@ class LeavePermissionAuthorizationIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(token)))
                 .andExpect(status().isNotFound());
 
+        mockMvc.perform(get("/api/leaves/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isBadRequest());
+
         User denied = createEmployeeUser("leave-read-alias-denied@example.test", Set.of());
         String deniedToken = tokenFor(denied.getUsername());
         mockMvc.perform(get("/api/leaves/" + MISSING_NUMERIC_ID)
