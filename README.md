@@ -114,6 +114,8 @@ The Compose stack starts PostgreSQL, the backend, Redis and the gateway. Check t
 | `SENTRY_DSN` | No | Error-reporting DSN; disabled when empty |
 | `SWAGGER_ENABLED` | No | Enables OpenAPI/Swagger in trusted environments |
 
+Gmail SMTP setup, Google App Password instructions and Render environment-variable names are documented in [docs/GMAIL_SMTP_SETUP.md](docs/GMAIL_SMTP_SETUP.md). Never commit SMTP credentials.
+
 The backend also supports environment-based Hikari pool sizing and tracing settings. See `application.yml` and the deployment configuration for the complete list. When the `prod` profile starts, automated validation rejects missing database/JWT settings, weak or development JWT keys, local database URLs, non-HTTPS CORS origins and enabled Swagger. See [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md). Supply production secrets through the host's secret manager, not source control or frontend build variables.
 
 ## Public resource identifiers
