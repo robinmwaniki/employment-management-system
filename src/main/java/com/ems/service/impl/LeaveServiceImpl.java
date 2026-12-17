@@ -206,6 +206,20 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     @Override
+    public LeaveResponse cancelOwnLeave(UUID leavePublicId, Long employeeId) {
+        LeaveRequestEntity leave = findLeaveByPublicId(leavePublicId);
+
+        // Keep the same non-disclosing ownership check as the legacy numeric route.
+        if (leave.getEmployee() == null
+                || !leave.getEmployee().getId().equals(employeeId)) {
+            throw new ResourceNotFoundException("Leave request not found");
+        }
+
+        requirePending(leave, "cancelled");
+        return cancel(leave);
+    }
+
+    @Override
     public Page<LeaveResponse> getEmployeeLeaves(
             Long employeeId,
             int page,
