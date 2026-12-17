@@ -2,6 +2,8 @@ package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.service.interfaces.ReportService;
+import com.ems.service.impl.StatutoryRemittanceReportService;
+import java.time.YearMonth;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,9 @@ class ReportAndAuditServiceMethodSecurityIntegrationTest {
     @Autowired
     private SystemLogService systemLogService;
 
+    @Autowired
+    private StatutoryRemittanceReportService statutoryRemittanceReportService;
+
     @AfterEach
     void clearSecurityContext() {
         SecurityContextHolder.clearContext();
@@ -39,6 +44,8 @@ class ReportAndAuditServiceMethodSecurityIntegrationTest {
         SecurityContextHolder.clearContext();
         assertThrows(AuthenticationCredentialsNotFoundException.class,
                 () -> reportService.employeeReport());
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
+                () -> statutoryRemittanceReportService.generate(YearMonth.of(2026, 10)));
 
         authenticate("report-reader", "reports.read");
         reportService.employeeReport();
@@ -46,6 +53,8 @@ class ReportAndAuditServiceMethodSecurityIntegrationTest {
         reportService.leaveReport();
         reportService.attendanceReport();
         reportService.performanceReport();
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> statutoryRemittanceReportService.generate(YearMonth.of(2026, 10)));
 
         authenticate("report-denied", "audit.read");
         assertThrows(AccessDeniedException.class, () -> reportService.employeeReport());
@@ -53,6 +62,8 @@ class ReportAndAuditServiceMethodSecurityIntegrationTest {
         assertThrows(AccessDeniedException.class, () -> reportService.leaveReport());
         assertThrows(AccessDeniedException.class, () -> reportService.attendanceReport());
         assertThrows(AccessDeniedException.class, () -> reportService.performanceReport());
+        assertThrows(AccessDeniedException.class,
+                () -> statutoryRemittanceReportService.generate(YearMonth.of(2026, 10)));
     }
 
     @Test
