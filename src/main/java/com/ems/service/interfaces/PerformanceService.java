@@ -21,7 +21,7 @@ public interface PerformanceService {
             int page,
             int size);
 
-    Page<PerformanceResponse> getOwnPerformanceReviews(String username, int page, int size);
+    Page<PerformanceResponse> getOwnPerformanceReviews(int page, int size);
 
     Page<PerformanceResponse> getEmployeeReviews(
             Long employeeId,

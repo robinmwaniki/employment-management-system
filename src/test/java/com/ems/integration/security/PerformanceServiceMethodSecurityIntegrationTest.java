@@ -98,13 +98,13 @@ class PerformanceServiceMethodSecurityIntegrationTest {
     void employeeSelfReadIsPrincipalBoundAndCannotSupplyAnotherEmployeeId() {
         authenticate("performance-self-reader", "performance.self.read");
         assertThrows(ResourceNotFoundException.class,
-                () -> performanceService.getOwnPerformanceReviews("missing-performance-user", 0, 10));
+                () -> performanceService.getOwnPerformanceReviews(0, 10));
         assertThrows(AccessDeniedException.class,
                 () -> performanceService.getEmployeeReviews(Long.MAX_VALUE, 0, 10));
 
         authenticate("performance-staff-reader", "performance.read");
         assertThrows(AccessDeniedException.class,
-                () -> performanceService.getOwnPerformanceReviews("missing-performance-user", 0, 10));
+                () -> performanceService.getOwnPerformanceReviews(0, 10));
     }
 
     private void authenticate(String username, String... authorities) {

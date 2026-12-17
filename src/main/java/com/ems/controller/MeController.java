@@ -91,14 +91,10 @@ public class MeController {
     @PreAuthorize("hasAuthority('performance.self.read')")
     @GetMapping("/performance")
     public Page<PerformanceResponse> myPerformance(
-            Authentication authentication,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        return performanceService.getOwnPerformanceReviews(
-                authentication.getName(),
-                page,
-                size);
+        return performanceService.getOwnPerformanceReviews(page, size);
     }
 
     // ----- Profile -----
