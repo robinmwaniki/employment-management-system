@@ -3,6 +3,10 @@ package com.ems.service.impl;
 import com.ems.entity.Employee;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeRepository;
+import com.ems.repository.UserRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.PhotoService;
 import com.ems.service.interfaces.SystemLogService;
 import com.ems.storage.PhotoStorage;
@@ -28,14 +32,20 @@ public class PhotoServiceImpl implements PhotoService {
 
     private final PhotoStorage photoStorage;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
     private final SystemLogService systemLogService;
 
     @Override
+    @PreAuthorize("hasAuthority('employee.update')")
     public void storePhoto(Long employeeId, MultipartFile file) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee not found with id: " + employeeId));
+        validateAndStore(employee, file);
+    }
 
+    private void validateAndStore(Employee employee, MultipartFile file) {
+        Long employeeId = employee.getId();
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Please choose a photo to upload.");
         }
@@ -69,6 +79,7 @@ public class PhotoServiceImpl implements PhotoService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('employee.update')")
     public void storePhoto(UUID employeePublicId, MultipartFile file) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
@@ -77,6 +88,7 @@ public class PhotoServiceImpl implements PhotoService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public Optional<PhotoContent> findPhoto(UUID employeePublicId) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
@@ -85,7 +97,49 @@ public class PhotoServiceImpl implements PhotoService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.read')")
     public Optional<PhotoContent> findPhoto(Long employeeId) {
+        return photoStorage.find(employeeId)
+                .map(photo -> new PhotoContent(photo.contentType(), photo.data()));
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('employee.self.update')")
+    public void storeOwnPhoto(MultipartFile file) {
+        String username = currentUsername();
+        Employee employee = userRepository.findByUsername(username)
+                .map(com.ems.entity.User::getEmployee)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (employee == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        storePhotoForResolvedEmployee(employee, file);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.self.read')")
+    public Optional<PhotoContent> findOwnPhoto() {
+        String username = currentUsername();
+        Employee employee = userRepository.findByUsername(username)
+                .map(com.ems.entity.User::getEmployee)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (employee == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return findPhotoForResolvedEmployee(employee.getId());
+    }
+
+    private String currentUsername() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName();
+    }
+
+    private void storePhotoForResolvedEmployee(Employee employee, MultipartFile file) {
+        validateAndStore(employee, file);
+    }
+
+    private Optional<PhotoContent> findPhotoForResolvedEmployee(Long employeeId) {
         return photoStorage.find(employeeId)
                 .map(photo -> new PhotoContent(photo.contentType(), photo.data()));
     }
