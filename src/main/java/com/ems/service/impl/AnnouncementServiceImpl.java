@@ -20,24 +20,29 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional
 public class AnnouncementServiceImpl implements AnnouncementService {
+
     private final AnnouncementRepository repository;
 
     @Override
     public AnnouncementResponse createAnnouncement(AnnouncementRequest request) {
-        return AnnouncementMapper.toResponse(repository.save(AnnouncementMapper.toEntity(request)));
+        Announcement announcement = AnnouncementMapper.toEntity(request);
+        return AnnouncementMapper.toResponse(repository.save(announcement));
     }
 
     @Override
     public AnnouncementResponse updateAnnouncement(Long id, AnnouncementRequest request) {
-        return update(findAnnouncement(id), request);
+        Announcement announcement = findAnnouncement(id);
+        announcement.setTitle(request.getTitle());
+        announcement.setMessage(request.getMessage());
+        announcement.setPublishDate(request.getPublishDate());
+        announcement.setExpiryDate(request.getExpiryDate());
+        return AnnouncementMapper.toResponse(repository.save(announcement));
     }
 
     @Override
     public AnnouncementResponse updateAnnouncement(UUID publicId, AnnouncementRequest request) {
-        return update(findAnnouncement(publicId), request);
-    }
-
-    private AnnouncementResponse update(Announcement announcement, AnnouncementRequest request) {
+        Announcement announcement = repository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Announcement not found"));
         announcement.setTitle(request.getTitle());
         announcement.setMessage(request.getMessage());
         announcement.setPublishDate(request.getPublishDate());
@@ -60,40 +65,44 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     @Override
     @Transactional(readOnly = true)
     public AnnouncementResponse getAnnouncementByPublicId(UUID publicId) {
-        return AnnouncementMapper.toResponse(findAnnouncement(publicId));
+        Announcement announcement = repository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Announcement not found"));
+        return AnnouncementMapper.toResponse(announcement);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<AnnouncementResponse> getAllAnnouncements(int page, int size) {
-        return repository.findAll(PageRequest.of(page, size)).map(AnnouncementMapper::toResponse);
+        return repository.findAll(PageRequest.of(page, size))
+                .map(AnnouncementMapper::toResponse);
     }
 
     @Override
     public void deleteAnnouncement(Long id) {
-        repository.delete(findAnnouncement(id));
+        Announcement announcement = findAnnouncement(id);
+        repository.delete(announcement);
     }
 
     @Override
     public void deleteAnnouncement(UUID publicId) {
-        repository.delete(findAnnouncement(publicId));
+        Announcement announcement = repository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Announcement not found"));
+        repository.delete(announcement);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<AnnouncementResponse> getLatestAnnouncements() {
-        return repository.findAllByOrderByCreatedAtDesc().stream()
+        return repository.findAllByOrderByCreatedAtDesc()
+                .stream()
                 .map(AnnouncementMapper::toResponse)
                 .toList();
     }
 
+    /** Centralizes not-found handling so all read and write paths behave consistently. */
     private Announcement findAnnouncement(Long id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResourceNotFoundException("Announcement not found with id: " + id));
-    }
-
-    private Announcement findAnnouncement(UUID publicId) {
-        return repository.findByPublicId(publicId).orElseThrow(() ->
-                new ResourceNotFoundException("Announcement not found"));
+        return repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Announcement not found with id: " + id));
     }
 }
