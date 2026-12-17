@@ -1,6 +1,9 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
+import com.ems.dto.request.PayrollRequest;
+import com.ems.exception.ResourceNotFoundException;
+import com.ems.service.interfaces.PayrollService;
 import com.ems.entity.AccessBundle;
 import com.ems.entity.AccessRole;
 import com.ems.entity.Role;
@@ -14,6 +17,7 @@ import com.ems.security.service.CustomUserDetailsService;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -21,6 +25,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,6 +65,14 @@ class PayrollPermissionAuthorizationIntegrationTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private PayrollService payrollService;
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     @Transactional
@@ -129,6 +146,58 @@ class PayrollPermissionAuthorizationIntegrationTest {
         mockMvc.perform(get("/api/payroll/public/not-a-uuid")
                         .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isBadRequest());
+    }
+
+
+    @Test
+    @Transactional
+    void payrollServiceEnforcesStaffAndEmployeePermissionsWithoutControllerCalls() {
+        SecurityContextHolder.clearContext();
+        org.junit.jupiter.api.Assertions.assertThrows(
+                AuthenticationCredentialsNotFoundException.class,
+                () -> payrollService.getPayroll(Long.MAX_VALUE));
+
+        authenticate("payroll-reader", "payroll.read");
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.getPayroll(Long.MAX_VALUE));
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.getPayrollByPublicId(UUID.randomUUID()));
+        org.junit.jupiter.api.Assertions.assertThrows(AccessDeniedException.class,
+                () -> payrollService.updatePayroll(Long.MAX_VALUE, new PayrollRequest()));
+        org.junit.jupiter.api.Assertions.assertThrows(AccessDeniedException.class,
+                () -> payrollService.deletePayroll(Long.MAX_VALUE));
+        org.junit.jupiter.api.Assertions.assertThrows(AccessDeniedException.class,
+                () -> payrollService.getEmployeePayrolls(Long.MAX_VALUE, 0, 10));
+
+        authenticate("payroll-self-reader", "payroll.self.read");
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.getEmployeePayroll(Long.MAX_VALUE, Long.MAX_VALUE));
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.getEmployeePayroll(Long.MAX_VALUE, UUID.randomUUID()));
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.getEmployeePayrolls(Long.MAX_VALUE, 0, 10));
+        org.junit.jupiter.api.Assertions.assertThrows(AccessDeniedException.class,
+                () -> payrollService.getAllPayrolls(0, 10));
+
+        authenticate("payroll-generator", "payroll.generate");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> payrollService.generatePayroll(new PayrollRequest()));
+
+        authenticate("payroll-manager", "payroll.manage");
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.updatePayroll(Long.MAX_VALUE, new PayrollRequest()));
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.deletePayroll(Long.MAX_VALUE));
+        org.junit.jupiter.api.Assertions.assertThrows(AccessDeniedException.class,
+                () -> payrollService.getPayroll(Long.MAX_VALUE));
+    }
+
+    private void authenticate(String username, String... authorities) {
+        var grantedAuthorities = java.util.Arrays.stream(authorities)
+                .map(SimpleGrantedAuthority::new)
+                .toList();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(username, "not-used", grantedAuthorities));
     }
 
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
