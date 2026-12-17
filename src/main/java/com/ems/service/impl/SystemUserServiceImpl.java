@@ -5,6 +5,7 @@ import com.ems.dto.response.UserResponse;
 import com.ems.entity.Employee;
 import com.ems.entity.User;
 import com.ems.exception.DuplicateResourceException;
+import com.ems.exception.BusinessConflictException;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.UserMapper;
 import com.ems.repository.EmployeeRepository;
@@ -195,7 +196,7 @@ public class SystemUserServiceImpl implements UserService {
         }
 
         if (userRepository.lockEnabledAdministrators(com.ems.entity.Role.ROLE_ADMIN).size() <= 1) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "The last enabled administrator cannot be disabled, deleted, or demoted.");
         }
     }
