@@ -9,6 +9,7 @@ import com.ems.repository.CompanyProfileRepository;
 import com.ems.repository.PayrollRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -26,6 +27,8 @@ public class StatutoryRemittanceReportService {
     private final PayrollRepository payrollRepository;
     private final CompanyProfileRepository companyProfileRepository;
 
+    /** Generates employee-level statutory remittance data for authorized report readers. */
+    @PreAuthorize("hasAuthority('reports.read')")
     public StatutoryRemittanceReportResponse generate(YearMonth month) {
         List<Payroll> payrolls = payrollRepository.findByPayrollMonth(month);
         CompanyProfile p = companyProfileRepository.findById(1).orElseThrow(() ->
