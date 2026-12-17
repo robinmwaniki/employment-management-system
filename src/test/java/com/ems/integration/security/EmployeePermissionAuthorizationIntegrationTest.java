@@ -1,16 +1,22 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
+import com.ems.department.repository.DepartmentRepository;
 import com.ems.entity.AccessBundle;
 import com.ems.entity.AccessRole;
+import com.ems.entity.Department;
+import com.ems.entity.Employee;
 import com.ems.entity.Role;
 import com.ems.entity.User;
 import com.ems.repository.AccessBundleRepository;
 import com.ems.repository.AccessRoleRepository;
+import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PermissionRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -34,8 +40,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfiguration.class)
 class EmployeePermissionAuthorizationIntegrationTest {
 
-    private static final String MISSING_NUMERIC_ID = Long.toString(Long.MAX_VALUE);
-
     @Autowired
     private MockMvc mockMvc;
 
@@ -52,6 +56,12 @@ class EmployeePermissionAuthorizationIntegrationTest {
     private PermissionRepository permissionRepository;
 
     @Autowired
+    private EmployeeRepository employeeRepository;
+
+    @Autowired
+    private DepartmentRepository departmentRepository;
+
+    @Autowired
     private CustomUserDetailsService userDetailsService;
 
     @Autowired
@@ -60,63 +70,83 @@ class EmployeePermissionAuthorizationIntegrationTest {
     @Test
     @Transactional
     void employeeReadPermissionProtectsNumericAndPublicUuidLookups() throws Exception {
+        Employee employee = createEmployee("read");
         User reader = createEmployeeUser("employee-read-alias-reader@example.test",
                 Set.of("employee.read"));
         String readerToken = bearer(tokenFor(reader.getUsername()));
-        String publicId = UUID.randomUUID().toString();
 
-        mockMvc.perform(get("/api/employees/" + MISSING_NUMERIC_ID)
+        mockMvc.perform(get("/api/employees/" + employee.getId())
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
-                .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/employees/public/" + publicId)
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/employees/public/" + employee.getPublicId())
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
 
         User denied = createEmployeeUser("employee-read-alias-denied@example.test", Set.of());
         String deniedToken = bearer(tokenFor(denied.getUsername()));
-        mockMvc.perform(get("/api/employees/" + MISSING_NUMERIC_ID)
+        mockMvc.perform(get("/api/employees/" + employee.getId())
                         .header(HttpHeaders.AUTHORIZATION, deniedToken))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/employees/public/" + publicId)
+        mockMvc.perform(get("/api/employees/public/" + employee.getPublicId())
                         .header(HttpHeaders.AUTHORIZATION, deniedToken))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(get("/api/employees/" + MISSING_NUMERIC_ID))
+        mockMvc.perform(get("/api/employees/" + employee.getId()))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/employees/public/" + publicId))
+        mockMvc.perform(get("/api/employees/public/" + employee.getPublicId()))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @Transactional
     void employeeDeletePermissionProtectsNumericAndPublicUuidRoutes() throws Exception {
+        Employee numericEmployee = createEmployee("delete-numeric");
+        Employee publicEmployee = createEmployee("delete-public");
+        Employee protectedEmployee = createEmployee("delete-protected");
+
         User manager = createEmployeeUser("employee-delete-alias-manager@example.test",
                 Set.of("employee.delete"));
         String managerToken = bearer(tokenFor(manager.getUsername()));
-        String publicId = UUID.randomUUID().toString();
 
-        // A missing resource proves the authorized request reached the service layer.
-        mockMvc.perform(delete("/api/employees/" + MISSING_NUMERIC_ID)
+        mockMvc.perform(delete("/api/employees/" + numericEmployee.getId())
                         .header(HttpHeaders.AUTHORIZATION, managerToken))
-                .andExpect(status().isNotFound());
-        mockMvc.perform(delete("/api/employees/public/" + publicId)
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/employees/public/" + publicEmployee.getPublicId())
                         .header(HttpHeaders.AUTHORIZATION, managerToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNoContent());
 
         User reader = createEmployeeUser("employee-delete-alias-reader@example.test",
                 Set.of("employee.read"));
         String readerToken = bearer(tokenFor(reader.getUsername()));
-        mockMvc.perform(delete("/api/employees/" + MISSING_NUMERIC_ID)
+        mockMvc.perform(delete("/api/employees/" + protectedEmployee.getId())
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/employees/public/" + publicId)
+        mockMvc.perform(delete("/api/employees/public/" + protectedEmployee.getPublicId())
                         .header(HttpHeaders.AUTHORIZATION, readerToken))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(delete("/api/employees/" + MISSING_NUMERIC_ID))
+        mockMvc.perform(delete("/api/employees/" + protectedEmployee.getId()))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(delete("/api/employees/public/" + publicId))
+        mockMvc.perform(delete("/api/employees/public/" + protectedEmployee.getPublicId()))
                 .andExpect(status().isUnauthorized());
+    }
+
+    private Employee createEmployee(String suffix) {
+        String unique = UUID.randomUUID().toString().replace("-", "");
+        Department department = departmentRepository.saveAndFlush(Department.builder()
+                .name("Authorization Test Department " + unique.substring(0, 8))
+                .code("AT" + unique.substring(0, 8).toUpperCase())
+                .build());
+
+        return employeeRepository.saveAndFlush(Employee.builder()
+                .firstName("Authorization")
+                .lastName("Test")
+                .email("employee-auth-" + unique + "@example.test")
+                .phoneNumber("+2547" + unique.substring(0, 9))
+                .salary(new BigDecimal("25000.00"))
+                .hireDate(LocalDate.of(2025, 1, 1))
+                .department(department)
+                .build());
     }
 
     private User createEmployeeUser(String username, Set<String> permissionCodes) {
