@@ -115,9 +115,8 @@ class ProductionConfigurationValidatorTest {
     @Test
     void rejectsAllLoopbackAndWildcardDatabaseAddressForms() {
         for (String host : new String[] {
-                "127.0.0.1", "127.0.0.2", "127.1", "127.0.1", "2130706433",
-                "0177.0.0.1", "0x7f.0.0.1", "0.0.0.0", "[::1]", "[::]",
-                "[::ffff:127.0.0.1]", "[::127.0.0.1]"
+                "127.0.0.1", "127.0.0.2", "2130706433", "0177.0.0.1",
+                "0.0.0.0", "[::1]", "[::]", "[::ffff:127.0.0.1]", "[::127.0.0.1]"
         }) {
             Map<String, String> properties = validProperties();
             properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
@@ -128,6 +127,24 @@ class ProductionConfigurationValidatorTest {
 
             assertTrue(exception.getMessage().contains(
                     "DB_URL must not point to a loopback or wildcard host"));
+        }
+    }
+
+
+    @Test
+    void rejectsNonstandardIpv4AuthorityFormsAsInvalidDatabaseHosts() {
+        for (String host : new String[] {"127.1", "127.0.1", "0x7f.0.0.1"}) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get),
+                    "Expected nonstandard IPv4 host to be rejected: " + host);
+
+            assertTrue(exception.getMessage().contains(
+                    "DB_URL must contain a valid database host"),
+                    "Unexpected validation message for host " + host + ": "
+                            + exception.getMessage());
         }
     }
 
