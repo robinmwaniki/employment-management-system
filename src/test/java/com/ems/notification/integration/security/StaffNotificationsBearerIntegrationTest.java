@@ -78,6 +78,10 @@ class StaffNotificationsBearerIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(hrToken)))
                 .andExpect(status().isNoContent());
 
+        mockMvc.perform(post("/api/notifications/public/{publicId}/read", "not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hrToken)))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(post("/api/notifications/{id}/read", first.getId())
                         .header(HttpHeaders.AUTHORIZATION, bearer(hrToken)))
                 .andExpect(status().isNoContent());
