@@ -9,6 +9,9 @@ import com.ems.entity.Employee;
 import com.ems.employee.mapper.EmployeeMapper;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeRepository;
+import com.ems.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +28,7 @@ import java.util.UUID;
 @Transactional
 public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final SystemLogService systemLogService;
 
@@ -62,7 +66,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override @Transactional(readOnly = true)
-    @PreAuthorize("hasAnyAuthority('employee.read', 'employee.self.read')")
+    @PreAuthorize("hasAuthority('employee.read')")
     public EmployeeResponse getEmployeeById(Long id) { return EmployeeMapper.toResponse(findEmployee(id)); }
 
     @Override @Transactional(readOnly = true)
@@ -104,11 +108,21 @@ public class EmployeeServiceImpl implements EmployeeService {
         return EmployeeMapper.toResponse(saved);
     }
 
+    /** Returns only the employee profile linked to the authenticated principal. */
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('employee.self.read')")
+    public EmployeeResponse getOwnProfile() {
+        Employee employee = currentEmployee();
+        return EmployeeMapper.toResponse(employee);
+    }
+
     /** Self-service edits cannot change salary, department, hire date or statutory identifiers. */
     @Override
     @PreAuthorize("hasAuthority('employee.self.update')")
-    public EmployeeResponse updateOwnProfile(Long employeeId, ProfileUpdateRequest request) {
-        Employee employee = findEmployee(employeeId);
+    public EmployeeResponse updateOwnProfile(ProfileUpdateRequest request) {
+        Employee employee = currentEmployee();
+        Long employeeId = employee.getId();
         requireUniqueContact(employeeId, request.getEmail(), request.getPhoneNumber());
         employee.setFirstName(request.getFirstName().trim());
         employee.setLastName(request.getLastName().trim());
@@ -116,6 +130,16 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setPhoneNumber(request.getPhoneNumber().trim());
         systemLogService.saveLog("System", "EMPLOYEE", "UPDATE PROFILE", "Employee updated their own contact details");
         return EmployeeMapper.toResponse(employee);
+    }
+
+    private Employee currentEmployee() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        com.ems.entity.User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee();
     }
 
     @Override
