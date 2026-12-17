@@ -45,7 +45,7 @@ Routes such as `/api/me/**`, dashboards, reports and collection endpoints are ac
 3. Keep the UUID route inventory synchronized with controller mappings, including self-service routes and file-download endpoints.
 4. Maintain tests for generated UUID presence, uniqueness, immutability, repository lookup, malformed UUID (400), unknown UUID (404), and numeric/UUID authorization parity, including employee-owned self-service actions.
 5. Verify fresh-database, legacy-schema and Flyway-to-Liquibase cutover behavior with PostgreSQL Testcontainers; never reset or recreate the client database.
-6. Publish the complete OpenAPI contract and migrate gateway/frontend callers only after the downstream contract is verified.
+6. Publish the complete OpenAPI contract and migrate gateway/frontend callers only after the downstream contract is verified. Frontend caller migration is in ems_frontend PR #127; all required frontend workflows pass, but the PR remains unmerged pending the backend `master`/frontend `Develop` deployment compatibility decision.
 
 ## Verification boundary
 
