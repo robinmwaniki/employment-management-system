@@ -62,12 +62,12 @@ class MeControllerPhotoResponseTest {
     @Test
     void missingPhotoReturnsNotFoundForAuthenticatedEmployee() {
         Authentication authentication = authenticationFor("employee.user");
-        when(photoService.findOwnPhoto("employee.user")).thenReturn(Optional.empty());
+        when(photoService.findOwnPhoto()).thenReturn(Optional.empty());
 
         var response = meController.photo(authentication);
 
         assertEquals(404, response.getStatusCode().value());
-        verify(photoService).findOwnPhoto("employee.user");
+        verify(photoService).findOwnPhoto();
     }
 
     private Authentication authenticationFor(String username) {
