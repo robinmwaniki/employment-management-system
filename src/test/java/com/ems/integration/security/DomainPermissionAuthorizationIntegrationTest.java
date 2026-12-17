@@ -135,6 +135,49 @@ class DomainPermissionAuthorizationIntegrationTest {
         mockMvc.perform(put(publicRoute)).andExpect(status().isUnauthorized());
     }
 
+
+    @Test
+    @Transactional
+    void employeeDirectoryListAndNumericAndPublicIdRoutesRequireEmployeeRead()
+            throws Exception {
+        User reader = createEmployeeUser("employee-directory-reader@example.test",
+                Set.of("employee.read"));
+        User attendanceOnly = createEmployeeUser("employee-directory-attendance@example.test",
+                Set.of("attendance.read"));
+        String readerToken = tokenFor(reader.getUsername());
+        String attendanceToken = tokenFor(attendanceOnly.getUsername());
+        String publicEmployeeId = java.util.UUID.randomUUID().toString();
+        String numericRoute = "/api/employees/" + Long.MAX_VALUE;
+        String publicRoute = "/api/employees/public/" + publicEmployeeId;
+
+        mockMvc.perform(get("/api/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get(numericRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(publicRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/employees/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + readerToken))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/employees")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + attendanceToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(numericRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + attendanceToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(publicRoute)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + attendanceToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/employees")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(numericRoute)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(publicRoute)).andExpect(status().isUnauthorized());
+    }
+
     @Test
     @Transactional
     void employeeWithoutDomainPermissionCannotReadAttendanceOrLeave()
