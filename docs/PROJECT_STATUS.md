@@ -42,7 +42,7 @@ The following focused authorization test PRs are currently open against `develop
 | #255 | Announcement read/delete route permissions | Merged after Maven/PostgreSQL tests and Docker image build passed. |
 | #257 | Performance read/create/update/delete route permissions | Merged after Maven/PostgreSQL tests and Docker image build passed. |
 | #259 | Department create/update permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
-| #261 | Settings and audit read permission routes | Open; Maven/PostgreSQL CI is running. |
+| #261 | Settings and audit read permission routes | Merged after Maven/PostgreSQL tests and Docker image build passed. |
 | #262 | Employee and department architecture boundaries | Open; ArchUnit guardrail CI is running. |
 
 These PRs are separate incremental coverage changes, not completion of issue #151. Re-check current CI, reviews and mergeability before merging. Do not close #151 until its full acceptance criteria are implemented and verified.
