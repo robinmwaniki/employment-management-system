@@ -1,4 +1,6 @@
-package com.ems;
+package com.ems.report.integration.security;
+
+import com.ems.TestcontainersConfiguration;
 
 import com.ems.dto.response.CompanyProfileResponse;
 import com.ems.dto.response.StatutoryRemittanceReportResponse;
