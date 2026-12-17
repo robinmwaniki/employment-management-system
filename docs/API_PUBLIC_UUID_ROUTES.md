@@ -6,6 +6,20 @@ Public UUIDs are stable resource identifiers, not credentials. Existing numeric 
 
 | Domain | Method | Route | Permission / behavior |
 |---|---|---|---|
+| Employee | GET | `/api/employees/public/{publicId}` | `employee.read` |
+| Employee | PUT / DELETE | `/api/employees/public/{publicId}` | Existing update/delete permissions and service validation |
+| Employee photo | GET / POST | `/api/employees/public/{publicId}/photo` | Employee read/update permissions |
+| Department | GET / PUT / DELETE | `/api/departments/public/{publicId}` | Existing department permissions |
+| User | GET / PUT / DELETE | `/api/users/public/{publicId}` | Existing user read/manage permissions |
+| User | POST | `/api/users/public/{publicId}/enable`, `/disable` | `user.manage` |
+| Announcement | GET / PUT / DELETE | `/api/announcements/public/{publicId}` | Read/manage permissions; employee visibility dates remain enforced |
+| Payslip | GET | `/api/payslips/public/{payrollPublicId}` | `payroll.read`; staff payslip download |
+| Self-service payslip | GET | `/api/me/payroll/public/{payrollPublicId}/payslip` | `payroll.self.read`; verifies ownership against authenticated employee |
+| Self-service leave | POST | `/api/me/leave/public/{publicId}/cancel` | `leave.self.cancel`; verifies ownership and pending status |
+
+
+| Domain | Method | Route | Permission / behavior |
+|---|---|---|---|
 | Attendance | GET | `/api/attendance/public/{publicId}` | Existing attendance read authorization |
 | Attendance | GET | `/api/attendance/employee/public/{employeePublicId}` | `attendance.read`; paginated employee attendance |
 | Leave | GET | `/api/leaves/public/{publicId}` | Existing leave read authorization |
@@ -22,7 +36,7 @@ Public UUIDs are stable resource identifiers, not credentials. Existing numeric 
 | Performance | PUT | `/api/performance/public/{publicId}` | `performance.update` |
 | Performance | DELETE | `/api/performance/public/{publicId}` | `performance.delete` |
 
-Malformed UUID path values are rejected by Spring MVC as a bad request; unknown valid UUIDs use the existing resource-not-found response handler.
+Malformed UUID path values are rejected by Spring MVC as a bad request; unknown valid UUIDs use the existing resource-not-found response handler. Self-service UUID operations derive the employee identity from the authenticated principal and do not accept a client-supplied employee ID.
 
 ## Employee references in request payloads
 

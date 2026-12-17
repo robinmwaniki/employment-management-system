@@ -36,6 +36,9 @@ public interface LeaveService {
      */
     LeaveResponse cancelOwnLeave(Long leaveId, Long employeeId);
 
+    /** UUID-addressed employee self-service cancellation. */
+    LeaveResponse cancelOwnLeave(UUID leavePublicId, Long employeeId);
+
     LeaveResponse getLeaveByPublicId(UUID publicId);
     LeaveResponse approveLeaveByPublicId(UUID publicId);
     LeaveResponse rejectLeaveByPublicId(UUID publicId);

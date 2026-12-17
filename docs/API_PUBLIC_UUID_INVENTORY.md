@@ -18,10 +18,10 @@
 | Department | BIGINT + `public_id` | `BaseEntity` | GET, PUT, DELETE `/api/departments/public/{publicId}` | Verify response/error parity; migrate frontend callers |
 | User | BIGINT + `public_id` | `BaseEntity` | GET, PUT, enable, disable, DELETE `/api/users/public/{publicId}` | Verify response/error parity; migrate frontend callers |
 | Attendance | BIGINT + `public_id` | Own immutable UUID field | GET `/api/attendance/public/{publicId}`; employee history by employee UUID; check-out by employee UUID | Add malformed/unknown UUID and route-parity coverage |
-| Leave request | BIGINT + `public_id` | `BaseEntity` | GET and approve/reject/cancel by UUID; employee history by employee UUID | Verify every state-transition UUID path has parity tests |
-| Payroll | BIGINT + `public_id` | `BaseEntity` | GET, PUT, DELETE by UUID; employee history by employee UUID | Review payslip/PDF resource lookup and add UUID support where a payroll ID is accepted |
+| Leave request | BIGINT + `public_id` | `BaseEntity` | GET and approve/reject/cancel by UUID; employee history by employee UUID; self-service cancellation at `/api/me/leave/public/{publicId}/cancel` | Verify state-transition parity and migrate frontend callers |
+| Payroll | BIGINT + `public_id` | `BaseEntity` | GET, PUT, DELETE by UUID; employee history by employee UUID; `/api/payslips/public/{payrollPublicId}` and employee-owned `/api/me/payroll/public/{payrollPublicId}/payslip` | Migrate frontend callers and retain employee-ownership checks on self-service downloads |
 | Performance review | BIGINT + `public_id` | `BaseEntity` | GET, PUT, DELETE by UUID; employee history by employee UUID | Verify response/error parity and frontend caller migration |
-| Announcement | BIGINT + `public_id` | `BaseEntity` | GET `/api/announcements/public/{publicId}`; numeric update/delete routes remain | Add UUID update/delete routes and response/request contract tests |
+| Announcement | BIGINT + `public_id` | `BaseEntity` | GET, PUT and DELETE `/api/announcements/public/{publicId}` | Keep numeric compatibility routes and migrate frontend callers |
 | Notification | BIGINT + `public_id` | `BaseEntity` | Global and personal mark-read routes support public UUIDs; numeric routes remain compatible | Verify recipient-scope, invalid UUID and numeric/UUID authorization parity |
 | System log | BIGINT + `public_id` | `BaseEntity` | Collection only | Confirm whether logs need externally addressable detail routes; otherwise keep identifiers out of public lookup surface |
 | Company profile | Integer singleton key + `public_id` | `BaseEntity` | Singleton GET/PUT; no resource ID in route | UUID route is unnecessary for singleton operations; verify response exposure |
@@ -29,12 +29,12 @@
 | Access role | BIGINT + `public_id` | UUID added/backfilled by Liquibase changeset `011` | GET/PUT/DELETE `/api/access/roles/by-public-id/{publicId}`; response exposes UUID | Verify malformed/unknown UUID behavior and migrate remaining clients |
 | Permission | Natural string primary key (`code`) | No UUID required | Read-only catalogue | Keep stable permission code as its public identifier |
 | Compatibility role | Enum value | No UUID required | Used as a role value, not a CRUD resource | Keep enum code; it is not a database resource |
-| Employee photo | Employee BIGINT key (one-to-one) | No independent UUID | Accessed through employee-scoped photo routes | Use employee public UUID for new photo routes; preserve numeric compatibility |
+| Employee photo | Employee BIGINT key (one-to-one) | No independent UUID | Upload/read `/api/employees/public/{publicId}/photo` | Preserve numeric compatibility routes; photo identity remains the employee UUID |
 | Access-role/bundle join rows | Composite relationship keys | No independent UUID | Managed through parent resources | Keep internal relationship keys private |
 
 ## Controller route audit
 
-The controller audit covered API controllers under `com.ems.controller`, `com.ems.employee.controller`, and `com.ems.department.controller`. UUID route coverage exists for employee, department, user, attendance, leave, payroll, performance, access bundles and access roles. Announcement update/delete and employee photo UUID routes remain the clearest resource-route gaps.
+The controller audit covered API controllers under `com.ems.controller`, `com.ems.employee.controller`, and `com.ems.department.controller`. UUID route coverage exists for employee, department, user, attendance, leave, payroll (including payslip downloads), performance, announcements, employee photos, access bundles and access roles. This PR adds the remaining employee self-service leave-cancellation route by UUID. Numeric compatibility routes remain intentionally available.
 
 Routes such as `/api/me/**`, dashboards, reports and collection endpoints are actor- or collection-scoped rather than resource-ID lookup routes. They do not need artificial UUID path segments.
 
@@ -42,8 +42,8 @@ Routes such as `/api/me/**`, dashboards, reports and collection endpoints are ac
 
 1. Keep the Liquibase UUID backfill additive: existing BIGINT keys and foreign keys must not change.
 2. Verify legacy rows receive unique, non-null UUIDs, a database default and a unique constraint across all 13 UUID-bearing tables.
-3. Add UUID route/request-reference parity for announcement mutations and any other externally addressable resources still using numeric identifiers.
-4. Add tests for generated UUID presence, uniqueness, immutability, repository lookup, malformed UUID (400), unknown UUID (404), and numeric/UUID authorization parity.
+3. Keep the UUID route inventory synchronized with controller mappings, including self-service routes and file-download endpoints.
+4. Maintain tests for generated UUID presence, uniqueness, immutability, repository lookup, malformed UUID (400), unknown UUID (404), and numeric/UUID authorization parity, including employee-owned self-service actions.
 5. Verify fresh-database, legacy-schema and Flyway-to-Liquibase cutover behavior with PostgreSQL Testcontainers; never reset or recreate the client database.
 6. Publish the complete OpenAPI contract and migrate gateway/frontend callers only after the downstream contract is verified.
 
