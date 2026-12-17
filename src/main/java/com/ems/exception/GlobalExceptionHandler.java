@@ -11,6 +11,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -85,6 +86,15 @@ public class GlobalExceptionHandler {
 
         return build(HttpStatus.CONFLICT,
                 "The record was changed by another request. Refresh and try again.");
+    }
+
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return build(HttpStatus.BAD_REQUEST,
+                "Invalid request parameter or path value.");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
