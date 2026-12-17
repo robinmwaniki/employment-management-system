@@ -28,6 +28,7 @@ flowchart TD
 - External testing and release gates: [docs/RELEASE_READINESS_73_83_85.md](docs/RELEASE_READINESS_73_83_85.md)
 - Database migration and cutover procedure: [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)
 - Production configuration guardrails: [docs/PRODUCTION_CONFIGURATION.md](docs/PRODUCTION_CONFIGURATION.md)
+- Provider-neutral deployment and staging smoke tests: [docs/DEPLOYMENT_AND_SMOKE_TESTS.md](docs/DEPLOYMENT_AND_SMOKE_TESTS.md)
 
 ## Functional scope
 
