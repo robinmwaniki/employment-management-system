@@ -5,6 +5,8 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.PhotoService;
 import com.ems.service.interfaces.SystemLogService;
 import com.ems.storage.PhotoStorage;
@@ -103,7 +105,8 @@ public class PhotoServiceImpl implements PhotoService {
 
     @Override
     @PreAuthorize("hasAuthority('employee.self.update')")
-    public void storeOwnPhoto(String username, MultipartFile file) {
+    public void storeOwnPhoto(MultipartFile file) {
+        String username = currentUsername();
         Employee employee = userRepository.findByUsername(username)
                 .map(com.ems.entity.User::getEmployee)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -116,7 +119,7 @@ public class PhotoServiceImpl implements PhotoService {
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('employee.self.read')")
-    public Optional<PhotoContent> findOwnPhoto(String username) {
+    public Optional<PhotoContent> findOwnPhoto() {
         Employee employee = userRepository.findByUsername(username)
                 .map(com.ems.entity.User::getEmployee)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -124,6 +127,11 @@ public class PhotoServiceImpl implements PhotoService {
             throw new ResourceNotFoundException("No employee profile is linked to this account.");
         }
         return findPhotoForResolvedEmployee(employee.getId());
+    }
+
+    private String currentUsername() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName();
     }
 
     private void storePhotoForResolvedEmployee(Employee employee, MultipartFile file) {
