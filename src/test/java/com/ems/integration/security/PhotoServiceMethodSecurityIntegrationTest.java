@@ -60,9 +60,9 @@ class PhotoServiceMethodSecurityIntegrationTest {
     void employeePhotoOperationsRequireSelfAuthorities() {
         SecurityContextHolder.clearContext();
         assertThrows(AuthenticationCredentialsNotFoundException.class,
-                () -> photoService.findOwnPhoto("missing-user"));
+                () -> photoService.findOwnPhoto());
         assertThrows(AuthenticationCredentialsNotFoundException.class,
-                () -> photoService.storeOwnPhoto("missing-user", emptyPhoto()));
+                () -> photoService.storeOwnPhoto(emptyPhoto()));
 
         authenticate("photo-staff-only", "employee.read", "employee.update");
         assertThrows(AccessDeniedException.class,
