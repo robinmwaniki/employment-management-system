@@ -28,6 +28,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -108,6 +109,16 @@ class AttendancePermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/attendance/public/" + attendance.getPublicId()))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(authorities = "attendance.read")
+    void publicUuidLookupRejectsMalformedAndUnknownAttendanceIdentifiers() throws Exception {
+        mockMvc.perform(get("/api/attendance/public/not-a-uuid"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/attendance/public/" + UUID.randomUUID()))
+                .andExpect(status().isNotFound());
     }
 
     private Attendance createAttendance() {
