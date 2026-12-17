@@ -12,6 +12,7 @@ import com.ems.service.interfaces.NotificationService;
 import com.ems.service.interfaces.PerformanceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class PerformanceServiceImpl
     private final NotificationService notificationService;
 
     @Override
+    @PreAuthorize("hasAuthority('performance.create')")
     public PerformanceResponse createReview(
             PerformanceRequest request) {
 
@@ -57,6 +59,7 @@ public class PerformanceServiceImpl
     }
 
     @Override
+    @PreAuthorize("hasAuthority('performance.update')")
     public PerformanceResponse updateReview(
             Long id,
             PerformanceRequest request) {
@@ -83,6 +86,7 @@ public class PerformanceServiceImpl
     }
 
     @Override
+    @PreAuthorize("hasAuthority('performance.delete')")
     public void deleteReview(Long id) {
 
         PerformanceReview review =
@@ -96,6 +100,7 @@ public class PerformanceServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('performance.read')")
     public PerformanceResponse getReviewById(Long id) {
 
         PerformanceReview review =
@@ -109,6 +114,7 @@ public class PerformanceServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('performance.read')")
     public Page<PerformanceResponse> getAllReviews(
             int page,
             int size) {
@@ -122,6 +128,7 @@ public class PerformanceServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('performance.read')")
     public Page<PerformanceResponse> getEmployeeReviews(
             Long employeeId,
             int page,
@@ -143,6 +150,7 @@ public class PerformanceServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('performance.read')")
     public Page<PerformanceResponse> getEmployeeReviews(
             UUID employeePublicId, int page, int size) {
         Employee employee = employeeRepository.findByPublicId(employeePublicId)
@@ -155,18 +163,21 @@ public class PerformanceServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('performance.read')")
     public PerformanceResponse getReviewByPublicId(java.util.UUID publicId) {
         PerformanceReview review = findReviewByPublicId(publicId);
         return PerformanceMapper.toResponse(review);
     }
 
     @Override
+    @PreAuthorize("hasAuthority('performance.update')")
     public PerformanceResponse updateReviewByPublicId(
             java.util.UUID publicId, PerformanceRequest request) {
         return updateReview(findReviewByPublicId(publicId).getId(), request);
     }
 
     @Override
+    @PreAuthorize("hasAuthority('performance.delete')")
     public void deleteReviewByPublicId(java.util.UUID publicId) {
         deleteReview(findReviewByPublicId(publicId).getId());
     }
