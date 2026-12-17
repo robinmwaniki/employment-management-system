@@ -146,6 +146,44 @@ class AccessAdministrationPermissionAuthorizationIntegrationTest {
         }
     }
 
+    @Test
+    @Transactional
+    void malformedBundleAndRolePublicIdsAreRejectedForReadAndMutationRoutes() throws Exception {
+        User manager = createUser("access-uuid-validation-" + suffix() + "@example.test",
+                Set.of("access.manage"));
+        String token = bearerToken(manager);
+        String bundleBody = """
+                {
+                  "code": "UUID_VALIDATION_BUNDLE_%s",
+                  "name": "UUID validation bundle",
+                  "description": "Synthetic request for malformed UUID route validation.",
+                  "permissionCodes": ["employee.read"]
+                }
+                """.formatted(suffix());
+        String roleBody = """
+                {
+                  "code": "UUID_VALIDATION_ROLE_%s",
+                  "name": "UUID validation role",
+                  "description": "Synthetic request for malformed UUID route validation.",
+                  "bundleIds": [],
+                  "bundlePublicIds": []
+                }
+                """.formatted(suffix());
+
+        List<Route> malformedRoutes = List.of(
+                new Route("GET", "/api/access/bundles/by-public-id/not-a-uuid", null, 400),
+                new Route("PUT", "/api/access/bundles/by-public-id/not-a-uuid", bundleBody, 400),
+                new Route("DELETE", "/api/access/bundles/by-public-id/not-a-uuid", null, 400),
+                new Route("GET", "/api/access/roles/by-public-id/not-a-uuid", null, 400),
+                new Route("PUT", "/api/access/roles/by-public-id/not-a-uuid", roleBody, 400),
+                new Route("DELETE", "/api/access/roles/by-public-id/not-a-uuid", null, 400)
+        );
+
+        for (Route route : malformedRoutes) {
+            perform(route, token).andExpect(status().isBadRequest());
+        }
+    }
+
     private org.springframework.test.web.servlet.ResultActions perform(
             Route route, String bearerToken) throws Exception {
         MockHttpServletRequestBuilder request = request(
