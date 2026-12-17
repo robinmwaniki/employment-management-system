@@ -8,6 +8,7 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.PerformanceMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PerformanceRepository;
+import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.NotificationService;
 import com.ems.service.interfaces.PerformanceService;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class PerformanceServiceImpl
 
     private final PerformanceRepository performanceRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
     private final NotificationService notificationService;
 
     @Override
@@ -150,6 +152,19 @@ public class PerformanceServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('performance.self.read')")
+    public Page<PerformanceResponse> getOwnPerformanceReviews(String username, int page, int size) {
+        Employee employee = userRepository.findByUsername(username)
+                .map(com.ems.entity.User::getEmployee)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (employee == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        Pageable pageable = PageRequest.of(page, size);
+        return performanceRepository.findByEmployee(employee, pageable)
+                .map(PerformanceMapper::toResponse);
+    }
+
     @PreAuthorize("hasAuthority('performance.read')")
     public Page<PerformanceResponse> getEmployeeReviews(
             UUID employeePublicId, int page, int size) {
