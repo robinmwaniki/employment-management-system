@@ -42,7 +42,8 @@ class AccessAdministrationAuditBeforeAfterIntegrationTest {
                 new UsernamePasswordAuthenticationToken(
                         "audit-test-admin",
                         "not-used",
-                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"),
+                        new SimpleGrantedAuthority("access.manage"))));
         try {
             String suffix = UUID.randomUUID().toString().replace("-", "");
             String bundleCode = "TEST_AUDIT_CHANGE_" + suffix;
@@ -89,7 +90,8 @@ class AccessAdministrationAuditBeforeAfterIntegrationTest {
                 new UsernamePasswordAuthenticationToken(
                         "audit-delete-admin",
                         "not-used",
-                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"),
+                                new SimpleGrantedAuthority("access.manage"))));
         try {
             String suffix = UUID.randomUUID().toString().replace("-", "");
             String bundleCode = "TEST_AUDIT_DELETE_" + suffix;

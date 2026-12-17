@@ -39,7 +39,8 @@ class AccessRoleAuditPersistenceIntegrationTest {
                 new UsernamePasswordAuthenticationToken(
                         "audit-role-admin",
                         "not-used",
-                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"),
+                        new SimpleGrantedAuthority("access.manage"))));
         try {
             String suffix = UUID.randomUUID().toString().replace("-", "");
             String firstBundleCode = "ROLE_AUDIT_BUNDLE_A_" + suffix;

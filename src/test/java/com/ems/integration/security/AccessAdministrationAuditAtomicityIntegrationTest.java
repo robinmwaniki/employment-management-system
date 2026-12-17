@@ -10,7 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -48,15 +52,26 @@ class AccessAdministrationAuditAtomicityIntegrationTest {
                 "Must not persist without its security audit record.",
                 Set.of("employee.read"));
 
-        doThrow(new IllegalStateException("Audit persistence unavailable"))
-                .when(systemLogService)
-                .saveSecurityAuditLog(any(), any(), eq("CREATE ACCESS BUNDLE"), anyString());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "audit-rollback-admin",
+                        "not-used",
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_ADMIN"),
+                                new SimpleGrantedAuthority("access.manage"))));
+        try {
+            doThrow(new IllegalStateException("Audit persistence unavailable"))
+                    .when(systemLogService)
+                    .saveSecurityAuditLog(any(), any(), eq("CREATE ACCESS BUNDLE"), anyString());
 
-        assertThrows(IllegalStateException.class,
-                () -> accessAdministrationService.createBundle(request));
+            assertThrows(IllegalStateException.class,
+                    () -> accessAdministrationService.createBundle(request));
 
-        // The service method owns the transaction. This assertion runs after
-        // its proxy has rolled the transaction back.
-        assertThat(accessBundleRepository.existsByCode(bundleCode)).isFalse();
+            // The service method owns the transaction. This assertion runs after
+            // its proxy has rolled the transaction back.
+            assertThat(accessBundleRepository.existsByCode(bundleCode)).isFalse();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 }
