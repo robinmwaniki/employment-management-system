@@ -1,7 +1,5 @@
 package com.ems.controller;
 
-import com.ems.entity.Employee;
-import com.ems.entity.User;
 import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.AnnouncementService;
 import com.ems.service.interfaces.AttendanceService;
@@ -28,9 +26,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Verifies the employee self-service photo response contract.
- */
+/** Verifies the employee self-service photo response contract. */
 @ExtendWith(MockitoExtension.class)
 class MeControllerPhotoResponseTest {
 
@@ -50,15 +46,9 @@ class MeControllerPhotoResponseTest {
 
     @Test
     void employeeReceivesOwnPhotoBytesAndDetectedContentType() {
-        Long employeeId = 10L;
         byte[] photoBytes = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x01};
         Authentication authentication = authenticationFor("employee.user");
-        when(userRepository.findByUsername("employee.user"))
-                .thenReturn(Optional.of(User.builder()
-                        .username("employee.user")
-                        .employee(Employee.builder().id(employeeId).build())
-                        .build()));
-        when(photoService.findPhoto(employeeId))
+        when(photoService.findOwnPhoto("employee.user"))
                 .thenReturn(Optional.of(new PhotoService.PhotoContent("image/jpeg", photoBytes)));
 
         var response = meController.photo(authentication);
@@ -66,24 +56,18 @@ class MeControllerPhotoResponseTest {
         assertEquals(200, response.getStatusCode().value());
         assertEquals(MediaType.IMAGE_JPEG, response.getHeaders().getContentType());
         assertArrayEquals(photoBytes, response.getBody());
-        verify(photoService).findPhoto(employeeId);
+        verify(photoService).findOwnPhoto("employee.user");
     }
 
     @Test
     void missingPhotoReturnsNotFoundForAuthenticatedEmployee() {
-        Long employeeId = 10L;
         Authentication authentication = authenticationFor("employee.user");
-        when(userRepository.findByUsername("employee.user"))
-                .thenReturn(Optional.of(User.builder()
-                        .username("employee.user")
-                        .employee(Employee.builder().id(employeeId).build())
-                        .build()));
-        when(photoService.findPhoto(employeeId)).thenReturn(Optional.empty());
+        when(photoService.findOwnPhoto("employee.user")).thenReturn(Optional.empty());
 
         var response = meController.photo(authentication);
 
         assertEquals(404, response.getStatusCode().value());
-        verify(photoService).findPhoto(employeeId);
+        verify(photoService).findOwnPhoto("employee.user");
     }
 
     private Authentication authenticationFor(String username) {
