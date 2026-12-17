@@ -1,4 +1,6 @@
-package com.ems;
+package com.ems.security.integration;
+
+import com.ems.TestcontainersConfiguration;
 
 import com.ems.security.jwt.JwtService;
 import com.ems.entity.Department;
