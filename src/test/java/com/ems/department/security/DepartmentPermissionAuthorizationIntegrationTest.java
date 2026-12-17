@@ -100,6 +100,23 @@ class DepartmentPermissionAuthorizationIntegrationTest {
 
     @Test
     @Transactional
+    void publicUuidLookupRejectsMalformedAndUnknownIdentifiers() throws Exception {
+        User reader = createEmployeeUser("department-public-uuid-reader-"
+                        + UUID.randomUUID() + "@example.test",
+                Set.of("department.read"));
+        String token = bearer(tokenFor(reader.getUsername()));
+
+        mockMvc.perform(get("/api/departments/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/departments/public/" + UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Transactional
     void departmentDeletePermissionProtectsNumericAndPublicUuidRoutes() throws Exception {
         Department numericDepartment = createDepartment();
         Department publicDepartment = createDepartment();
