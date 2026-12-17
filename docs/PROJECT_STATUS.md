@@ -63,6 +63,7 @@ The following previously tracked backend issues are closed and must not be descr
 | #309 | Payroll service-level authorization | Open; Code Test running |
 | #310 | Leave service-level authorization | Open; refreshed on current develop and awaiting CI |
 | #312 | Notification service-level authorization for staff and employee-scoped operations | Open; Code Test pending |
+| #313 | Malformed performance review and employee-history public UUID validation | Open; Code Test running |
 
 The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
 
