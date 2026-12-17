@@ -110,6 +110,22 @@ class AttendancePermissionAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @Transactional
+    void publicUuidLookupRejectsMalformedAndUnknownAttendanceIdentifiers() throws Exception {
+        User reader = createEmployeeUser("attendance-public-uuid-reader-" + suffix() + "@example.test",
+                Set.of("attendance.read"));
+        String readerToken = bearer(tokenFor(reader.getUsername()));
+
+        mockMvc.perform(get("/api/attendance/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, readerToken))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/attendance/public/" + UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, readerToken))
+                .andExpect(status().isNotFound());
+    }
+
     private Attendance createAttendance() {
         String unique = suffix();
         Department department = departmentRepository.saveAndFlush(Department.builder()
