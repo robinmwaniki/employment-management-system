@@ -104,6 +104,22 @@ class UserPermissionAuthorizationIntegrationTest {
 
     @Test
     @Transactional
+    void publicUuidLookupRejectsMalformedAndUnknownIdentifiers() throws Exception {
+        User reader = createUser("user-public-uuid-validation-" + suffix() + "@example.test",
+                Set.of("user.read"));
+        String token = bearerToken(reader);
+
+        mockMvc.perform(get("/api/users/public/not-a-uuid")
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/users/public/" + UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Transactional
     void userManagePermissionProtectsPublicUuidAccountMutations() throws Exception {
         String suffix = suffix();
         User manager = createUser("user-manage-manager-" + suffix + "@example.test",
