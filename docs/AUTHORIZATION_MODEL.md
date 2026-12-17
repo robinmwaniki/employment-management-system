@@ -24,6 +24,18 @@ The 45-code catalogue covers employees, departments, attendance, leave, payroll,
 
 There is no implicit deny override in this phase: effective permissions are additive. A later policy extension must define explicit deny precedence before deny rules are introduced. Built-in roles and bundles are protected templates; custom roles and bundles are managed through the access administration API.
 
+## Assignment and conflict semantics
+
+- Updating a role replaces its current bundle set with the submitted bundle references.
+- Updating a bundle replaces its current permission set with the submitted permission codes.
+- Assigning roles to a user replaces that user's **custom role assignments** with the submitted set while preserving existing built-in compatibility roles.
+- Numeric role IDs and public UUID role references may be submitted together. Unknown references and duplicate references are rejected.
+- Permissions granted through any remaining assigned role/bundle continue to be effective. There is no deny-overrides rule: omitting a permission from one role does not cancel a grant from another role.
+- The full administrator bundle cannot be attached to a custom role. Built-in roles and bundles cannot be modified or deleted through custom-role administration.
+- Administrators cannot assign roles to their own account or modify a role or bundle already assigned to themselves. Access-management mutations require `access.manage`; catalogue reads accept `access.read` or `access.manage`.
+
+Administrators must review a user's combined permissions across every assigned role. The current model is additive and does not support explicit deny assignments.
+
 ## Security boundary
 
 Permission authorities are loaded from the database, not from request payloads or untrusted JWT content. The JWT filter reloads the user and current assignments for each authenticated request, so revoking an assignment takes effect on the next request. Disabling a user also rejects their existing token immediately.
@@ -36,7 +48,11 @@ Employee self-service methods have operation-specific authorities and continue t
 
 Access role, bundle and user-assignment mutations write system-log audit entries using the authenticated actor from the security context. Create/update/delete operations include the target and the relevant before/after permission, bundle or role state. These security audit writes use a strict persistence path inside the access-administration transaction: if the audit insert fails, the access mutation fails and rolls back. General application logs retain their non-blocking behavior. The access service prevents self-assignment, self-modification of assigned roles/bundles, mutation of built-in roles/bundles, and deletion while resources remain assigned.
 
-The remaining authorization acceptance work includes a complete route-by-route allow/deny matrix, durable audit-row coverage for every role/bundle/user-assignment mutation, permission-aware React workflows, and verification of revocation, disabled-account and ownership behavior with bearer-token PostgreSQL integration tests. Last-administrator safeguards (including concurrent requests), strict audit-failure rollback, and bundle permission before/after audit persistence now have regression coverage. Do not treat the current rollout as complete until the remaining gates pass.
+## Verification status
+
+PostgreSQL-backed tests cover same-token permission revocation, disabled-account rejection, selected resource ownership checks, and last-administrator safeguards. Separate route-coverage PRs are extending positive/negative/unauthenticated checks to each controller method and numeric/public-UUID alias. The remaining work includes full per-route coverage, durable audit-row verification for all role and user-assignment mutation variants, and cross-repository React access-management workflow verification.
+
+Do not close issue #151 until every acceptance criterion has evidence and the full backend CI suite passes. Do not promote the release branch or run these tests against production data.
 
 ## Public identifiers for access resources
 
