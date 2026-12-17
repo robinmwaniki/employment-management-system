@@ -58,10 +58,11 @@ The following previously tracked backend issues are closed and must not be descr
 | #296 | Announcement service-level authorization | Merged |
 | #300 | README package tree reconciled with the actual hybrid source layout | Merged |
 | #302 | Malformed leave public UUID validation | Merged |
-| #307 | Malformed access-bundle and access-role public UUID validation | Open; Code Test passed, merge action not yet completed |
-| #308 | Public UUID lookup validation for user, announcement, payroll and notification routes | Open; Code Test rerunning after notification cases were added |
+| #307 | Malformed access-bundle and access-role public UUID validation | Merged; Code Test passed |
+| #308 | Public UUID lookup validation for user, announcement, payroll and notification routes, including malformed notification UUIDs | Merged; Code Test passed |
 | #309 | Payroll service-level authorization | Open; Code Test running |
 | #310 | Leave service-level authorization | Open; refreshed on current develop and awaiting CI |
+| #312 | Notification service-level authorization for staff and employee-scoped operations | Open; Code Test pending |
 
 The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
 
