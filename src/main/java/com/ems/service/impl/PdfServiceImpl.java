@@ -3,6 +3,8 @@ package com.ems.service.impl;
 import com.ems.entity.Payroll;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.PayrollRepository;
+import com.ems.exception.ResourceNotFoundException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.ems.service.interfaces.PdfService;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
@@ -51,6 +53,7 @@ public class PdfServiceImpl implements PdfService {
     private String companyName;
 
     @Override
+    @PreAuthorize("hasAuthority('payroll.read')")
     public byte[] generatePayslip(UUID payrollPublicId) {
         Payroll payroll = payrollRepository.findByPublicId(payrollPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll not found."));
@@ -58,6 +61,7 @@ public class PdfServiceImpl implements PdfService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('payroll.read')")
     public byte[] generatePayslip(Long payrollId) {
         Payroll payroll = payrollRepository.findById(payrollId)
                 .orElseThrow(() -> new ResourceNotFoundException(
