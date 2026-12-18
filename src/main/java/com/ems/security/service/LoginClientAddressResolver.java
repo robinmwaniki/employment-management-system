@@ -16,7 +16,7 @@ public class LoginClientAddressResolver {
     private final List<String> trustedProxyCidrs;
 
     public LoginClientAddressResolver(
-            @Value("\${EMS_TRUSTED_PROXY_CIDRS:}") String trustedProxyCidrs) {
+            @Value("${EMS_TRUSTED_PROXY_CIDRS:}") String trustedProxyCidrs) {
         this.trustedProxyCidrs = Arrays.stream(trustedProxyCidrs.split(","))
                 .map(String::trim).filter(value -> !value.isEmpty()).toList();
     }
