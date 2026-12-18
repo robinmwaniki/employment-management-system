@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.identity.controller;
 
 import com.ems.dto.request.UserRequest;
 import com.ems.dto.response.UserResponse;

@@ -65,6 +65,13 @@ class DepartmentArchitectureTest {
                     .resideInAnyPackage("com.ems.repository..", "com.ems.report.repository..");
 
     @ArchTest
+    static final ArchRule identityControllersMustNotAccessRepositories =
+            noClasses()
+                    .that().resideInAPackage("com.ems.identity.controller..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("com.ems.repository..", "com.ems.identity.repository..");
+
+    @ArchTest
     static final ArchRule applicationServicesMustNotDependOnDomainControllers =
             noClasses()
                     .that().resideInAPackage("com.ems.service..")
@@ -72,7 +79,8 @@ class DepartmentArchitectureTest {
                     .resideInAnyPackage(
                             "com.ems.employee.controller..",
                             "com.ems.department.controller..",
-                            "com.ems.report.controller..");
+                            "com.ems.report.controller..",
+                            "com.ems.identity.controller..");
 
     @ArchTest
     static final ArchRule employeeMappersMustNotDependOnApplicationServices =
