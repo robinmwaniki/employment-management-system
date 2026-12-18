@@ -15,6 +15,8 @@ import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -188,4 +190,43 @@ class SelfServiceOwnershipTests {
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.anyString());
     }
+
+
+    @Test
+    void employeeCannotReadAnotherEmployeesPayrollByPublicUuid() {
+        UUID payrollPublicId = UUID.randomUUID();
+        Employee authenticatedEmployee = Employee.builder().id(10L).build();
+        Employee payrollOwner = Employee.builder().id(20L).build();
+        Payroll payroll = Payroll.builder()
+                .id(502L)
+                .employee(payrollOwner)
+                .build();
+        payroll.setPublicId(payrollPublicId);
+        authenticateAs(authenticatedEmployee);
+        when(payrollRepository.findByPublicId(payrollPublicId)).thenReturn(Optional.of(payroll));
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> payrollService.getEmployeePayroll(20L, payrollPublicId));
+
+        verify(payrollRepository).findByPublicId(payrollPublicId);
+        verify(userRepository).findByUsername("employee-10");
+    }
+
+    @Test
+    void employeePayrollListUsesAuthenticatedEmployeeInsteadOfForgedRequestId() {
+        Employee authenticatedEmployee = Employee.builder().id(10L).build();
+        authenticateAs(authenticatedEmployee);
+        when(payrollRepository.findByEmployee(authenticatedEmployee, PageRequest.of(0, 12)))
+                .thenReturn(Page.empty());
+
+        Page<?> result = payrollService.getEmployeePayrolls(20L, 0, 12);
+
+        assertEquals(0, result.getTotalElements());
+        verify(payrollRepository).findByEmployee(authenticatedEmployee, PageRequest.of(0, 12));
+        verify(userRepository).findByUsername("employee-10");
+        verify(payrollRepository, never()).findByEmployee(
+                org.mockito.ArgumentMatchers.argThat(employee -> employee.getId().equals(20L)),
+                org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Pageable.class));
+    }
+
 }
