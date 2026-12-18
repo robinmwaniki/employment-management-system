@@ -39,7 +39,7 @@ public class LoginAttemptService {
                 locked_until, expires_at, updated_at
             )
             VALUES (?, ?, 1, CURRENT_TIMESTAMP, NULL,
-                    CURRENT_TIMESTAMP + INTERVAL '24 hours', CURRENT_TIMESTAMP)
+                    CURRENT_TIMESTAMP + (? * INTERVAL '1 minute'), CURRENT_TIMESTAMP)
             ON CONFLICT (dimension, key_hash) DO UPDATE SET
                 failure_count = CASE WHEN %1$s
                     THEN 1 ELSE login_attempts.failure_count + 1 END,
@@ -51,7 +51,7 @@ public class LoginAttemptService {
                     THEN CURRENT_TIMESTAMP + (? * INTERVAL '1 minute')
                     ELSE NULL
                 END,
-                expires_at = CURRENT_TIMESTAMP + INTERVAL '24 hours',
+                expires_at = CURRENT_TIMESTAMP + (? * INTERVAL '1 minute'),
                 updated_at = CURRENT_TIMESTAMP
             """.formatted(RESET_WINDOW, RESET_WINDOW, RESET_WINDOW);
 
@@ -72,6 +72,7 @@ public class LoginAttemptService {
     private final long windowMinutes;
     private final long accountLockoutMinutes;
     private final long clientLockoutMinutes;
+    private final long retentionMinutes;
     private final byte[] hashSecret;
 
     public LoginAttemptService(
@@ -96,6 +97,8 @@ public class LoginAttemptService {
         this.windowMinutes = windowMinutes;
         this.accountLockoutMinutes = accountLockoutMinutes;
         this.clientLockoutMinutes = clientLockoutMinutes;
+        this.retentionMinutes = Math.max(24 * 60L,
+                windowMinutes + Math.max(accountLockoutMinutes, clientLockoutMinutes));
         this.hashSecret = hashSecret.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -162,11 +165,13 @@ public class LoginAttemptService {
         jdbcTemplate.update(RECORD_FAILURE_SQL,
                 dimension,
                 fingerprint(dimension, identifier),
+                retentionMinutes,
                 windowMinutes,
                 windowMinutes,
                 windowMinutes,
                 maxAttempts,
-                lockoutMinutes);
+                lockoutMinutes,
+                retentionMinutes);
     }
 
     private String normalizeAccount(String username) {
