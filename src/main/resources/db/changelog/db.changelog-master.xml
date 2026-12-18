@@ -44,4 +44,5 @@
     <include file="db/changelog/changes/010-stable-public-uuid-identifiers.xml"/>
     <include file="db/changelog/changes/011-access-control-public-uuids.xml"/>
     <include file="db/changelog/changes/012-self-service-permissions.xml"/>
+    <include file="db/changelog/changes/013-postgresql-login-attempt-throttling.xml"/>
 </databaseChangeLog>
