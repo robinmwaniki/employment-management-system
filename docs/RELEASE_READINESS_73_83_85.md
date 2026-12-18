@@ -99,7 +99,7 @@ Before production release, verify the effective environment configuration and ho
 - [ ] Database pool maximums are budgeted across the maximum number of backend replicas.
 - [ ] HTTPS, trusted proxy settings, upload persistence, health probes and log redaction are verified.
 - [ ] Backups, restore procedure, migration failure handling and rollback owner are documented and tested.
-- [ ] Automated production-profile configuration validation is added and passes before release.
+- [x] Automated production-profile configuration validation is implemented with unit coverage for required secrets, database host/TLS settings, CORS, Swagger and storage-provider configuration. Re-run the full CI suite and verify effective hosting values in isolated staging before release.
 
 Do not use development profile defaults in a shared or production environment. Do not expose Actuator, Swagger or management endpoints without an explicit access policy.
 
