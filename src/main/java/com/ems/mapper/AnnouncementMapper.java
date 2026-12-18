@@ -20,6 +20,7 @@ public class AnnouncementMapper {
 
         return AnnouncementResponse.builder()
                 .id(announcement.getId())
+                .publicId(announcement.getPublicId())
                 .title(announcement.getTitle())
                 .message(announcement.getMessage())
                 .publishDate(announcement.getPublishDate())

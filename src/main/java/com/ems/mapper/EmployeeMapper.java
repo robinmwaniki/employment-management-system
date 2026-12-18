@@ -8,6 +8,7 @@ public class EmployeeMapper {
     public static EmployeeResponse toResponse(Employee employee) {
         return EmployeeResponse.builder()
                 .id(employee.getId())
+                .publicId(employee.getPublicId())
                 .firstName(employee.getFirstName())
                 .lastName(employee.getLastName())
                 .email(employee.getEmail())

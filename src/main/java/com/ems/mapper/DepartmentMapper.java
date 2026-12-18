@@ -18,6 +18,7 @@ public class DepartmentMapper {
 
         return DepartmentResponse.builder()
                 .id(department.getId())
+                .publicId(department.getPublicId())
                 .name(department.getName())
                 .code(department.getCode())
                 .build();

@@ -4,11 +4,13 @@ import lombok.Builder;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Data
 @Builder
 public class EmployeeResponse {
     private Long id;
+    private UUID publicId;
     private String firstName;
     private String lastName;
     private String email;

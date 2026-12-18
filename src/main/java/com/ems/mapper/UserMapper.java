@@ -9,6 +9,7 @@ public class UserMapper {
 
         UserResponse.UserResponseBuilder builder = UserResponse.builder()
                 .id(user.getId())
+                .publicId(user.getPublicId())
                 .username(user.getUsername())
                 .role(user.getRole())
                 .enabled(user.getEnabled());

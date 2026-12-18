@@ -4,12 +4,14 @@ import lombok.Builder;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.UUID;
 
 /** Payroll amounts and the statutory calculation snapshot for one pay period. */
 @Data
 @Builder
 public class PayrollResponse {
     private Long id;
+    private UUID publicId;
     private Long employeeId;
     private String employeeName;
     private YearMonth payrollMonth;

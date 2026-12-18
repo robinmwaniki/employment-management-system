@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.PrePersist;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * The profile photo of one employee. Kept in its own table so that employee
@@ -25,6 +27,9 @@ import java.time.LocalDateTime;
 @Builder
 public class EmployeePhoto {
 
+    @Column(name = "public_id", nullable = false, updatable = false, unique = true)
+    private UUID publicId;
+
     /** Same value as the employee's id: at most one photo per employee. */
     @Id
     @Column(name = "employee_id")
@@ -38,4 +43,11 @@ public class EmployeePhoto {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void generatePublicId() {
+        if (publicId == null) {
+            publicId = UUID.randomUUID();
+        }
+    }
 }

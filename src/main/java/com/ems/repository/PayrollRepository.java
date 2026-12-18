@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface PayrollRepository extends JpaRepository<Payroll, Long> {
+    Optional<Payroll> findByPublicId(UUID publicId);
     List<Payroll> findByEmployee(Employee employee);
     Page<Payroll> findByEmployee(Employee employee, Pageable pageable);
     Optional<Payroll> findByEmployeeAndPayrollMonth(Employee employee, YearMonth payrollMonth);

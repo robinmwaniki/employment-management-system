@@ -13,6 +13,7 @@ public class PerformanceMapper {
 
         return PerformanceResponse.builder()
                 .id(review.getId())
+                .publicId(review.getPublicId())
                 .employeeId(review.getEmployee().getId())
                 .employeeName(
                         review.getEmployee().getFirstName()
