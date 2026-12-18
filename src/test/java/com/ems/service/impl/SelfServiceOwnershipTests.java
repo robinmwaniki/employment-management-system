@@ -15,6 +15,7 @@ import com.ems.repository.PayrollRepository;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -167,6 +168,11 @@ class SelfServiceOwnershipTests {
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.anyString());
     }
+    @AfterEach
+    void clearAuthentication() {
+        SecurityContextHolder.clearContext();
+    }
+
     private void authenticateAs(Employee employee, String username) {
         User user = User.builder().username(username).employee(employee).build();
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
