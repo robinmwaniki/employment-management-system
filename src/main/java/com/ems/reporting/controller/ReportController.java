@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.reporting.controller;
 
 import com.ems.dto.response.*;
 import com.ems.employee.dto.response.EmployeeResponse;
