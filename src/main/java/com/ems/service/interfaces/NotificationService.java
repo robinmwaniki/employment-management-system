@@ -39,4 +39,11 @@ public interface NotificationService {
 
     void markAllAsReadForEmployee(Long employeeId);
 
+    /** Principal-bound self-service operations; callers cannot supply another employee ID. */
+    List<NotificationResponse> getOwnNotifications();
+    long getOwnUnreadCount();
+    void markOwnNotificationAsRead(Long id);
+    void markOwnNotificationAsReadByPublicId(UUID publicId);
+    void markAllOwnNotificationsAsRead();
+
 }
