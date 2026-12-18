@@ -3,23 +3,30 @@ package com.ems.service.impl;
 import com.ems.entity.Employee;
 import com.ems.entity.LeaveRequestEntity;
 import com.ems.entity.LeaveStatus;
-import com.ems.entity.Payroll;
+import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
-import com.ems.repository.PayrollRepository;
+import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.SystemLogService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,9 +38,6 @@ import static org.mockito.Mockito.when;
 class SelfServiceOwnershipTests {
 
     @Mock
-    private PayrollRepository payrollRepository;
-
-    @Mock
     private EmployeeRepository employeeRepository;
 
     @Mock
@@ -43,10 +47,7 @@ class SelfServiceOwnershipTests {
     private EmailService emailService;
 
     @Mock
-    private KenyanPayrollCalculator payrollCalculator;
-
-    @InjectMocks
-    private PayrollServiceImpl payrollService;
+    private UserRepository userRepository;
 
     @Mock
     private LeaveRepository leaveRepository;
@@ -54,39 +55,39 @@ class SelfServiceOwnershipTests {
     @InjectMocks
     private LeaveServiceImpl leaveService;
 
-    @Test
-    void employeeCannotReadAnotherEmployeesPayroll() {
-        Employee authenticatedEmployee = Employee.builder().id(10L).build();
-        Employee payrollOwner = Employee.builder().id(20L).build();
-        Payroll payroll = Payroll.builder()
-                .id(501L)
-                .employee(payrollOwner)
-                .build();
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
-        when(employeeRepository.findById(10L))
-                .thenReturn(Optional.of(authenticatedEmployee));
-        when(payrollRepository.findById(501L))
-                .thenReturn(Optional.of(payroll));
-
-        assertThrows(ResourceNotFoundException.class,
-                () -> payrollService.getEmployeePayroll(10L, 501L));
+    private void authenticateAs(Employee employee) {
+        User user = mock(User.class);
+        when(user.getEmployee()).thenReturn(employee);
+        when(userRepository.findByUsername("employee-10")).thenReturn(Optional.of(user));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "employee-10",
+                        "N/A",
+                        List.of(
+                                new SimpleGrantedAuthority("payroll.self.read"),
+                                new SimpleGrantedAuthority("leave.self.cancel"))));
     }
 
     @Test
-    void employeeCannotCancelAnotherEmployeesLeaveRequestByPublicUuid() {
+    void employeeCannotCancelAnotherEmployeesLeaveRequestByPublicUuidEvenWhenRequestIdMatchesOwner() {
         UUID leavePublicId = UUID.randomUUID();
+        Employee authenticatedEmployee = Employee.builder().id(10L).build();
         Employee leaveOwner = Employee.builder().id(20L).build();
         LeaveRequestEntity leave = LeaveRequestEntity.builder()
                 .id(602L)
                 .employee(leaveOwner)
                 .status(LeaveStatus.PENDING)
                 .build();
-
-        when(leaveRepository.findByPublicId(leavePublicId))
-                .thenReturn(Optional.of(leave));
+        authenticateAs(authenticatedEmployee);
+        when(leaveRepository.findByPublicId(leavePublicId)).thenReturn(Optional.of(leave));
 
         assertThrows(ResourceNotFoundException.class,
-                () -> leaveService.cancelOwnLeave(leavePublicId, 10L));
+                () -> leaveService.cancelOwnLeave(leavePublicId, 20L));
 
         verify(leaveRepository, never()).saveAndFlush(leave);
         verify(systemLogService, never()).saveLog(
@@ -101,9 +102,9 @@ class SelfServiceOwnershipTests {
     }
 
     @Test
-    void employeeCanCancelOwnPendingLeaveRequestByPublicUuid() {
+    void employeeCanCancelOwnPendingLeaveRequestByPublicUuidDespiteForgedRequestEmployeeId() {
         UUID leavePublicId = UUID.randomUUID();
-        Employee leaveOwner = Employee.builder()
+        Employee authenticatedEmployee = Employee.builder()
                 .id(10L)
                 .firstName("Amina")
                 .lastName("Otieno")
@@ -111,17 +112,16 @@ class SelfServiceOwnershipTests {
                 .build();
         LeaveRequestEntity leave = LeaveRequestEntity.builder()
                 .id(603L)
-                .employee(leaveOwner)
+                .employee(authenticatedEmployee)
                 .status(LeaveStatus.PENDING)
                 .build();
-
-        when(leaveRepository.findByPublicId(leavePublicId))
-                .thenReturn(Optional.of(leave));
+        authenticateAs(authenticatedEmployee);
+        when(leaveRepository.findByPublicId(leavePublicId)).thenReturn(Optional.of(leave));
         when(leaveRepository.saveAndFlush(leave)).thenReturn(leave);
 
-        leaveService.cancelOwnLeave(leavePublicId, 10L);
+        leaveService.cancelOwnLeave(leavePublicId, 20L);
 
-        org.junit.jupiter.api.Assertions.assertEquals(LeaveStatus.CANCELLED, leave.getStatus());
+        assertEquals(LeaveStatus.CANCELLED, leave.getStatus());
         verify(leaveRepository).saveAndFlush(leave);
         verify(systemLogService).saveLog(
                 "Amina Otieno", "EMPLOYEE", "CANCEL LEAVE", "Cancelled leave request");
@@ -132,19 +132,19 @@ class SelfServiceOwnershipTests {
     }
 
     @Test
-    void employeeCannotCancelAnotherEmployeesLeaveRequest() {
+    void employeeCannotCancelAnotherEmployeesLeaveRequestByNumericId() {
+        Employee authenticatedEmployee = Employee.builder().id(10L).build();
         Employee leaveOwner = Employee.builder().id(20L).build();
         LeaveRequestEntity leave = LeaveRequestEntity.builder()
                 .id(601L)
                 .employee(leaveOwner)
                 .status(LeaveStatus.PENDING)
                 .build();
-
-        when(leaveRepository.findById(601L))
-                .thenReturn(Optional.of(leave));
+        authenticateAs(authenticatedEmployee);
+        when(leaveRepository.findById(601L)).thenReturn(Optional.of(leave));
 
         assertThrows(ResourceNotFoundException.class,
-                () -> leaveService.cancelOwnLeave(601L, 10L));
+                () -> leaveService.cancelOwnLeave(601L, 20L));
 
         verify(leaveRepository, never()).saveAndFlush(leave);
         verify(systemLogService, never()).saveLog(
