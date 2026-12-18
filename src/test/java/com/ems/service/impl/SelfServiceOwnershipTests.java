@@ -85,7 +85,8 @@ class SelfServiceOwnershipTests {
                         "N/A",
                         List.of(
                                 new SimpleGrantedAuthority("payroll.self.read"),
-                                new SimpleGrantedAuthority("leave.self.cancel"))));
+                                new SimpleGrantedAuthority("leave.self.cancel"),
+                                new SimpleGrantedAuthority("leave.self.read"))));
         SecurityContextHolder.setContext(context);
     }
 
