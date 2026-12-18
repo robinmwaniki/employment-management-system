@@ -8,6 +8,12 @@ import org.springframework.mock.web.MockHttpServletRequest;
 class LoginClientAddressResolverTest {
 
     @Test
+    void wildcardTrustedProxyCidrDoesNotTrustEveryPeer() {
+        LoginClientAddressResolver resolver = new LoginClientAddressResolver("0.0.0.0/0");
+        assertThat(resolver.isTrustedProxyAddress("198.51.100.20")).isFalse();
+    }
+
+    @Test
     void ignoresForwardedHeadersFromUntrustedPeers() {
         LoginClientAddressResolver resolver = new LoginClientAddressResolver("10.0.0.0/8");
         MockHttpServletRequest request = new MockHttpServletRequest();
