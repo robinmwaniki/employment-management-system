@@ -284,23 +284,21 @@ public class MeController {
     public List<NotificationResponse> myNotifications(
             Authentication authentication) {
 
-        return notificationService.getLatestNotificationsForEmployee(
-                currentEmployeeId(authentication));
+        return notificationService.getOwnNotifications();
     }
 
     @PreAuthorize("hasAuthority('notification.self.read')")
     @GetMapping("/notifications/unread-count")
     public long unreadCount(Authentication authentication) {
 
-        return notificationService.getUnreadCountForEmployee(
-                currentEmployeeId(authentication));
+        return notificationService.getOwnUnreadCount();
     }
 
     @PreAuthorize("hasAuthority('notification.self.manage')")
     @PostMapping("/notifications/public/{publicId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markReadByPublicId(Authentication authentication, @PathVariable UUID publicId) {
-        notificationService.markAsReadForEmployeeByPublicId(publicId, currentEmployeeId(authentication));
+        notificationService.markOwnNotificationAsReadByPublicId(publicId);
     }
 
     @PreAuthorize("hasAuthority('notification.self.manage')")
@@ -310,9 +308,7 @@ public class MeController {
             Authentication authentication,
             @PathVariable Long id) {
 
-        notificationService.markAsReadForEmployee(
-                id,
-                currentEmployeeId(authentication));
+        notificationService.markOwnNotificationAsRead(id);
     }
 
     @PreAuthorize("hasAuthority('notification.self.manage')")
@@ -320,8 +316,7 @@ public class MeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markAllRead(Authentication authentication) {
 
-        notificationService.markAllAsReadForEmployee(
-                currentEmployeeId(authentication));
+        notificationService.markAllOwnNotificationsAsRead();
     }
 
     // ----- Helper -----
