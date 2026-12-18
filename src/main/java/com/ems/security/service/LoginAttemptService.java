@@ -170,7 +170,9 @@ public class LoginAttemptService {
     }
 
     private String normalizeAccount(String username) {
-        return username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
+        String normalized = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
+        // Usernames are bounded at the key boundary even if a caller bypasses DTO validation.
+        return normalized.length() <= 320 ? normalized : normalized.substring(0, 320);
     }
 
     private String fingerprint(String dimension, String identifier) {
