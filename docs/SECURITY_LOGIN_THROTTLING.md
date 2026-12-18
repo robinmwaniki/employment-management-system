@@ -5,9 +5,8 @@ of gateway/IP rate limiting; both layers are expected to remain enabled.
 
 ## Policy
 
-- Account bucket: five failed password attempts within a 15-minute window.
-- Client bucket: twenty failed attempts from the same socket peer address within
-  a 15-minute window.
+- Account bucket: five consecutive failed password attempts; the counter resets after 15 minutes without another failure.
+- Client bucket: twenty consecutive failed attempts from the same socket peer address; the counter resets after 15 minutes without another failure.
 - A bucket is locked for 15 minutes when its threshold is reached.
 - Successful authentication clears the account bucket. It does not clear the
   client bucket because clients may be shared by multiple people behind NAT.
