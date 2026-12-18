@@ -73,11 +73,11 @@ class LiquibaseFlywayCutoverTests {
 
         runLiquibase();
 
-        // The seven V1-V7 changesets are marked as executed; newer permission
-        // changesets and the guard are recorded normally.
+        // Seven V1-V7 changesets are marked as executed; all later changesets
+        // are recorded normally, including the login-throttling migration.
         assertThat(query("SELECT count(*) FROM databasechangelog WHERE exectype = 'MARK_RAN'"))
                 .isEqualTo("7");
-        assertThat(query("SELECT count(*) FROM databasechangelog")).isEqualTo("13");
+        assertThat(query("SELECT count(*) FROM databasechangelog")).isEqualTo("14");
         assertThat(query("SELECT count(*) FROM permissions")).isEqualTo("45");
         assertThat(query("SELECT count(*) FROM access_roles")).isEqualTo("3");
 
