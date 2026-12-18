@@ -100,7 +100,6 @@ Merged frontend permission work:
 - PR #123: permission-aware access administration read-only and mutation controls.
 - PR #124: custom permission holders can enter the staff workspace without being promoted to ROLE_ADMIN or ROLE_HR_MANAGER; dashboard, company-profile and system-log routes now use their corresponding permissions.
 - PR #126: custom staff-permission holders are routed to the staff workspace after login, and a 403 triggers an authoritative `/api/auth/me` refresh so revoked permissions do not remain stale in the client.
-- PR #121: permission-aware user account mutation controls.
 
 Frontend issue #5 (privacy-safe Sentry monitoring) remains open only for external verification of a controlled non-production event and source-map upload/symbolication. The application integration, privacy scrubbing, error boundary, replay-disabled defaults and source-map build workflow have been implemented. That external verification requires the dedicated test DSN and Sentry upload secrets; do not invent or expose credentials.
 
