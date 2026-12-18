@@ -119,7 +119,7 @@ class ProductionConfigurationValidatorTest {
                 "0.0.0.0", "[::1]", "[::]", "[::ffff:127.0.0.1]", "[::127.0.0.1]"
         }) {
             Map<String, String> properties = validProperties();
-            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems?sslmode=require");
 
             IllegalStateException exception = assertThrows(IllegalStateException.class,
                     () -> ProductionConfigurationValidator.validate(properties::get),
@@ -177,9 +177,49 @@ class ProductionConfigurationValidatorTest {
         }
     }
 
+    @Test
+    void rejectsPostgresUrlsWithoutExplicitTlsOrWithDowngradeModes() {
+        for (String suffix : new String[] {
+                "", "?sslmode=prefer", "?sslmode=allow", "?sslmode=disable", "?sslmode=unknown"
+        }) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems" + suffix);
+
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> ProductionConfigurationValidator.validate(properties::get));
+            assertTrue(exception.getMessage().contains("DB_URL"));
+        }
+    }
+
+    @Test
+    void acceptsExplicitPostgresTlsModes() {
+        for (String mode : new String[] {"require", "verify-ca", "verify-full"}) {
+            Map<String, String> properties = validProperties();
+            properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems?sslmode=" + mode);
+            assertDoesNotThrow(() -> ProductionConfigurationValidator.validate(properties::get));
+        }
+    }
+
+    @Test
+    void rejectsDuplicateSslModeAndCredentialsEmbeddedInDatabaseUrl() {
+        Map<String, String> properties = validProperties();
+        properties.put("DB_URL",
+                "jdbc:postgresql://db.example.com:5432/ems?sslmode=require&sslmode=disable");
+        IllegalStateException duplicate = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+        assertTrue(duplicate.getMessage().contains("sslmode only once"));
+
+        properties.put("DB_URL",
+                "jdbc:postgresql://inline-user:inline-password@db.example.com:5432/ems?sslmode=require");
+        IllegalStateException credentials = assertThrows(IllegalStateException.class,
+                () -> ProductionConfigurationValidator.validate(properties::get));
+        assertTrue(credentials.getMessage().contains("must not embed database credentials"));
+        assertTrue(!credentials.getMessage().contains("inline-password"));
+    }
+
     private static Map<String, String> validProperties() {
         Map<String, String> properties = new HashMap<>();
-        properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems");
+        properties.put("DB_URL", "jdbc:postgresql://db.example.com:5432/ems?sslmode=require");
         properties.put("DB_USERNAME", "ems_app");
         properties.put("DB_PASSWORD", "managed-secret");
         properties.put("JWT_SECRET", VALID_SECRET);

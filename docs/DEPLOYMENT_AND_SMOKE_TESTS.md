@@ -22,7 +22,7 @@ The browser should call the gateway. The gateway validates incoming JWTs and for
 | Frontend | Static hosting with HTTPS and a configured gateway API origin | Browser assets must not contain backend secrets or call an unverified backend origin directly. |
 | Gateway | Container runtime, HTTPS ingress, private backend egress, health probes and configurable replicas | The gateway is the single public API entry point; upstream traffic must use the private network. |
 | Backend | Java 21 container runtime, private ingress from the gateway, graceful shutdown and health probes | Business rules and authorization remain server-side. |
-| PostgreSQL | Persistent managed or self-hosted PostgreSQL, encrypted transport, backup and tested restore | Stores employee, payroll and other business records. |
+| PostgreSQL | Persistent managed or self-hosted PostgreSQL, TLS-enforced JDBC connections, backup and tested restore | Stores employee, payroll and other business records. Production `DB_URL` must explicitly set `sslmode=require`, `verify-ca` or `verify-full`; opportunistic/default `prefer` and `disable` are rejected. |
 | Redis | Private managed Redis reachable by gateway instances | Shared rate-limit and resilience state must work across replicas. |
 | Secrets | Host-managed secret store | Holds database credentials, JWT signing key, gateway management key, SMTP credentials and optional Sentry DSN. |
 | Observability | Centralized logs/metrics, correlation IDs, alert ownership and retention controls | Supports incident response without logging employee data, tokens or payroll payloads. |

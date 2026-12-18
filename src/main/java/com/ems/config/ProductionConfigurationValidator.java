@@ -112,6 +112,9 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
         }
         try {
             URI uri = URI.create(value.substring("jdbc:".length()));
+            if (uri.getRawUserInfo() != null) {
+                errors.add("DB_URL must not embed database credentials; use DB_USERNAME and DB_PASSWORD");
+            }
             String host = uri.getHost();
             if (host == null || host.isBlank()) {
                 errors.add("DB_URL must contain a valid database host");
@@ -120,11 +123,42 @@ public class ProductionConfigurationValidator implements ApplicationRunner {
             if (isLoopbackOrWildcardHost(host)) {
                 errors.add("DB_URL must not point to a loopback or wildcard host");
             }
+            validateDatabaseTls(uri, errors);
         } catch (IllegalArgumentException exception) {
             errors.add("DB_URL must be a valid PostgreSQL JDBC URL");
         }
     }
 
+
+    /**
+     * PostgreSQL JDBC defaults to opportunistic TLS. Production must explicitly
+     * require encryption so a failed TLS negotiation cannot silently downgrade
+     * the database connection to plaintext.
+     */
+    private static void validateDatabaseTls(URI uri, List<String> errors) {
+        String query = uri.getQuery();
+        String sslMode = null;
+        boolean duplicateSslMode = false;
+        if (query != null) {
+            for (String parameter : query.split("&")) {
+                String[] pair = parameter.split("=", 2);
+                if (pair.length == 2 && "sslmode".equalsIgnoreCase(pair[0])) {
+                    if (sslMode != null) {
+                        duplicateSslMode = true;
+                    }
+                    sslMode = pair[1].trim().toLowerCase(Locale.ROOT);
+                }
+            }
+        }
+
+        if (duplicateSslMode) {
+            errors.add("DB_URL must specify sslmode only once");
+        } else if (sslMode == null) {
+            errors.add("DB_URL must explicitly set sslmode=require, verify-ca, or verify-full");
+        } else if (!List.of("require", "verify-ca", "verify-full").contains(sslMode)) {
+            errors.add("DB_URL sslmode must require TLS: use require, verify-ca, or verify-full");
+        }
+    }
 
     private static boolean isLoopbackOrWildcardHost(String host) {
         String normalizedHost = host.toLowerCase(Locale.ROOT);
