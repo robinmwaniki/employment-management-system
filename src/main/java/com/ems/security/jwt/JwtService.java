@@ -28,6 +28,9 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
+    @Value("${jwt.audience:ems-api}")
+    private String audience;
+
     private SecretKey signingKey;
 
     /**
@@ -69,6 +72,7 @@ public class JwtService {
         return Jwts.builder()
                 .issuer(ISSUER)
                 .subject(userDetails.getUsername())
+                .claim("aud", audience)
                 // The gateway continues receiving the legacy role claim.
                 // Fine-grained permissions are separate and never trusted by
                 // the backend: each API request reloads current grants from DB.
@@ -80,7 +84,7 @@ public class JwtService {
                         .toList())
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + jwtExpiration))
-                .signWith(signingKey)
+                .signWith(signingKey, Jwts.SIG.HS256)
                 .compact();
     }
 
@@ -112,8 +116,10 @@ public class JwtService {
     private Claims extractAllClaims(String token) {
 
         return Jwts.parser()
+                .sig().clear().add(Jwts.SIG.HS256).and()
                 .verifyWith(signingKey)
                 .requireIssuer(ISSUER)
+                .requireAudience(audience)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
