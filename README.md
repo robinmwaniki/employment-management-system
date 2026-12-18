@@ -191,17 +191,27 @@ For hosted environments, use managed PostgreSQL, HTTPS, exact CORS origins, host
 
 ## Project structure
 
-The source tree is currently a **hybrid modular monolith**. Employee and department have domain-owned packages; other domains are still partly grouped in shared technical-layer packages. The tree below reflects the current layout rather than the target architecture.
+The source tree is currently a **hybrid modular monolith**. Multiple domains now own their HTTP controllers, while shared technical-layer packages still contain many DTOs, entities, mappers, repositories and services. The tree below reflects the current layout rather than the target architecture.
 
 ```text
 src/
 ├── main/
 │   ├── java/com/ems/
-│   │   ├── department/       # Department domain (domain-oriented)
-│   │   ├── employee/         # Employee domain (domain-oriented)
-│   │   ├── performance/      # Performance domain HTTP controller
+│   │   ├── access/           # Access administration API
+│   │   ├── announcement/     # Announcement API
+│   │   ├── attendance/       # Attendance API
+│   │   ├── audit/            # System-log and audit API
+│   │   ├── company/          # Company profile API
+│   │   ├── department/       # Department domain
+│   │   ├── employee/         # Employee domain
+│   │   ├── identity/         # Authentication and user administration APIs
+│   │   ├── leave/            # Leave workflow API
+│   │   ├── notification/     # Notification API
+│   │   ├── payroll/          # Payroll and payslip APIs
+│   │   ├── performance/      # Performance API
+│   │   ├── report/           # Reports and dashboard APIs
+│   │   ├── controller/       # Cross-domain self-service composition (MeController)
 │   │   ├── config/           # Spring configuration
-│   │   ├── controller/       # Shared REST controllers
 │   │   ├── dto/              # Shared request/response DTOs
 │   │   ├── entity/           # Shared JPA entities
 │   │   ├── exception/        # API exception handling
