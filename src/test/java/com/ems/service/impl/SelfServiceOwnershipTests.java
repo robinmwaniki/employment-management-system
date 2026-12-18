@@ -4,6 +4,10 @@ import com.ems.entity.Employee;
 import com.ems.entity.LeaveRequestEntity;
 import com.ems.entity.LeaveStatus;
 import com.ems.entity.Payroll;
+import com.ems.entity.User;
+import com.ems.repository.UserRepository;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
@@ -51,6 +55,9 @@ class SelfServiceOwnershipTests {
     @Mock
     private LeaveRepository leaveRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private LeaveServiceImpl leaveService;
 
@@ -82,6 +89,7 @@ class SelfServiceOwnershipTests {
                 .status(LeaveStatus.PENDING)
                 .build();
 
+        authenticateAs(Employee.builder().id(10L).build(), "owner@example.test");
         when(leaveRepository.findByPublicId(leavePublicId))
                 .thenReturn(Optional.of(leave));
 
@@ -115,6 +123,7 @@ class SelfServiceOwnershipTests {
                 .status(LeaveStatus.PENDING)
                 .build();
 
+        authenticateAs(leaveOwner, "amina@example.test");
         when(leaveRepository.findByPublicId(leavePublicId))
                 .thenReturn(Optional.of(leave));
         when(leaveRepository.saveAndFlush(leave)).thenReturn(leave);
@@ -140,6 +149,7 @@ class SelfServiceOwnershipTests {
                 .status(LeaveStatus.PENDING)
                 .build();
 
+        authenticateAs(Employee.builder().id(10L).build(), "owner@example.test");
         when(leaveRepository.findById(601L))
                 .thenReturn(Optional.of(leave));
 
@@ -156,5 +166,11 @@ class SelfServiceOwnershipTests {
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.anyString());
+    }
+    private void authenticateAs(Employee employee, String username) {
+        User user = User.builder().username(username).employee(employee).build();
+        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(username, "test"));
     }
 }
