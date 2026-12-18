@@ -11,7 +11,7 @@ of gateway/IP rate limiting; both layers are expected to remain enabled.
 - A bucket is locked for 15 minutes when its threshold is reached.
 - Successful authentication clears the account bucket. It does not clear the
   client bucket because clients may be shared by multiple people behind NAT.
-- Expired buckets are purged during subsequent failed-login writes. Rows have a
+- Expired buckets are purged during subsequent authentication checks and failed-login writes. Rows have a
   bounded expiry and do not represent permanent account lock state.
 - Unknown usernames and locked/disabled accounts return the same generic
   authentication response. No raw username, client address, password, or token

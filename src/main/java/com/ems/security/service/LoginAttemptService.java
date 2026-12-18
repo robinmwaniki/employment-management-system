@@ -14,6 +14,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
@@ -114,26 +115,32 @@ public class LoginAttemptService {
                     "WHERE bucket_type = ? AND bucket_hash = ? " +
                     "AND locked_until > CURRENT_TIMESTAMP AND expires_at > CURRENT_TIMESTAMP)",
                     Boolean.class, type, hash(type, normalize(identifier)));
-            return Boolean.TRUE.equals(locked);
+            boolean result = Boolean.TRUE.equals(locked);
+            if (result) {
+                meterRegistry.counter("ems.auth.login.throttled", "scope", type).increment();
+            }
+            return result;
         } catch (DataAccessException ex) {
             throw unavailable(ex);
         }
     }
 
     private void purgeExpired(Instant now) {
-        jdbcTemplate.update("DELETE FROM login_attempts WHERE expires_at <= ?", now);
+        jdbcTemplate.update("DELETE FROM login_attempts WHERE expires_at <= ?", Timestamp.from(now));
     }
 
     private boolean recordFailure(String type, String identifier, int threshold, Instant now) {
         Instant expiresAt = now.plus(Duration.ofMinutes(Math.max(windowMinutes, lockoutMinutes)));
+        Timestamp timestamp = Timestamp.from(now);
         AttemptState state = jdbcTemplate.queryForObject(
                 UPSERT,
                 (rs, rowNum) -> new AttemptState(
                         rs.getInt("failure_count"),
                         rs.getTimestamp("locked_until") == null
                                 ? null : rs.getTimestamp("locked_until").toInstant()),
-                type, hash(type, normalize(identifier)), now, expiresAt, now,
-                now, now, now, now, threshold, now, lockoutMinutes);
+                type, hash(type, normalize(identifier)), timestamp,
+                Timestamp.from(expiresAt), timestamp,
+                timestamp, timestamp, timestamp, timestamp, threshold, timestamp, lockoutMinutes);
         return state != null && state.lockedUntil() != null && state.lockedUntil().isAfter(now);
     }
 
