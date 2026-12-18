@@ -1,4 +1,6 @@
-package com.ems.service.impl;
+package com.ems.notification.unit;
+
+import com.ems.service.impl.EmailServiceImpl;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
