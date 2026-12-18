@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.payroll.controller;
 
 import com.ems.dto.request.PayrollRequest;
 import com.ems.dto.response.PayrollResponse;
