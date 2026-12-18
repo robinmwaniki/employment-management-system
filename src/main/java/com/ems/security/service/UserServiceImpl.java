@@ -31,6 +31,7 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final SystemLogService systemLogService;
+    private final LoginAttemptService loginAttemptService;
 
     @Override
     public AuthResponse register(RegisterRequest request) {
@@ -56,6 +57,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public AuthResponse login(LoginRequest request) {
+
+        if (loginAttemptService.isLocked(request.getUsername())) {
+            throw new BadCredentialsException("Invalid credentials or account unavailable.");
+        }
 
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
