@@ -42,9 +42,9 @@ public class AttendanceServiceImpl implements AttendanceService {
     @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-in')")
     public AttendanceResponse checkIn(AttendanceRequest request) {
 
-        Employee employee = hasAuthority("attendance.self.check-in")
-                ? currentEmployee()
-                : resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
+        Employee employee = hasAuthority("attendance.manage")
+                ? resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId())
+                : currentEmployee();
 
         LocalDate today = LocalDate.now();
 
@@ -92,10 +92,10 @@ public class AttendanceServiceImpl implements AttendanceService {
     @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-out')")
     public AttendanceResponse checkOut(Long employeeId) {
 
-        Employee employee = hasAuthority("attendance.self.check-out")
-                ? currentEmployee()
-                : employeeRepository.findById(employeeId).orElseThrow(() ->
-                        new ResourceNotFoundException("Employee not found with id: " + employeeId));
+        Employee employee = hasAuthority("attendance.manage")
+                ? employeeRepository.findById(employeeId).orElseThrow(() ->
+                        new ResourceNotFoundException("Employee not found with id: " + employeeId))
+                : currentEmployee();
 
         Attendance attendance =
                 attendanceRepository.findByEmployeeAndAttendanceDate(
