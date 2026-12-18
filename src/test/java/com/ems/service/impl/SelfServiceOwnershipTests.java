@@ -21,6 +21,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -201,7 +202,7 @@ class SelfServiceOwnershipTests {
                 .id(502L)
                 .employee(payrollOwner)
                 .build();
-        payroll.setPublicId(payrollPublicId);
+        ReflectionTestUtils.setField(payroll, "publicId", payrollPublicId);
         authenticateAs(authenticatedEmployee);
         when(payrollRepository.findByPublicId(payrollPublicId)).thenReturn(Optional.of(payroll));
 
