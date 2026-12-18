@@ -7,6 +7,10 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.NotificationMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.NotificationRepository;
+import com.ems.repository.UserRepository;
+import com.ems.entity.User;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +27,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     @Override
     public NotificationResponse create(
@@ -98,7 +103,7 @@ public class NotificationServiceImpl implements NotificationService {
             Long employeeId) {
 
         return notificationRepository
-                .findTop10ByEmployeeIdOrderByCreatedAtDesc(employeeId)
+                .findTop10ByEmployeeIdOrderByCreatedAtDesc(currentEmployeeId())
                 .stream()
                 .map(NotificationMapper::toResponse)
                 .toList();
@@ -110,7 +115,7 @@ public class NotificationServiceImpl implements NotificationService {
     public long getUnreadCountForEmployee(Long employeeId) {
 
         return notificationRepository
-                .countByEmployeeIdAndIsReadFalse(employeeId);
+                .countByEmployeeIdAndIsReadFalse(currentEmployeeId());
     }
 
     /**
@@ -122,7 +127,7 @@ public class NotificationServiceImpl implements NotificationService {
     public void markAsReadForEmployee(Long id, Long employeeId) {
 
         Notification notification = notificationRepository
-                .findByIdAndEmployeeId(id, employeeId)
+                .findByIdAndEmployeeId(id, currentEmployeeId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Notification not found"));
 
@@ -132,7 +137,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @PreAuthorize("hasAuthority('notification.self.manage')")
     public void markAsReadForEmployeeByPublicId(UUID publicId, Long employeeId) {
-        Notification notification = notificationRepository.findByPublicIdAndEmployeeId(publicId, employeeId)
+        Notification notification = notificationRepository.findByPublicIdAndEmployeeId(publicId, currentEmployeeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
         notification.setRead(true);
     }
@@ -141,6 +146,21 @@ public class NotificationServiceImpl implements NotificationService {
     @PreAuthorize("hasAuthority('notification.self.manage')")
     public void markAllAsReadForEmployee(Long employeeId) {
 
-        notificationRepository.markAllAsReadForEmployee(employeeId);
+        notificationRepository.markAllAsReadForEmployee(currentEmployeeId());
     }
+    /**
+     * Self-service notification ownership is always derived from the authenticated
+     * account. The employeeId parameters remain temporarily for API compatibility
+     * with existing callers, but are deliberately never trusted.
+     */
+    private Long currentEmployeeId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee().getId();
+    }
+
 }
