@@ -3,7 +3,7 @@ package com.ems.integration.security;
 import com.ems.TestcontainersConfiguration;
 import com.ems.dto.request.AccessBundleRequest;
 import com.ems.repository.AccessBundleRepository;
-import com.ems.security.service.AccessAdministrationService;
+import com.ems.access.service.AccessAdministrationService;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

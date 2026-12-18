@@ -2,7 +2,7 @@ package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.dto.request.AccessBundleRequest;
-import com.ems.security.service.AccessAdministrationService;
+import com.ems.access.service.AccessAdministrationService;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
