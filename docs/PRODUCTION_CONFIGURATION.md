@@ -6,7 +6,8 @@ The backend runs `ProductionConfigurationValidator` only when the Spring `prod` 
 
 - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` and `CORS_ALLOWED_ORIGIN` must be present.
 - `DB_URL` must use the PostgreSQL JDBC scheme, include a host, and must not target localhost, loopback or a wildcard address.
-- `JWT_SECRET` must be Base64 and decode to at least 32 bytes (256 bits).
+- `JWT_SECRET` must be Base64 and decode to at least 32 bytes (256 bits); backend access tokens are signed with HS256 only.
+- `JWT_AUDIENCE` defaults to `ems-api` and is required in every signed access token. Missing or unexpected audiences are rejected.
 - `CORS_ALLOWED_ORIGIN` must be one exact HTTPS origin. Wildcards, paths with query strings and fragments are not accepted.
 - `SWAGGER_ENABLED=true` is rejected in production. It may be omitted or set to false.
 
@@ -14,7 +15,7 @@ The validator reports property names and validation reasons only. It does not in
 
 ## Deployment notes
 
-Supply all credentials through the deployment platform's secret/environment configuration. Do not copy development-profile credentials into a shared environment. Configure the production profile explicitly with `SPRING_PROFILES_ACTIVE=prod`, use a managed PostgreSQL endpoint and an HTTPS frontend origin.
+Supply all credentials through the deployment platform's secret/environment configuration. The standalone gateway must use the same `JWT_SECRET`, `JWT_AUDIENCE` and `employee-management-system` issuer contract; do not configure a separate Keycloak issuer/JWKS contract unless the backend is migrated in the same reviewed release. Do not copy development-profile credentials into a shared environment. Configure the production profile explicitly with `SPRING_PROFILES_ACTIVE=prod`, use a managed PostgreSQL endpoint and an HTTPS frontend origin.
 
 This startup validation is a guardrail, not a complete deployment audit. It does not prove database reachability, backup/restore readiness, gateway private networking, HTTPS termination, browser workflow parity or capacity. Those remain staging/release gates documented in [RELEASE_READINESS_73_83_85.md](RELEASE_READINESS_73_83_85.md).
 
