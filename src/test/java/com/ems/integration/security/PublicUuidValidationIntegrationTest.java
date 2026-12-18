@@ -20,7 +20,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "user.read",
         "announcement.read",
         "performance.read",
-        "payroll.read"
+        "payroll.read",
+        "attendance.read",
+        "leave.read"
 })
 class PublicUuidValidationIntegrationTest {
 
@@ -34,6 +36,13 @@ class PublicUuidValidationIntegrationTest {
         assertMalformedAndUnknown("/api/announcements/public/");
         assertMalformedAndUnknown("/api/performance/public/");
         assertMalformedAndUnknown("/api/payroll/public/");
+    }
+
+    @Test
+    void attendanceAndLeaveLookupsRejectMalformedAndUnknownUuids()
+            throws Exception {
+        assertMalformedAndUnknown("/api/attendance/public/");
+        assertMalformedAndUnknown("/api/leaves/public/");
     }
 
     private void assertMalformedAndUnknown(String routePrefix) throws Exception {
