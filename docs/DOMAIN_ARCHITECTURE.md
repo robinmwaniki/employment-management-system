@@ -130,7 +130,7 @@ The source tree is currently a hybrid, not yet fully domain-oriented:
 
 - Shared technical-layer packages still exist for `controller`, `dto`, `entity`, `mapper`, `repository`, and `service`.
 - Cross-cutting packages include `config`, `security`, `observability`, `exception`, and `storage`.
-- Domain packages already exist for `employee` and `department`; domain-focused tests also exist for attendance, department, employee, identity, leave, notification, payroll, and performance.
+- Domain packages already exist for `employee` and `department`; domain-focused tests also exist for attendance, department, employee, identity, leave, notification, payroll, and performance. Payroll self-service payslip ownership unit coverage is grouped under `com.ems.payroll.unit`.
 - A department architecture test already provides a starting point for package-boundary verification.
 - Root-level tests currently cover application bootstrap, migration/cutover, security, reports and cross-domain workflows. Shared Testcontainers setup remains in a root test-support class.
 
