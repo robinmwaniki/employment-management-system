@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 /**
  * Shared PostgreSQL-backed login throttling. Only HMAC fingerprints of account
@@ -114,7 +115,7 @@ public class LoginAttemptService {
         return isLocked(CLIENT, clientAddressResolver.resolveCurrentClientAddress());
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void loginFailed(String username) {
         try {
             // TTL cleanup bounds stale key retention even when the application
@@ -131,7 +132,7 @@ public class LoginAttemptService {
         }
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void loginSucceeded(String username) {
         try {
             jdbcTemplate.update(
