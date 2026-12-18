@@ -85,7 +85,8 @@ class NotificationServiceMethodSecurityIntegrationTest {
                 () -> notificationService.markAsReadForEmployee(Long.MAX_VALUE, Long.MAX_VALUE));
         assertThrows(ResourceNotFoundException.class,
                 () -> notificationService.markAsReadForEmployeeByPublicId(UUID.randomUUID(), Long.MAX_VALUE));
-        notificationService.markAllAsReadForEmployee(Long.MAX_VALUE);
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.markAllAsReadForEmployee(Long.MAX_VALUE));
         assertThrows(AccessDeniedException.class,
                 () -> notificationService.markAsRead(Long.MAX_VALUE));
     }
