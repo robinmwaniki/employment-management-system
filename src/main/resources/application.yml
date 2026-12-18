@@ -61,7 +61,9 @@ logging:
 server:
   port: ${PORT:8080}
   shutdown: graceful
-  forward-headers-strategy: framework
+  # Forwarded headers are processed only by TrustedForwardedHeadersFilter after
+  # the original transport peer has been checked against EMS_TRUSTED_PROXY_CIDRS.
+  forward-headers-strategy: none
   compression:
     enabled: true
   error:
