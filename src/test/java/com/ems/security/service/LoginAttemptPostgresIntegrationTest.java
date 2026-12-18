@@ -19,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -32,6 +34,9 @@ class LoginAttemptPostgresIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private LoginClientAddressResolver clientAddressResolver;
@@ -66,6 +71,21 @@ class LoginAttemptPostgresIntegrationTest {
         loginAttemptService.loginSucceeded(username);
 
         assertThat(loginAttemptService.isAccountLocked(username)).isFalse();
+    }
+
+    @Test
+    void failedLoginCountersSurviveTheOuterAuthenticationTransactionRollback() {
+        String username = "rollback-" + UUID.randomUUID() + "@example.test";
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+
+        transaction.executeWithoutResult(status -> {
+            for (int attempt = 0; attempt < 5; attempt++) {
+                loginAttemptService.loginFailed(username);
+            }
+            status.setRollbackOnly();
+        });
+
+        assertThat(loginAttemptService.isAccountLocked(username)).isTrue();
     }
 
     @Test
