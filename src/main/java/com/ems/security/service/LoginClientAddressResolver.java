@@ -133,7 +133,7 @@ public class LoginClientAddressResolver {
         }
         // Reject hostnames before InetAddress parsing; request headers must never
         // trigger DNS lookups or permit an attacker-controlled DNS dependency.
-        if (!(isStrictIpv4(value) || value.matches("(?i)[0-9a-f:]+"))) {
+        if (!(isStrictIpv4(value) || (value.contains(":") && value.matches("(?i)[0-9a-f:]+")))) {
             return null;
         }
         try {
