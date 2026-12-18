@@ -55,17 +55,17 @@ class EmployeeAttendanceServiceMethodSecurityIntegrationTest {
         assertThrows(AccessDeniedException.class,
                 () -> employeeService.deleteEmployee(Long.MAX_VALUE));
         assertThrows(AccessDeniedException.class,
-                () -> employeeService.updateOwnProfile(Long.MAX_VALUE, null));
+                () -> employeeService.updateOwnProfile(null));
 
         authenticate("employee-self-reader", "employee.self.read");
         assertThrows(ResourceNotFoundException.class,
-                () -> employeeService.getEmployeeById(Long.MAX_VALUE));
+                () -> employeeService.getOwnProfile());
         assertThrows(AccessDeniedException.class,
                 () -> employeeService.getEmployeeByPublicId(java.util.UUID.randomUUID()));
 
         authenticate("employee-self-editor", "employee.self.update");
         assertThrows(ResourceNotFoundException.class,
-                () -> employeeService.updateOwnProfile(Long.MAX_VALUE, new ProfileUpdateRequest()));
+                () -> employeeService.updateOwnProfile(new ProfileUpdateRequest()));
         assertThrows(AccessDeniedException.class,
                 () -> employeeService.updateEmployee(Long.MAX_VALUE, null));
     }

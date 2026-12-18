@@ -101,20 +101,17 @@ public class MeController {
 
     @PreAuthorize("hasAuthority('employee.self.read')")
     @GetMapping("/profile")
-    public EmployeeResponse profile(Authentication authentication) {
+    public EmployeeResponse profile() {
 
-        return employeeService.getEmployeeById(currentEmployeeId(authentication));
+        return employeeService.getOwnProfile();
     }
 
     @PreAuthorize("hasAuthority('employee.self.update')")
     @PutMapping("/profile")
     public EmployeeResponse updateProfile(
-            Authentication authentication,
             @Valid @RequestBody ProfileUpdateRequest request) {
 
-        return employeeService.updateOwnProfile(
-                currentEmployeeId(authentication),
-                request);
+        return employeeService.updateOwnProfile(request);
     }
 
     @PreAuthorize("hasAuthority('employee.self.update')")
