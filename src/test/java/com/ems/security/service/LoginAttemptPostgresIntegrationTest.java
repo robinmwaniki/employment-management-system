@@ -6,6 +6,9 @@ import com.ems.TestcontainersConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -29,6 +32,15 @@ class LoginAttemptPostgresIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private LoginClientAddressResolver clientAddressResolver;
+
+    @Autowired
+    private ObjectProvider<MeterRegistry> meterRegistryProvider;
+
+    @Value("${LOGIN_ATTEMPT_HASH_SECRET:${JWT_SECRET:ems-local-login-attempt-key}}")
+    private String hashSecret;
 
     @BeforeEach
     void clearThrottleState() {
@@ -57,13 +69,17 @@ class LoginAttemptPostgresIntegrationTest {
     }
 
     @Test
-    void concurrentFailuresAreCountedAtomicallyAcrossServiceCalls() throws Exception {
+    void concurrentFailuresAreCountedAtomicallyAcrossIndependentServiceInstances() throws Exception {
         String username = "concurrent-" + UUID.randomUUID() + "@example.test";
+        LoginAttemptService secondInstance = new LoginAttemptService(
+                jdbcTemplate, clientAddressResolver, meterRegistryProvider,
+                5, 25, 15, 15, 15, hashSecret);
         ExecutorService executor = Executors.newFixedThreadPool(10);
         try {
             List<Future<?>> futures = new ArrayList<>();
             for (int attempt = 0; attempt < 10; attempt++) {
-                futures.add(executor.submit(() -> loginAttemptService.loginFailed(username)));
+                LoginAttemptService instance = attempt % 2 == 0 ? loginAttemptService : secondInstance;
+                futures.add(executor.submit(() -> instance.loginFailed(username)));
             }
             for (Future<?> future : futures) {
                 future.get();
