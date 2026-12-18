@@ -75,13 +75,15 @@ class SelfServiceOwnershipTests {
         User user = mock(User.class);
         when(user.getEmployee()).thenReturn(employee);
         when(userRepository.findByUsername("employee-10")).thenReturn(Optional.of(user));
-        SecurityContextHolder.getContext().setAuthentication(
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(
                 new UsernamePasswordAuthenticationToken(
                         "employee-10",
                         "N/A",
                         List.of(
                                 new SimpleGrantedAuthority("payroll.self.read"),
                                 new SimpleGrantedAuthority("leave.self.cancel"))));
+        SecurityContextHolder.setContext(context);
     }
 
     @Test
