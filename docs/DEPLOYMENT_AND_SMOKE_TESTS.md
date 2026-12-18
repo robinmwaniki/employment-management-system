@@ -35,8 +35,18 @@ Do not expose PostgreSQL, Redis, Actuator internals or gateway management endpoi
 |---|---|---|
 | Docker image build | Backend and gateway Docker build checks run in their CI workflows. | **Verified build only**; this does not prove a deployed multi-service topology. |
 | Local Docker Compose | Repository includes a Compose development stack for backend dependencies and the gateway/Redis topology. | **Local development path documented**; not a production deployment. |
-| Render | A backend evaluation deployment has been used historically. The current release-readiness record notes that Render Free web services cannot receive the private-network traffic required by a separately deployed gateway. | **Not verified for the required private gateway-to-backend production topology.** |
+| Render | The connected account has an `ems-frontend` service auto-deploying from `Develop` and an `ems-backend` service auto-deploying from `master`; no `ems-gateway` service is present. The current topology therefore does not demonstrate the required frontend → gateway → private backend path. Render Free web services also cannot provide the required private gateway-to-backend networking. | **Observed branch/service mapping only; not verified for the required three-component production topology.** |
 | AWS ECS/Fargate, Kubernetes, Azure Container Apps or another OCI platform | Technically plausible if the platform supplies the capabilities in the table above. | **Theoretical only**; no current end-to-end deployment evidence is recorded. |
+
+### Observed Render branch and service mapping (17 December 2026)
+
+The connected Render account was inspected and showed:
+
+- `ems-frontend` auto-deploys from the case-sensitive `Develop` branch.
+- `ems-backend` auto-deploys from `master`.
+- No `ems-gateway` service is present in that connected account.
+
+This is not a verified production topology for the documented three-component architecture. Treat merges to frontend `Develop` as production-affecting and backend `master` as the production release branch. Do not merge frontend changes to `Develop` or promote backend changes to `master` without explicit release approval and a coordinated compatibility check. In particular, the frontend's permission and public-UUID contract must not be assumed compatible with the deployed backend `master` revision.
 
 A provider is not verified because it can run a Docker image. Verification requires frontend, gateway, backend, Redis and PostgreSQL to work together with private upstream networking, secrets, health checks, TLS, migration and recovery procedures, and browser workflow tests.
 
