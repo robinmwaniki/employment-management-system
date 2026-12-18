@@ -9,6 +9,10 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.LeaveMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
+import com.ems.repository.UserRepository;
+import com.ems.entity.User;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.LeaveService;
 import com.ems.service.interfaces.SystemLogService;
@@ -33,12 +37,15 @@ public class LeaveServiceImpl implements LeaveService {
     private final EmployeeRepository employeeRepository;
     private final SystemLogService systemLogService;
     private final EmailService emailService;
+    private final UserRepository userRepository;
 
     @Override
     @PreAuthorize("hasAnyAuthority('leave.create', 'leave.self.create')")
     public LeaveResponse applyLeave(LeaveRequest request) {
 
-        Employee employee = resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId());
+        Employee employee = hasAuthority("leave.self.create")
+                ? currentEmployee()
+                : resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId());
 
         if (request.getEndDate().isBefore(request.getStartDate())) {
             throw new IllegalArgumentException(
@@ -202,7 +209,7 @@ public class LeaveServiceImpl implements LeaveService {
         // Someone else's request is reported as "not found" so that request
         // ids cannot be probed.
         if (leave.getEmployee() == null
-                || !leave.getEmployee().getId().equals(employeeId)) {
+                || !leave.getEmployee().getId().equals(currentEmployee().getId())) {
 
             throw new ResourceNotFoundException(
                     "Leave request not found with id: " + leaveId);
@@ -235,10 +242,7 @@ public class LeaveServiceImpl implements LeaveService {
             int page,
             int size) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + employeeId));
+        Employee employee = currentEmployee();
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -259,6 +263,30 @@ public class LeaveServiceImpl implements LeaveService {
         Pageable pageable = PageRequest.of(page, size);
         return leaveRepository.findByEmployee(employee, pageable)
                 .map(LeaveMapper::toResponse);
+    }
+
+
+    private boolean hasAuthority(String authority) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(granted -> authority.equals(granted.getAuthority()));
+    }
+
+    /**
+     * Self-service leave operations always use the employee linked to the
+     * authenticated account, never an employee ID supplied by the caller.
+     */
+    private Employee currentEmployee() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new ResourceNotFoundException("Authenticated employee not found.");
+        }
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee();
     }
 
     private LeaveRequestEntity findLeave(Long id) {
