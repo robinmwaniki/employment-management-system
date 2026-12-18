@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.announcement.controller;
 
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.dto.response.AnnouncementResponse;
