@@ -7,14 +7,20 @@ import com.ems.entity.User;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Date;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -39,6 +45,9 @@ class JwtBearerIntegrationTests {
 
     @Autowired
     private JwtService jwtService;
+
+    @Value("${jwt.secret}")
+    private String jwtSecret;
 
     @Test
     @Transactional
@@ -95,6 +104,51 @@ class JwtBearerIntegrationTests {
         mockMvc.perform(get("/api/auth/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Transactional
+    void tokenWithoutRequiredAudienceIsRejected() throws Exception {
+        String username = "jwt-missing-audience@example.test";
+        userRepository.saveAndFlush(User.builder()
+                .username(username)
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_EMPLOYEE)
+                .enabled(true)
+                .build());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + tokenWithAudience(username, null)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @Transactional
+    void tokenWithUnexpectedAudienceIsRejected() throws Exception {
+        String username = "jwt-wrong-audience@example.test";
+        userRepository.saveAndFlush(User.builder()
+                .username(username)
+                .password("test-only-not-used-for-bearer-authentication")
+                .role(Role.ROLE_EMPLOYEE)
+                .enabled(true)
+                .build());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + tokenWithAudience(username, "another-api")))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String tokenWithAudience(String username, String audience) {
+        var key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
+        var builder = Jwts.builder()
+                .issuer("employee-management-system")
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000));
+        if (audience != null) {
+            builder.claim("aud", audience);
+        }
+        return builder.signWith(key, Jwts.SIG.HS256).compact();
     }
 
     private String tokenFor(String username) {
