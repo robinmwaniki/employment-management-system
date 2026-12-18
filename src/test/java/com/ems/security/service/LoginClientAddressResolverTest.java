@@ -49,6 +49,16 @@ class LoginClientAddressResolverTest {
     }
 
     @Test
+    void nonCanonicalIpv4ForwardedAddressIsRejected() {
+        LoginClientAddressResolver resolver = new LoginClientAddressResolver("10.0.0.0/8");
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("10.0.0.8");
+        request.addHeader("X-Forwarded-For", "010.0.0.1");
+
+        assertThat(resolver.resolve(request)).isEqualTo("10.0.0.8");
+    }
+
+    @Test
     void trustedProxyWithoutForwardedHeaderUsesPeerAddress() {
         LoginClientAddressResolver resolver = new LoginClientAddressResolver("10.0.0.0/8");
         MockHttpServletRequest request = new MockHttpServletRequest();
