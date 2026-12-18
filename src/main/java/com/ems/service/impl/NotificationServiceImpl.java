@@ -7,10 +7,13 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.NotificationMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.NotificationRepository;
+import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -23,6 +26,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     @Override
     public NotificationResponse create(
@@ -142,5 +146,55 @@ public class NotificationServiceImpl implements NotificationService {
     public void markAllAsReadForEmployee(Long employeeId) {
 
         notificationRepository.markAllAsReadForEmployee(employeeId);
+    }
+
+
+    /**
+     * Resolve the employee from the authenticated principal inside the service.
+     * No caller-provided employee identifier can widen the self-service scope.
+     */
+    private Long currentEmployeeId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException(
+                    "Authentication is required.");
+        }
+        return userRepository.findByUsername(authentication.getName())
+                .map(com.ems.entity.User::getEmployee)
+                .map(Employee::getId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No employee profile is linked to this account."));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('notification.self.read')")
+    public List<NotificationResponse> getOwnNotifications() {
+        return getLatestNotificationsForEmployee(currentEmployeeId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('notification.self.read')")
+    public long getOwnUnreadCount() {
+        return getUnreadCountForEmployee(currentEmployeeId());
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('notification.self.manage')")
+    public void markOwnNotificationAsRead(Long id) {
+        markAsReadForEmployee(id, currentEmployeeId());
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('notification.self.manage')")
+    public void markOwnNotificationAsReadByPublicId(UUID publicId) {
+        markAsReadForEmployeeByPublicId(publicId, currentEmployeeId());
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('notification.self.manage')")
+    public void markAllOwnNotificationsAsRead() {
+        markAllAsReadForEmployee(currentEmployeeId());
     }
 }
