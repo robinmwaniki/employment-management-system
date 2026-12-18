@@ -62,6 +62,7 @@ public class LoginClientAddressResolver {
     private boolean isStrictIpv4(String value) {
         if (!value.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}")) return false;
         for (String octet : value.split("\\.")) {
+            if (octet.length() > 1 && octet.startsWith("0")) return false;
             try {
                 if (Integer.parseInt(octet) > 255) return false;
             } catch (NumberFormatException exception) {
