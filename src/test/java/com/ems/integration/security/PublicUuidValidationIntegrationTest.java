@@ -77,6 +77,12 @@ class PublicUuidValidationIntegrationTest {
                 "/api/performance/public/", "", "DELETE");
         assertMalformedAndUnknownMutation(
                 "/api/payroll/public/", "", "DELETE");
+        assertMalformedAndUnknownMutation(
+                "/api/announcements/public/", "", "DELETE");
+        assertMalformedAndUnknownMutation(
+                "/api/access/bundles/by-public-id/", "", "DELETE");
+        assertMalformedAndUnknownMutation(
+                "/api/access/roles/by-public-id/", "", "DELETE");
     }
 
     private void assertMalformedAndUnknownMutation(
