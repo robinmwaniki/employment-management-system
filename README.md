@@ -105,6 +105,7 @@ The Compose stack starts PostgreSQL, the backend, Redis and the gateway. Check t
 | `DB_URL` | Yes outside Compose | PostgreSQL JDBC URL |
 | `DB_USERNAME`, `DB_PASSWORD` | Yes | Database credentials |
 | `JWT_SECRET` | Yes outside local dev profile | Base64 HMAC signing key (at least 256 bits) |
+| `JWT_AUDIENCE` | No (`ems-api`) | Required audience claim for backend and gateway token validation |
 | `EMS_MANAGEMENT_API_KEY` | Gateway | Protects gateway management endpoints |
 | `CORS_ALLOWED_ORIGIN` | No | Backend allowed browser origin |
 | `EMS_CORS_ALLOWED_ORIGINS` | Gateway | Gateway allowed browser origins |
