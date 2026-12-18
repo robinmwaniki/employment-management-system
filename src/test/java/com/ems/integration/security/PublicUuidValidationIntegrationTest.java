@@ -82,7 +82,7 @@ class PublicUuidValidationIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    private void assertMalformedAndUnknown(String routePrefix, String suffix) throws Exception {
+    private void assertMalformedAndUnknown(String routePrefix) throws Exception {\n        assertMalformedAndUnknown(routePrefix, "");\n    }\n\n    private void assertMalformedAndUnknown(String routePrefix, String suffix) throws Exception {
         mockMvc.perform(get(routePrefix + "not-a-uuid" + suffix))
                 .andExpect(status().isBadRequest());
 
