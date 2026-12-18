@@ -79,7 +79,7 @@ public class LoginAttemptService {
     public void loginFailed(String username, String clientIdentifier) {
         try {
             Instant now = Instant.now();
-            jdbcTemplate.update("DELETE FROM login_attempts WHERE expires_at <= ?", now);
+            purgeExpired(now);
             boolean accountLocked = recordFailure(ACCOUNT, username, maxAccountAttempts, now);
             boolean clientLocked = recordFailure(CLIENT, clientIdentifier, maxClientAttempts, now);
             meterRegistry.counter("ems.auth.login.failure", "scope", "account").increment();
@@ -108,6 +108,7 @@ public class LoginAttemptService {
 
     private boolean isLocked(String type, String identifier) {
         try {
+            purgeExpired(Instant.now());
             Boolean locked = jdbcTemplate.queryForObject(
                     "SELECT EXISTS (SELECT 1 FROM login_attempts " +
                     "WHERE bucket_type = ? AND bucket_hash = ? " +
@@ -117,6 +118,10 @@ public class LoginAttemptService {
         } catch (DataAccessException ex) {
             throw unavailable(ex);
         }
+    }
+
+    private void purgeExpired(Instant now) {
+        jdbcTemplate.update("DELETE FROM login_attempts WHERE expires_at <= ?", now);
     }
 
     private boolean recordFailure(String type, String identifier, int threshold, Instant now) {
