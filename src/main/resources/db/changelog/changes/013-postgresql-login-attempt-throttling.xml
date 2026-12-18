@@ -7,7 +7,7 @@
     <changeSet id="013-postgresql-login-attempt-throttling" author="robin">
         <sqlFile path="db/changelog/sql/013-postgresql-login-attempt-throttling.sql"
                  relativeToChangelogFile="false"
-                 splitStatements="false"
+                 splitStatements="true"
                  stripComments="false"/>
     </changeSet>
 </databaseChangeLog>
