@@ -27,7 +27,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "performance.read",
         "payroll.read",
         "attendance.read",
-        "leave.read"
+        "leave.read",
+        "leave.approve",
+        "leave.manage",
+        "performance.delete",
+        "payroll.manage",
+        "announcement.manage",
+        "access.manage"
 })
 class PublicUuidValidationIntegrationTest {
 
