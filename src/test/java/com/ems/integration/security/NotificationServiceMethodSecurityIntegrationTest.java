@@ -48,8 +48,10 @@ class NotificationServiceMethodSecurityIntegrationTest {
                 () -> notificationService.getUnreadCountForEmployee(Long.MAX_VALUE));
 
         authenticate("notification-self-reader", "notification.self.read");
-        assertThat(notificationService.getLatestNotificationsForEmployee(Long.MAX_VALUE)).isEmpty();
-        assertThat(notificationService.getUnreadCountForEmployee(Long.MAX_VALUE)).isZero();
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.getLatestNotificationsForEmployee(Long.MAX_VALUE));
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.getUnreadCountForEmployee(Long.MAX_VALUE));
         assertThrows(AccessDeniedException.class,
                 () -> notificationService.getLatestNotifications());
     }
@@ -83,7 +85,8 @@ class NotificationServiceMethodSecurityIntegrationTest {
                 () -> notificationService.markAsReadForEmployee(Long.MAX_VALUE, Long.MAX_VALUE));
         assertThrows(ResourceNotFoundException.class,
                 () -> notificationService.markAsReadForEmployeeByPublicId(UUID.randomUUID(), Long.MAX_VALUE));
-        notificationService.markAllAsReadForEmployee(Long.MAX_VALUE);
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.markAllAsReadForEmployee(Long.MAX_VALUE));
         assertThrows(AccessDeniedException.class,
                 () -> notificationService.markAsRead(Long.MAX_VALUE));
     }
