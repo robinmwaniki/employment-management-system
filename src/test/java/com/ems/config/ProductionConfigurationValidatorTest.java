@@ -135,7 +135,7 @@ class ProductionConfigurationValidatorTest {
     void rejectsNonstandardIpv4AuthorityFormsAsInvalidDatabaseHosts() {
         for (String host : new String[] {"127.1", "127.0.1", "0x7f.0.0.1"}) {
             Map<String, String> properties = validProperties();
-            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems?sslmode=require");
 
             IllegalStateException exception = assertThrows(IllegalStateException.class,
                     () -> ProductionConfigurationValidator.validate(properties::get),
