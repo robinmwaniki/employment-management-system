@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.audit.controller;
 
 import com.ems.dto.response.SystemLogResponse;
 import com.ems.service.interfaces.SystemLogService;

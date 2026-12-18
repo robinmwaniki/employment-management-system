@@ -20,7 +20,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -48,6 +50,23 @@ class AuthChangePasswordBearerIntegrationTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Test
+    @Transactional
+    void authenticatedIdentityEndpointReturnsPersistedIdentityAndPermissions()
+            throws Exception {
+
+        User user = createUser("identity-profile@example.test");
+        String token = tokenFor(user.getUsername());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(user.getUsername()))
+                .andExpect(jsonPath("$.role").value("ROLE_EMPLOYEE"))
+                .andExpect(jsonPath("$.permissions").isArray())
+                .andExpect(jsonPath("$.permissions").isEmpty());
+    }
 
     @Test
     @Transactional

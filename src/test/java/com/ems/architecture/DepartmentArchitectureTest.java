@@ -142,4 +142,11 @@ class DepartmentArchitectureTest {
                     .resideInAnyPackage(
                             "com.ems.department.controller..",
                             "com.ems.employee.controller..");
+    @ArchTest
+    static final ArchRule auditControllersMustNotAccessRepositories =
+            noClasses()
+                    .that().resideInAPackage("com.ems.audit.controller..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("com.ems.repository..", "com.ems.audit.repository..");
+
 }
