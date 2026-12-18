@@ -10,7 +10,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -60,6 +62,39 @@ class PublicUuidValidationIntegrationTest {
             throws Exception {
         assertMalformedAndUnknown("/api/attendance/public/");
         assertMalformedAndUnknown("/api/leaves/public/");
+    }
+
+    @Test
+    void leavePerformanceAndPayrollUuidMutationsRejectMalformedAndUnknownIds()
+            throws Exception {
+        assertMalformedAndUnknownMutation(
+                "/api/leaves/public/", "/approve", "PUT");
+        assertMalformedAndUnknownMutation(
+                "/api/leaves/public/", "/reject", "PUT");
+        assertMalformedAndUnknownMutation(
+                "/api/leaves/public/", "/cancel", "PUT");
+        assertMalformedAndUnknownMutation(
+                "/api/performance/public/", "", "DELETE");
+        assertMalformedAndUnknownMutation(
+                "/api/payroll/public/", "", "DELETE");
+    }
+
+    private void assertMalformedAndUnknownMutation(
+            String routePrefix, String suffix, String method) throws Exception {
+        String malformedUrl = routePrefix + "not-a-uuid" + suffix;
+        String unknownUrl = routePrefix + UUID.randomUUID() + suffix;
+
+        if ("PUT".equals(method)) {
+            mockMvc.perform(put(malformedUrl))
+                    .andExpect(status().isBadRequest());
+            mockMvc.perform(put(unknownUrl))
+                    .andExpect(status().isNotFound());
+        } else {
+            mockMvc.perform(delete(malformedUrl))
+                    .andExpect(status().isBadRequest());
+            mockMvc.perform(delete(unknownUrl))
+                    .andExpect(status().isNotFound());
+        }
     }
 
     private void assertMalformedAndUnknown(String routePrefix) throws Exception {
