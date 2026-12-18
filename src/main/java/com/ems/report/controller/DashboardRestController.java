@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.report.controller;
 
 import com.ems.dto.response.DashboardResponse;
 import com.ems.service.interfaces.DashboardService;
