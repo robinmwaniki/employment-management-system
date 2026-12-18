@@ -8,6 +8,10 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.AttendanceMapper;
 import com.ems.repository.AttendanceRepository;
 import com.ems.repository.EmployeeRepository;
+import com.ems.repository.UserRepository;
+import com.ems.entity.User;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.ems.service.interfaces.AttendanceService;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
@@ -32,12 +36,15 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final EmployeeRepository employeeRepository;
     private final SystemLogService systemLogService;
+    private final UserRepository userRepository;
 
     @Override
     @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-in')")
     public AttendanceResponse checkIn(AttendanceRequest request) {
 
-        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
+        Employee employee = hasAuthority("attendance.self.check-in")
+                ? currentEmployee()
+                : resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
 
         LocalDate today = LocalDate.now();
 
@@ -85,11 +92,10 @@ public class AttendanceServiceImpl implements AttendanceService {
     @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-out')")
     public AttendanceResponse checkOut(Long employeeId) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: "
-                                        + employeeId));
+        Employee employee = hasAuthority("attendance.self.check-out")
+                ? currentEmployee()
+                : employeeRepository.findById(employeeId).orElseThrow(() ->
+                        new ResourceNotFoundException("Employee not found with id: " + employeeId));
 
         Attendance attendance =
                 attendanceRepository.findByEmployeeAndAttendanceDate(
@@ -151,10 +157,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             int page,
             int size) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = currentEmployee();
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -196,6 +199,30 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Attendance not found with public id: " + publicId));
         return AttendanceMapper.toResponse(attendance);
+    }
+
+
+    private boolean hasAuthority(String authority) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(granted -> authority.equals(granted.getAuthority()));
+    }
+
+    /**
+     * Self-service attendance always uses the employee linked to the authenticated
+     * account. Caller-supplied employee identifiers are ignored for self operations.
+     */
+    private Employee currentEmployee() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new ResourceNotFoundException("Authenticated employee not found.");
+        }
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee();
     }
 
     private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
