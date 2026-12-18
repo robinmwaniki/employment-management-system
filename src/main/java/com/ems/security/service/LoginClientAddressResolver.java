@@ -89,7 +89,8 @@ public class LoginClientAddressResolver {
         }
         byte[] networkBytes = network.getAddress();
         byte[] addressBytes = address.getAddress();
-        if (prefixLength < 0 || prefixLength > networkBytes.length * 8) return false;
+        // A /0 trust rule would make every remote peer trusted and defeat the boundary.
+        if (prefixLength < 1 || prefixLength > networkBytes.length * 8) return false;
         int wholeBytes = prefixLength / 8;
         int remainingBits = prefixLength % 8;
         for (int index = 0; index < wholeBytes; index++) {
