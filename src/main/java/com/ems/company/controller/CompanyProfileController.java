@@ -2,7 +2,7 @@ package com.ems.company.controller;
 
 import com.ems.dto.request.CompanyProfileRequest;
 import com.ems.dto.response.CompanyProfileResponse;
-import com.ems.service.impl.CompanyProfileServiceImpl;
+import com.ems.company.service.CompanyProfileServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
