@@ -63,6 +63,20 @@ public class LoginClientAddressResolver {
         return peer.getHostAddress();
     }
 
+    private boolean isStrictIpv4(String value) {
+        if (!value.matches("[0-9]{1,3}(\\\\.[0-9]{1,3}){3}")) {
+            return false;
+        }
+        for (String octet : value.split("\\\\.")) {
+            try {
+                if (Integer.parseInt(octet) > 255) return false;
+            } catch (NumberFormatException exception) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private boolean isTrustedProxy(InetAddress address) {
         return trustedProxyCidrs.stream().anyMatch(cidr -> contains(cidr, address));
     }
@@ -119,7 +133,7 @@ public class LoginClientAddressResolver {
         }
         // Reject hostnames before InetAddress parsing; request headers must never
         // trigger DNS lookups or permit an attacker-controlled DNS dependency.
-        if (!(value.matches("[0-9.]+") || value.matches("(?i)[0-9a-f:.]+"))) {
+        if (!(isStrictIpv4(value) || value.matches("(?i)[0-9a-f:]+"))) {
             return null;
         }
         try {
