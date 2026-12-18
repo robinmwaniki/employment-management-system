@@ -34,7 +34,7 @@
 
 ## Controller route audit
 
-The controller audit covered API controllers under `com.ems.controller`, `com.ems.employee.controller`, and `com.ems.department.controller`. UUID route coverage exists for employee, department, user, attendance, leave, payroll (including payslip downloads), performance, announcements, employee photos, access bundles and access roles. This PR adds the remaining employee self-service leave-cancellation route by UUID. Numeric compatibility routes remain intentionally available.
+The controller audit covers the shared `com.ems.controller` package and domain controller packages including `employee`, `department`, `attendance`, `leave`, `payroll`, `performance`, `announcement`, `notification` and `report`. UUID route coverage exists for employee, department, user, attendance, leave, payroll (including staff and self-service payslip downloads), performance, announcements, employee photos, notifications, access bundles, access roles and user-role assignments. Numeric compatibility routes remain intentionally available.
 
 Routes such as `/api/me/**`, dashboards, reports and collection endpoints are actor- or collection-scoped rather than resource-ID lookup routes. They do not need artificial UUID path segments.
 
@@ -43,7 +43,7 @@ Routes such as `/api/me/**`, dashboards, reports and collection endpoints are ac
 1. Keep the Liquibase UUID backfill additive: existing BIGINT keys and foreign keys must not change.
 2. Verify legacy rows receive unique, non-null UUIDs, a database default and a unique constraint across all 13 UUID-bearing tables.
 3. Keep the UUID route inventory synchronized with controller mappings, including self-service routes and file-download endpoints.
-4. Maintain tests for generated UUID presence, uniqueness, immutability, repository lookup, malformed UUID (400), unknown UUID (404), and numeric/UUID authorization parity, including employee-owned self-service actions.
+4. Maintain tests for generated UUID presence, uniqueness, immutability, repository lookup, malformed UUID (400), unknown UUID (404), and numeric/UUID authorization parity, including employee-owned self-service actions. The integration validation suite explicitly covers employee-photo lookup, staff payslip download, user-role assignment lookup and notification mark-read in addition to primary resource routes.
 5. Verify fresh-database, legacy-schema and Flyway-to-Liquibase cutover behavior with PostgreSQL Testcontainers; never reset or recreate the client database.
 6. Publish the complete OpenAPI contract and migrate gateway/frontend callers only after the downstream contract is verified. Frontend caller migration is in ems_frontend PR #127; all required frontend workflows pass, but the PR remains unmerged pending the backend `master`/frontend `Develop` deployment compatibility decision.
 

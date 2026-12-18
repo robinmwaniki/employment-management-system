@@ -25,7 +25,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "performance.read",
         "payroll.read",
         "attendance.read",
-        "leave.read"
+        "leave.read",
+        "notification.manage"
 })
 class PublicUuidValidationIntegrationTest {
 
@@ -62,11 +63,32 @@ class PublicUuidValidationIntegrationTest {
         assertMalformedAndUnknown("/api/leaves/public/");
     }
 
-    private void assertMalformedAndUnknown(String routePrefix) throws Exception {
-        mockMvc.perform(get(routePrefix + "not-a-uuid"))
+    @Test
+    void employeePhotoPayslipAndUserRoleLookupsRejectMalformedAndUnknownUuids()
+            throws Exception {
+        assertMalformedAndUnknown("/api/employees/public/", "/photo");
+        assertMalformedAndUnknown("/api/payslips/public/", "");
+        assertMalformedAndUnknown("/api/access/users/", "/roles");
+    }
+
+    @Test
+    void notificationMarkReadRejectsMalformedAndUnknownUuids() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/notifications/public/not-a-uuid/read"))
                 .andExpect(status().isBadRequest());
 
-        mockMvc.perform(get(routePrefix + UUID.randomUUID()))
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/notifications/public/" + UUID.randomUUID() + "/read"))
                 .andExpect(status().isNotFound());
     }
+
+    private void assertMalformedAndUnknown(String routePrefix, String suffix) throws Exception {
+        mockMvc.perform(get(routePrefix + "not-a-uuid" + suffix))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get(routePrefix + UUID.randomUUID() + suffix))
+                .andExpect(status().isNotFound());
+    }
+
+
 }
