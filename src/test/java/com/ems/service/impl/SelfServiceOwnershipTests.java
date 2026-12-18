@@ -231,4 +231,22 @@ class SelfServiceOwnershipTests {
                 org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Pageable.class));
     }
 
+
+    @Test
+    void employeeLeaveListUsesAuthenticatedEmployeeInsteadOfForgedRequestId() {
+        Employee authenticatedEmployee = Employee.builder().id(10L).build();
+        authenticateAs(authenticatedEmployee);
+        when(leaveRepository.findByEmployee(authenticatedEmployee, PageRequest.of(0, 12)))
+                .thenReturn(Page.empty());
+
+        Page<?> result = leaveService.getEmployeeLeaves(20L, 0, 12);
+
+        assertEquals(0, result.getTotalElements());
+        verify(leaveRepository).findByEmployee(authenticatedEmployee, PageRequest.of(0, 12));
+        verify(userRepository).findByUsername("employee-10");
+        verify(leaveRepository, never()).findByEmployee(
+                org.mockito.ArgumentMatchers.argThat(employee -> employee.getId().equals(20L)),
+                org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Pageable.class));
+    }
+
 }
