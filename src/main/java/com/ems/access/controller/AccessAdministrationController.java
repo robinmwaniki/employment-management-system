@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.access.controller;
 
 import com.ems.dto.request.AccessBundleRequest;
 import com.ems.dto.request.AccessRoleRequest;
