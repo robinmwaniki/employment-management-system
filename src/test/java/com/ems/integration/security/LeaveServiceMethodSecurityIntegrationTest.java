@@ -102,7 +102,7 @@ class LeaveServiceMethodSecurityIntegrationTest {
                 () -> leaveService.getAllLeaves(0, 10));
 
         authenticate("leave-self-creator", "leave.self.create");
-        assertThrows(NullPointerException.class, () -> leaveService.applyLeave(null));
+        assertThrows(ResourceNotFoundException.class, () -> leaveService.applyLeave(null));
         assertThrows(AccessDeniedException.class,
                 () -> leaveService.getAllLeaves(0, 10));
 

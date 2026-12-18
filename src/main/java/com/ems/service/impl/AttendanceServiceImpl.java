@@ -4,10 +4,12 @@ import com.ems.dto.request.AttendanceRequest;
 import com.ems.dto.response.AttendanceResponse;
 import com.ems.entity.Attendance;
 import com.ems.entity.Employee;
+import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.AttendanceMapper;
 import com.ems.repository.AttendanceRepository;
 import com.ems.repository.EmployeeRepository;
+import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.AttendanceService;
 import com.ems.service.interfaces.SystemLogService;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,13 +35,16 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     private final AttendanceRepository attendanceRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
     private final SystemLogService systemLogService;
 
     @Override
     @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-in')")
     public AttendanceResponse checkIn(AttendanceRequest request) {
 
-        Employee employee = resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId());
+        Employee employee = hasAuthority("attendance.manage")
+                ? resolveEmployee(request.getEmployeeId(), request.getEmployeePublicId())
+                : currentEmployee();
 
         LocalDate today = LocalDate.now();
 
@@ -85,11 +92,11 @@ public class AttendanceServiceImpl implements AttendanceService {
     @PreAuthorize("hasAnyAuthority('attendance.manage', 'attendance.self.check-out')")
     public AttendanceResponse checkOut(Long employeeId) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: "
-                                        + employeeId));
+        Employee employee = hasAuthority("attendance.manage")
+                ? employeeRepository.findById(employeeId)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Employee not found with id: " + employeeId))
+                : currentEmployee();
 
         Attendance attendance =
                 attendanceRepository.findByEmployeeAndAttendanceDate(
@@ -151,10 +158,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             int page,
             int size) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found"));
+        Employee employee = currentEmployee();
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -196,6 +200,23 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Attendance not found with public id: " + publicId));
         return AttendanceMapper.toResponse(attendance);
+    }
+
+    /** Self-service operations always resolve ownership from the authenticated account. */
+    private Employee currentEmployee() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee();
+    }
+
+    private boolean hasAuthority(String authority) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getAuthorities().stream()
+                .anyMatch(granted -> authority.equals(granted.getAuthority()));
     }
 
     private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
