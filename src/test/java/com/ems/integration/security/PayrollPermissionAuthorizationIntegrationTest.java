@@ -170,8 +170,10 @@ class PayrollPermissionAuthorizationIntegrationTest {
                 () -> payrollService.getEmployeePayrolls(Long.MAX_VALUE, 0, 10));
 
         authenticate("payroll-self-reader", "payroll.self.read");
-        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
+        ResourceNotFoundException missingSelfAccount = org.junit.jupiter.api.Assertions.assertThrows(
+                ResourceNotFoundException.class,
                 () -> payrollService.getEmployeePayroll(Long.MAX_VALUE, Long.MAX_VALUE));
+        org.junit.jupiter.api.Assertions.assertEquals("User not found.", missingSelfAccount.getMessage());
         org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,
                 () -> payrollService.getEmployeePayroll(Long.MAX_VALUE, UUID.randomUUID()));
         org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class,

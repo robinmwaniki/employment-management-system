@@ -4,10 +4,12 @@ import com.ems.dto.request.PayrollRequest;
 import com.ems.dto.response.PayrollResponse;
 import com.ems.entity.Employee;
 import com.ems.entity.Payroll;
+import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.PayrollMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PayrollRepository;
+import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.PayrollService;
 import com.ems.service.interfaces.SystemLogService;
@@ -17,6 +19,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -31,6 +35,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     private final PayrollRepository payrollRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
     private final SystemLogService systemLogService;
     private final EmailService emailService;
     private final KenyanPayrollCalculator payrollCalculator;
@@ -239,10 +244,7 @@ public class PayrollServiceImpl implements PayrollService {
     @PreAuthorize("hasAuthority('payroll.self.read')")
     public PayrollResponse getEmployeePayroll(Long employeeId, Long payrollId) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + employeeId));
+        Employee employee = currentEmployee();
 
         Payroll payroll = payrollRepository.findById(payrollId)
                 .orElseThrow(() ->
@@ -261,8 +263,7 @@ public class PayrollServiceImpl implements PayrollService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('payroll.self.read')")
     public PayrollResponse getEmployeePayroll(Long employeeId, UUID payrollPublicId) {
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+        Employee employee = currentEmployee();
         Payroll payroll = findPayrollByPublicId(payrollPublicId);
         if (!payroll.getEmployee().getId().equals(employee.getId())) {
             throw new ResourceNotFoundException("Payroll does not belong to this employee.");
@@ -278,10 +279,7 @@ public Page<PayrollResponse> getEmployeePayrolls(
         int page,
         int size) {
 
-    Employee employee = employeeRepository.findById(employeeId)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "Employee not found with id: " + employeeId));
+    Employee employee = currentEmployee();
 
     Pageable pageable = PageRequest.of(page, size);
 
@@ -328,6 +326,17 @@ public Page<PayrollResponse> getEmployeePayrolls(
         return payrollRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Payroll not found with public id: " + publicId));
+    }
+
+    /** Employee payroll access is scoped to the authenticated account, never a request ID. */
+    private Employee currentEmployee() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee();
     }
 
     private Employee resolveEmployee(Long employeeId, UUID employeePublicId) {
