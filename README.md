@@ -203,6 +203,7 @@ src/
 │   ├── java/com/ems/
 │   │   ├── department/       # Department domain (domain-oriented)
 │   │   ├── employee/         # Employee domain (domain-oriented)
+│   │   ├── performance/      # Performance domain HTTP controller
 │   │   ├── config/           # Spring configuration
 │   │   ├── controller/       # Shared REST controllers
 │   │   ├── dto/              # Shared request/response DTOs

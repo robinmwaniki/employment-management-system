@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.performance.controller;
 
 import com.ems.dto.request.PerformanceRequest;
 import com.ems.dto.response.PerformanceResponse;
