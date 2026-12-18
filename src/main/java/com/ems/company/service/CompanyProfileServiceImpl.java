@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.company.service;
 
 import com.ems.dto.request.CompanyProfileRequest;
 import com.ems.dto.response.CompanyProfileResponse;
