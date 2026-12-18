@@ -169,7 +169,7 @@ class ProductionConfigurationValidatorTest {
     void allowsNonLoopbackPrivateDatabaseAddressLiterals() {
         for (String host : new String[] {"10.0.0.2", "192.168.1.20", "[fd00::2]"}) {
             Map<String, String> properties = validProperties();
-            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems");
+            properties.put("DB_URL", "jdbc:postgresql://" + host + ":5432/ems?sslmode=require");
 
             assertDoesNotThrow(() ->
                     ProductionConfigurationValidator.validate(properties::get),
