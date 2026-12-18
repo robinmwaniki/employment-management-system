@@ -197,11 +197,21 @@ The source tree is currently a **hybrid modular monolith**. Employee and departm
 src/
 ├── main/
 │   ├── java/com/ems/
-│   │   ├── department/       # Department domain (domain-oriented)
-│   │   ├── employee/         # Employee domain (domain-oriented)
-│   │   ├── performance/      # Performance domain HTTP controller
+│   │   ├── access/           # Access administration API
+│   │   ├── announcement/     # Announcement API
+│   │   ├── attendance/       # Attendance API
+│   │   ├── audit/            # System-log and audit API
+│   │   ├── company/          # Company profile API
+│   │   ├── department/       # Department domain
+│   │   ├── employee/         # Employee domain
+│   │   ├── identity/         # Authentication and user administration APIs
+│   │   ├── leave/            # Leave workflow API
+│   │   ├── notification/     # Notification API
+│   │   ├── payroll/          # Payroll and payslip APIs
+│   │   ├── performance/      # Performance API
+│   │   ├── report/           # Reports and dashboard APIs
+│   │   ├── controller/       # Cross-domain self-service composition (MeController)
 │   │   ├── config/           # Spring configuration
-│   │   ├── controller/       # Shared REST controllers
 │   │   ├── dto/              # Shared request/response DTOs
 │   │   ├── entity/           # Shared JPA entities
 │   │   ├── exception/        # API exception handling
