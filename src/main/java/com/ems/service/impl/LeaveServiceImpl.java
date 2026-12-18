@@ -227,7 +227,7 @@ public class LeaveServiceImpl implements LeaveService {
 
         // Keep the same non-disclosing ownership check as the legacy numeric route.
         if (leave.getEmployee() == null
-                || !leave.getEmployee().getId().equals(employeeId)) {
+                || !leave.getEmployee().getId().equals(currentEmployee().getId())) {
             throw new ResourceNotFoundException("Leave request not found");
         }
 
