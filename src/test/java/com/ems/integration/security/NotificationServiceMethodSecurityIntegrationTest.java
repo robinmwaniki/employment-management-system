@@ -48,8 +48,14 @@ class NotificationServiceMethodSecurityIntegrationTest {
                 () -> notificationService.getUnreadCountForEmployee(Long.MAX_VALUE));
 
         authenticate("notification-self-reader", "notification.self.read");
-        assertThat(notificationService.getLatestNotificationsForEmployee(Long.MAX_VALUE)).isEmpty();
-        assertThat(notificationService.getUnreadCountForEmployee(Long.MAX_VALUE)).isZero();
+        assertThrows(AccessDeniedException.class,
+                () -> notificationService.getLatestNotificationsForEmployee(Long.MAX_VALUE));
+        assertThrows(AccessDeniedException.class,
+                () -> notificationService.getUnreadCountForEmployee(Long.MAX_VALUE));
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.getOwnNotifications());
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.getOwnUnreadCount());
         assertThrows(AccessDeniedException.class,
                 () -> notificationService.getLatestNotifications());
     }
@@ -79,11 +85,18 @@ class NotificationServiceMethodSecurityIntegrationTest {
                 () -> notificationService.markAsReadForEmployee(Long.MAX_VALUE, Long.MAX_VALUE));
 
         authenticate("notification-self-manager", "notification.self.manage");
-        assertThrows(ResourceNotFoundException.class,
+        assertThrows(AccessDeniedException.class,
                 () -> notificationService.markAsReadForEmployee(Long.MAX_VALUE, Long.MAX_VALUE));
-        assertThrows(ResourceNotFoundException.class,
+        assertThrows(AccessDeniedException.class,
                 () -> notificationService.markAsReadForEmployeeByPublicId(UUID.randomUUID(), Long.MAX_VALUE));
-        notificationService.markAllAsReadForEmployee(Long.MAX_VALUE);
+        assertThrows(AccessDeniedException.class,
+                () -> notificationService.markAllAsReadForEmployee(Long.MAX_VALUE));
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.markOwnNotificationAsRead(Long.MAX_VALUE));
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.markOwnNotificationAsReadByPublicId(UUID.randomUUID()));
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.markAllOwnNotificationsAsRead());
         assertThrows(AccessDeniedException.class,
                 () -> notificationService.markAsRead(Long.MAX_VALUE));
     }
