@@ -1,7 +1,7 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
-import com.ems.service.impl.CompanyProfileServiceImpl;
+import com.ems.company.service.CompanyProfileServiceImpl;
 import com.ems.service.interfaces.DashboardService;
 import com.ems.service.interfaces.PdfService;
 import java.util.UUID;
