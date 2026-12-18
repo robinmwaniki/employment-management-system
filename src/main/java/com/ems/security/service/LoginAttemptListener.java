@@ -2,7 +2,7 @@ package com.ems.security.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
-import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
+import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +17,7 @@ public class LoginAttemptListener {
     private final LoginAttemptService loginAttemptService;
 
     @EventListener
-    public void onFailure(AuthenticationFailureBadCredentialsEvent event) {
+    public void onFailure(AbstractAuthenticationFailureEvent event) {
         loginAttemptService.loginFailed(event.getAuthentication().getName());
     }
 
