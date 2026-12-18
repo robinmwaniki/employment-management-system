@@ -92,7 +92,7 @@ class EmployeeAttendanceServiceMethodSecurityIntegrationTest {
                 () -> attendanceService.getAllAttendance(0, 10));
 
         authenticate("attendance-self-checkin", "attendance.self.check-in");
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> attendanceService.checkIn(new AttendanceRequest()));
         assertThrows(AccessDeniedException.class,
                 () -> attendanceService.checkOut(Long.MAX_VALUE));
