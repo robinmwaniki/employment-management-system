@@ -18,6 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = {
         "user.read",
+        "employee.read",
+        "department.read",
+        "access.read",
         "announcement.read",
         "performance.read",
         "payroll.read",
@@ -30,9 +33,23 @@ class PublicUuidValidationIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
-    void userAnnouncementPerformanceAndPayrollLookupsRejectMalformedAndUnknownUuids()
+    void employeeDepartmentAndUserLookupsRejectMalformedAndUnknownUuids()
             throws Exception {
+        assertMalformedAndUnknown("/api/employees/public/");
+        assertMalformedAndUnknown("/api/departments/public/");
         assertMalformedAndUnknown("/api/users/public/");
+    }
+
+    @Test
+    void accessBundleAndRoleLookupsRejectMalformedAndUnknownUuids()
+            throws Exception {
+        assertMalformedAndUnknown("/api/access/bundles/by-public-id/");
+        assertMalformedAndUnknown("/api/access/roles/by-public-id/");
+    }
+
+    @Test
+    void announcementPerformanceAndPayrollLookupsRejectMalformedAndUnknownUuids()
+            throws Exception {
         assertMalformedAndUnknown("/api/announcements/public/");
         assertMalformedAndUnknown("/api/performance/public/");
         assertMalformedAndUnknown("/api/payroll/public/");
