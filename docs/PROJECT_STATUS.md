@@ -12,10 +12,10 @@ EMS consists of an API-only Spring MVC backend, a separately maintained React fr
 
 | Issue | Scope | Current status |
 | --- | --- | --- |
-| #132 | Stable UUID public identifiers | Open. Thirteen UUID-bearing tables have Liquibase backfill, uniqueness, non-null and database-generation coverage. Public UUID route inventory and malformed/unknown employee UUID behavior are documented and tested. Complete the remaining endpoint/client acceptance inventory before closure. |
+| #132 | Stable UUID public identifiers | Open. Thirteen UUID-bearing tables have Liquibase backfill, uniqueness, non-null and database-generation coverage. Backend UUID route and malformed/unknown UUID coverage is documented and tested across the principal resource domains. Backend PR #337 additionally closes the payroll self-service numeric-ID trust gap by resolving the employee from the authenticated account. Frontend PR ems_frontend#127 passes CI but is intentionally unmerged because merging `Develop` triggers production deployment while backend `master` lacks the UUID/permission contract. Complete response parity, fresh-database/cutover verification and coordinated release acceptance before closure. |
 | #133 | Domain-oriented backend packages | Open. Department is the reference domain with controller, service, repository, DTO, mapper and unit/integration tests. Employee packages also exist. PR #277 adds ArchUnit boundary guardrails; migrate remaining domains incrementally. |
 | #135 | Documentation and production release gates | Open. PR #250 added the provider-neutral isolated-staging runbook; PR #274 hardened production database-host validation. Actual staging, backup/restore, Liquibase cutover and release evidence remain outstanding. |
-| #151 | Configurable access bundles and fine-grained permissions | Open. Backend permission enforcement, route matrices, additive multi-role permissions and audit persistence now have broad test coverage. Additional principal-binding hardening has merged for photo service (#329), employee profile (#332), notification self-service (#333), attendance self-service (#335) and payroll self-service (#337). Payroll list/detail reads resolve the employee from the authenticated account rather than caller-supplied identity. Frontend permission-aware account and access-administration controls are merged in ems_frontend#121 and #123; custom-role navigation, login landing and stale-permission refresh are covered by #124 and #126. Remaining gate: cross-repository browser/API workflow verification against a compatible isolated staging deployment; keep the issue open until evidenced. |
+| #151 | Configurable access bundles and fine-grained permissions | Open. Backend permission enforcement, route matrices, additive multi-role permissions and audit persistence now have broad test coverage. Principal-bound self-service hardening is merged for performance (#328), photo (#329), employee profile (#332), notifications (#333), attendance (#335), leave (#336) and payroll (#337). Frontend permission-aware account/access-administration controls are merged in ems_frontend#121 and #123; custom-role navigation, login landing and stale-permission refresh are covered by #124 and #126. Remaining gate: cross-repository browser/API workflow verification against a compatible isolated staging deployment. |
 | #314 | Distributed login throttling and persistent account lockout | Open. Current `LoginAttemptService` uses process-local memory; implementation is gated on the owner's authentication/persistence decision. A PostgreSQL-backed additive Liquibase table is proposed; no auth behavior or schema has been changed. |
 
 The following previously tracked backend issues are closed and must not be described as open work: #128 (Reawap WhatsApp integration), #134 (PostgreSQL integration coverage), #178 (database migration portability), #179 (durable file storage), #136 (Liquibase migration), #85 (gateway entry point), #83 (capacity engineering), and #73 (React-only backend cutover).
@@ -81,14 +81,15 @@ The following previously tracked backend issues are closed and must not be descr
 | #310 | Leave service-level authorization | Merged; refreshed branch passed Code Test after adding explicit integration-test authentication |
 | #312 | Notification service-level authorization for staff and employee-scoped operations | Merged; Code Test and Docker image build passed |
 | #313 | Malformed performance review and employee-history public UUID validation | Merged; Code Test and Docker image build passed |
-| #328 | Performance self-service principal/employee ownership binding | Merged; CI passed |
-| #329 | Photo-service authorization and ownership enforcement | Merged; CI passed |
+| #328 | Performance self-service principal and employee-ownership binding | Merged; CI passed |
+| #329 | Photo-service authorization and authenticated employee ownership | Merged; CI passed |
 | #332 | Employee profile self-service principal binding | Merged; CI passed |
 | #333 | Notification self-service principal binding | Merged; CI passed |
-| #335 | Attendance self-service principal binding | Merged; CI passed |
-| #337 | Payroll self-service principal binding; payroll employee identity resolved from authenticated account | Merged; final Code Test passed (314 tests across 98 suites) |
+| #335 | Attendance self-service ownership bound to authenticated employee | Merged; CI passed |
+| #336 | Leave self-service ownership bound to authenticated employee | Merged; CI passed |
+| #337 | Payroll self-service detail and list ownership bound to authenticated employee | Merged; build/test, PostgreSQL integration verification and Docker image build passed |
 
-The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
+The authorization endpoint matrix and model were refreshed in PR #280. The project-status/release record was reconciled in PR #260. The self-service ownership sequence now includes notification #333, attendance #335, leave #336 and payroll #337. The permission work remains incremental; issue #151 must not be closed solely because these PRs merged.
 
 ## Frontend delivery record
 
@@ -113,7 +114,7 @@ Previously tracked gateway issues #4 (discovery-based load balancing), #13 (aggr
 
 ## Remaining work and release gates
 
-- Complete the stable public UUID endpoint/client acceptance inventory under issue #132.
+- Complete the stable public UUID endpoint/client acceptance inventory under issue #132. Frontend PR ems_frontend#127 is CI-green but must remain unmerged until the backend `master` contract and coordinated Render deployment order are explicitly approved.
 - Continue migrating remaining backend domains incrementally under issue #133; Department is the reference implementation, not a reason to move all packages in one change.
 - Complete backend/frontend end-to-end custom-role workflows and any remaining ownership/service-level edge cases under issue #151.
 - Complete external Sentry event-ingestion and source-map verification for frontend issue #5 when the required non-production credentials are configured.
