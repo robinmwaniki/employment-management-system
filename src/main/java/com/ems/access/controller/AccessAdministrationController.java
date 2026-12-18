@@ -6,7 +6,7 @@ import com.ems.dto.request.AssignAccessRolesRequest;
 import com.ems.dto.response.AccessBundleResponse;
 import com.ems.dto.response.AccessRoleResponse;
 import com.ems.dto.response.PermissionResponse;
-import com.ems.security.service.AccessAdministrationService;
+import com.ems.access.service.AccessAdministrationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
