@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "payroll.read",
         "attendance.read",
         "leave.read",
+        "notification.manage",
         "leave.approve",
         "leave.manage",
         "performance.delete",
@@ -107,6 +109,31 @@ class PublicUuidValidationIntegrationTest {
             mockMvc.perform(delete(unknownUrl))
                     .andExpect(status().isNotFound());
         }
+    }
+
+    @Test
+    void employeePhotoPayslipAndUserRoleLookupsRejectMalformedAndUnknownUuids()
+            throws Exception {
+        assertMalformedAndUnknown("/api/employees/public/", "/photo");
+        assertMalformedAndUnknown("/api/payslips/public/", "");
+        assertMalformedAndUnknown("/api/access/users/", "/roles");
+    }
+
+    @Test
+    void notificationMarkReadRejectsMalformedAndUnknownUuids() throws Exception {
+        mockMvc.perform(post("/api/notifications/public/not-a-uuid/read"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/notifications/public/" + UUID.randomUUID() + "/read"))
+                .andExpect(status().isNotFound());
+    }
+
+    private void assertMalformedAndUnknown(String routePrefix, String suffix) throws Exception {
+        mockMvc.perform(get(routePrefix + "not-a-uuid" + suffix))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get(routePrefix + UUID.randomUUID() + suffix))
+                .andExpect(status().isNotFound());
     }
 
     private void assertMalformedAndUnknown(String routePrefix) throws Exception {
