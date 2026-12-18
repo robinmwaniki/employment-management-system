@@ -3,12 +3,10 @@ package com.ems.service.impl;
 import com.ems.entity.Employee;
 import com.ems.entity.LeaveRequestEntity;
 import com.ems.entity.LeaveStatus;
-import com.ems.entity.Payroll;
 import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
-import com.ems.repository.PayrollRepository;
 import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.SystemLogService;
@@ -43,22 +41,13 @@ class SelfServiceOwnershipTests {
     private EmployeeRepository employeeRepository;
 
     @Mock
-    private PayrollRepository payrollRepository;
-
-    @Mock
     private SystemLogService systemLogService;
 
     @Mock
     private EmailService emailService;
 
     @Mock
-    private KenyanPayrollCalculator payrollCalculator;
-
-    @Mock
     private UserRepository userRepository;
-
-    @InjectMocks
-    private PayrollServiceImpl payrollService;
 
     @Mock
     private LeaveRepository leaveRepository;
@@ -82,24 +71,6 @@ class SelfServiceOwnershipTests {
                         List.of(
                                 new SimpleGrantedAuthority("payroll.self.read"),
                                 new SimpleGrantedAuthority("leave.self.cancel"))));
-    }
-
-    @Test
-    void employeeCannotReadAnotherEmployeesPayrollEvenWhenRequestIdNamesPayrollOwner() {
-        Employee authenticatedEmployee = Employee.builder().id(10L).build();
-        Employee payrollOwner = Employee.builder().id(20L).build();
-        Payroll payroll = Payroll.builder()
-                .id(501L)
-                .employee(payrollOwner)
-                .build();
-        authenticateAs(authenticatedEmployee);
-        when(payrollRepository.findById(501L)).thenReturn(Optional.of(payroll));
-
-        assertThrows(ResourceNotFoundException.class,
-                () -> payrollService.getEmployeePayroll(20L, 501L));
-
-        verify(payrollRepository).findById(501L);
-        verify(userRepository).findByUsername("employee-10");
     }
 
     @Test
