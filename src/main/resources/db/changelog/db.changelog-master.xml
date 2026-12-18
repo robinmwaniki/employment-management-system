@@ -4,26 +4,16 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
-
-    <!--
-      Existing Flyway installations must already be at V7 with no failed
-      migration entries before cutover. The V1-V7 changesets below are
-      recorded as executed without replaying their DDL or data changes.
-    -->
+    <!-- Existing Flyway installations must already be at V7 with no failed entries before cutover. -->
     <changeSet id="flyway-v7-cutover-guard" author="robin">
         <preConditions onFail="HALT" onError="HALT">
             <or>
-                <not>
-                    <tableExists tableName="flyway_schema_history"/>
-                </not>
+                <not><tableExists tableName="flyway_schema_history"/></not>
                 <sqlCheck expectedResult="7">
                     SELECT CASE
-                        WHEN COALESCE(
-                            MAX(version::integer) FILTER (WHERE success = true), 0
-                        ) = 7
+                        WHEN COALESCE(MAX(version::integer) FILTER (WHERE success = true), 0) = 7
                          AND COUNT(*) FILTER (WHERE success = false) = 0
-                        THEN 7
-                        ELSE 0
+                        THEN 7 ELSE 0
                     END
                     FROM flyway_schema_history
                 </sqlCheck>
@@ -31,7 +21,6 @@
         </preConditions>
         <sql>SELECT 1;</sql>
     </changeSet>
-
     <include file="db/changelog/changes/001-baseline-and-reconcile.xml"/>
     <include file="db/changelog/changes/002-employee-photos.xml"/>
     <include file="db/changelog/changes/003-attendance-working-hours-type.xml"/>
@@ -44,4 +33,5 @@
     <include file="db/changelog/changes/010-stable-public-uuid-identifiers.xml"/>
     <include file="db/changelog/changes/011-access-control-public-uuids.xml"/>
     <include file="db/changelog/changes/012-self-service-permissions.xml"/>
+    <include file="db/changelog/changes/013-persistent-login-attempts.xml"/>
 </databaseChangeLog>

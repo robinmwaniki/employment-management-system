@@ -8,6 +8,7 @@ import com.ems.dto.response.MeResponse;
 import com.ems.entity.User;
 import com.ems.repository.UserRepository;
 import com.ems.security.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,37 +29,34 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-
     private final UserService userService;
     private final UserRepository userRepository;
 
     @PostMapping("/login")
     public AuthResponse login(
-            @Valid @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest servletRequest) {
+        // Only the direct socket peer is trusted. Forwarded headers require an
+        // explicit trusted-proxy configuration and are intentionally ignored.
+        return userService.login(request, servletRequest.getRemoteAddr());
+    }
 
+    /** Compatibility overload for direct controller tests and callers. */
+    public AuthResponse login(LoginRequest request) {
         return userService.login(request);
     }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('user.manage')")
-    public AuthResponse register(
-            @Valid @RequestBody RegisterRequest request) {
-
+    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
         return userService.register(request);
     }
 
-    /**
-     * Returns the signed-in user's identity and effective permissions. The
-     * permission set is loaded from persisted access-role and bundle
-     * assignments; the client cannot supply or modify these values.
-     */
     @GetMapping("/me")
     public MeResponse me(Authentication authentication) {
-
         User user = userRepository.findWithAccessControlByUsername(authentication.getName())
                 .orElseThrow();
-
         Set<String> permissions = user.getAccessRoles() == null
                 ? Set.of()
                 : user.getAccessRoles().stream()
@@ -68,23 +66,19 @@ public class AuthController {
                         .flatMap(bundle -> bundle.getPermissions().stream())
                         .map(permission -> permission.getCode())
                         .collect(Collectors.toCollection(TreeSet::new));
-
         MeResponse.MeResponseBuilder builder = MeResponse.builder()
                 .userId(user.getId())
                 .userPublicId(user.getPublicId())
                 .username(user.getUsername())
                 .role(user.getRole().name())
                 .permissions(permissions);
-
         if (user.getEmployee() != null) {
-            builder
-                    .employeeId(user.getEmployee().getId())
+            builder.employeeId(user.getEmployee().getId())
                     .employeePublicId(user.getEmployee().getPublicId())
                     .firstName(user.getEmployee().getFirstName())
                     .lastName(user.getEmployee().getLastName())
                     .profilePhoto(user.getEmployee().getProfilePhoto());
         }
-
         return builder.build();
     }
 
@@ -93,15 +87,10 @@ public class AuthController {
     public void changePassword(
             Authentication authentication,
             @Valid @RequestBody ChangePasswordRequest request) {
-
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
-            throw new IllegalArgumentException(
-                    "New password and confirmation do not match");
+            throw new IllegalArgumentException("New password and confirmation do not match");
         }
-
-        userService.changePassword(
-                authentication.getName(),
-                request.getCurrentPassword(),
-                request.getNewPassword());
+        userService.changePassword(authentication.getName(),
+                request.getCurrentPassword(), request.getNewPassword());
     }
 }
