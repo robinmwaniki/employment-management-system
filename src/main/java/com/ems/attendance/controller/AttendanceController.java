@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.attendance.controller;
 
 import com.ems.dto.request.AttendanceRequest;
 import com.ems.dto.response.AttendanceResponse;
