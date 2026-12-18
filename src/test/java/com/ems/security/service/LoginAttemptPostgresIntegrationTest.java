@@ -125,7 +125,7 @@ class LoginAttemptPostgresIntegrationTest {
         assertThat(loginAttemptService.isClientLocked()).isTrue();
 
         loginAttemptService.loginSucceeded("valid-user@example.test");
-        assertThat(loginAttemptService.isClientLocked()).isFalse();
+        assertThat(loginAttemptService.isClientLocked()).isTrue();
     }
 
     @Test
@@ -162,6 +162,7 @@ class LoginAttemptPostgresIntegrationTest {
                 UPDATE login_attempts
                 SET expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second'
                 """);
+        assertThat(loginAttemptService.isAccountLocked(username)).isFalse();
         loginAttemptService.loginFailed("next-user-" + UUID.randomUUID());
 
         Integer remaining = jdbcTemplate.queryForObject(

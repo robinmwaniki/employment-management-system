@@ -21,7 +21,7 @@ This startup validation is a guardrail, not a complete deployment audit. It does
 
 ## Shared login throttling
 
-The backend stores authentication failure state in PostgreSQL so lockouts are consistent across replicas and survive restarts. Defaults are five failed attempts per normalized account and 25 failed attempts per client address within a 15-minute window, with a 15-minute lockout. Expired rows are removed during subsequent failed-login processing.
+The backend stores authentication failure state in PostgreSQL so lockouts are consistent across replicas and survive restarts. Defaults are five failed attempts per normalized account and 25 failed attempts per client address within a 15-minute window, with a 15-minute lockout. Expired rows are removed during authentication lock checks and failed-login processing. A successful login clears only the account bucket; client-address history is retained until expiry so one successful user cannot erase abuse from other users behind shared NAT.
 
 - The database stores HMAC-SHA-256 fingerprints, not raw usernames or client addresses. Set `LOGIN_ATTEMPT_HASH_SECRET` to a dedicated high-entropy secret; if omitted, the application derives fingerprints using `JWT_SECRET`.
 - The throttle store is fail-closed: if PostgreSQL cannot be queried or updated, authentication is denied rather than silently bypassing the control.

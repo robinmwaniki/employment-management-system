@@ -136,10 +136,8 @@ public class LoginAttemptService {
     public void loginSucceeded(String username) {
         try {
             jdbcTemplate.update(
-                    "DELETE FROM login_attempts WHERE (dimension = ? AND key_hash = ?) "
-                            + "OR (dimension = ? AND key_hash = ?)",
-                    ACCOUNT, fingerprint(ACCOUNT, normalizeAccount(username)),
-                    CLIENT, fingerprint(CLIENT, clientAddressResolver.resolveCurrentClientAddress()));
+                    "DELETE FROM login_attempts WHERE dimension = ? AND key_hash = ?",
+                    ACCOUNT, fingerprint(ACCOUNT, normalizeAccount(username)));
         } catch (DataAccessException exception) {
             throw unavailable(exception);
         }
@@ -147,6 +145,7 @@ public class LoginAttemptService {
 
     private boolean isLocked(String dimension, String identifier) {
         try {
+            purgeExpired();
             Boolean locked = jdbcTemplate.queryForObject(
                     IS_LOCKED_SQL, Boolean.class, dimension, fingerprint(dimension, identifier));
             boolean result = Boolean.TRUE.equals(locked);
@@ -159,6 +158,10 @@ public class LoginAttemptService {
             // throttle store, otherwise a database outage disables this control.
             throw unavailable(exception);
         }
+    }
+
+    private void purgeExpired() {
+        jdbcTemplate.update("DELETE FROM login_attempts WHERE expires_at <= CURRENT_TIMESTAMP");
     }
 
     private void recordFailure(
