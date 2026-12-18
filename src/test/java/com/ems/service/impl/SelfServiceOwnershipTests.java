@@ -176,7 +176,9 @@ class SelfServiceOwnershipTests {
     private void authenticateAs(Employee employee, String username) {
         User user = User.builder().username(username).employee(employee).build();
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(username, "test"));
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(
+                new UsernamePasswordAuthenticationToken(username, "test", java.util.List.of()));
+        SecurityContextHolder.setContext(context);
     }
 }
