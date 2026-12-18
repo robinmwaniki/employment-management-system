@@ -5,10 +5,12 @@ import com.ems.dto.response.LeaveResponse;
 import com.ems.entity.Employee;
 import com.ems.entity.LeaveRequestEntity;
 import com.ems.entity.LeaveStatus;
+import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.LeaveMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
+import com.ems.repository.UserRepository;
 import com.ems.service.interfaces.EmailService;
 import com.ems.service.interfaces.LeaveService;
 import com.ems.service.interfaces.SystemLogService;
@@ -18,6 +20,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -31,6 +35,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     private final LeaveRepository leaveRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
     private final SystemLogService systemLogService;
     private final EmailService emailService;
 
@@ -38,7 +43,9 @@ public class LeaveServiceImpl implements LeaveService {
     @PreAuthorize("hasAnyAuthority('leave.create', 'leave.self.create')")
     public LeaveResponse applyLeave(LeaveRequest request) {
 
-        Employee employee = resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId());
+        Employee employee = hasAuthority("leave.create")
+                ? resolveEmployeeForUpdate(request.getEmployeeId(), request.getEmployeePublicId())
+                : currentEmployee();
 
         if (request.getEndDate().isBefore(request.getStartDate())) {
             throw new IllegalArgumentException(
@@ -202,7 +209,7 @@ public class LeaveServiceImpl implements LeaveService {
         // Someone else's request is reported as "not found" so that request
         // ids cannot be probed.
         if (leave.getEmployee() == null
-                || !leave.getEmployee().getId().equals(employeeId)) {
+                || !leave.getEmployee().getId().equals(currentEmployee().getId())) {
 
             throw new ResourceNotFoundException(
                     "Leave request not found with id: " + leaveId);
@@ -235,10 +242,7 @@ public class LeaveServiceImpl implements LeaveService {
             int page,
             int size) {
 
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with id: " + employeeId));
+        Employee employee = currentEmployee();
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -334,6 +338,23 @@ public class LeaveServiceImpl implements LeaveService {
         return leaveRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Leave request not found with public id: " + publicId));
+    }
+
+    /** Self-service leave operations derive ownership from the authenticated account. */
+    private Employee currentEmployee() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException("No employee profile is linked to this account.");
+        }
+        return user.getEmployee();
+    }
+
+    private boolean hasAuthority(String authority) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getAuthorities().stream()
+                .anyMatch(granted -> authority.equals(granted.getAuthority()));
     }
 
     private Employee resolveEmployeeForUpdate(Long employeeId, UUID employeePublicId) {
