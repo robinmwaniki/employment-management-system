@@ -26,6 +26,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         return new CustomUserDetails(
                 user,
-                loginAttemptService.isLocked(username));
+                loginAttemptService.isAccountLocked(username));
     }
 }
