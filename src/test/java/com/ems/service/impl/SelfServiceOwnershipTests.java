@@ -6,6 +6,7 @@ import com.ems.entity.LeaveStatus;
 import com.ems.entity.Payroll;
 import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
+import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
 import com.ems.repository.PayrollRepository;
 import com.ems.repository.UserRepository;
@@ -37,6 +38,9 @@ import static org.mockito.Mockito.when;
  */
 @ExtendWith(MockitoExtension.class)
 class SelfServiceOwnershipTests {
+
+    @Mock
+    private EmployeeRepository employeeRepository;
 
     @Mock
     private PayrollRepository payrollRepository;
