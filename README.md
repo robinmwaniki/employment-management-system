@@ -121,18 +121,14 @@ The backend also supports environment-based Hikari pool sizing and tracing setti
 
 ## Public resource identifiers
 
-Externally addressable Employee, Department and User resources expose an immutable `publicId` UUID. The internal numeric primary keys and foreign-key relationships remain unchanged for this compatibility phase. UUID-based endpoints are available alongside the legacy numeric routes:
+Externally addressable EMS resources expose stable, immutable `publicId` UUIDs while retaining their existing BIGINT primary keys and foreign keys internally. The additive UUID contract covers employees, departments, users, attendance records, leave requests, payroll records, performance reviews, announcements, notifications, access bundles and access roles. Company profile is a singleton and does not require a resource-ID route; permission codes and compatibility role codes remain their own stable identifiers.
 
-| Resource | UUID lookup | UUID update | UUID delete |
-| --- | --- | --- | --- |
-| Employee | `GET /api/employees/public/{publicId}` | `PUT /api/employees/public/{publicId}` | `DELETE /api/employees/public/{publicId}` |
-| Department | `GET /api/departments/public/{publicId}` | `PUT /api/departments/public/{publicId}` | `DELETE /api/departments/public/{publicId}` |
-| User | `GET /api/users/public/{publicId}` | `PUT /api/users/public/{publicId}` | `DELETE /api/users/public/{publicId}` |
+UUID lookup and mutation routes are available alongside legacy numeric routes where the resource supports those operations. Employee-scoped collection routes derive ownership from the authenticated principal. UUIDs are identifiers only: they are not authentication secrets, JWT identity claims or permission grants.
 
-User enable/disable actions also accept `POST /api/users/public/{publicId}/enable` and `POST /api/users/public/{publicId}/disable`. The signed-in identity response (`GET /api/auth/me`) includes `userPublicId` and, when linked, `employeePublicId`.
+- [Complete UUID route contract and request examples](docs/API_PUBLIC_UUID_ROUTES.md)
+- [Entity, endpoint and migration inventory](docs/API_PUBLIC_UUID_INVENTORY.md)
 
-The Liquibase UUID changeset backfills existing rows, enforces unique non-null UUID values and supplies database defaults for new rows. It does not replace numeric primary keys or foreign keys. Existing numeric routes and response `id` fields remain during the transition; clients should migrate to `publicId` and the UUID routes before a later compatibility-removal release. UUIDs are identifiers, not authentication secrets or authorization credentials. Invalid UUID path values are rejected by request binding.
- 
+The Liquibase UUID changesets backfill existing rows, enforce unique non-null UUID values and supply database defaults for new rows. They do not replace numeric primary keys or foreign keys. Existing numeric routes and request fields remain during the compatibility period. Do not remove compatibility routes until all downstream clients and the production release contract have been verified.
 ## Database migrations
 
 Liquibase is the only active schema migration engine. Changesets are under `src/main/resources/db/changelog/`; the master changelog is `db.changelog-master.xml`. Hibernate uses `ddl-auto: validate` and must not create or update the schema.
