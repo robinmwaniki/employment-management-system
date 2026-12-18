@@ -191,7 +191,7 @@ For hosted environments, use managed PostgreSQL, HTTPS, exact CORS origins, host
 
 ## Project structure
 
-The source tree is currently a **hybrid modular monolith**. Employee and department have domain-owned packages; other domains are still partly grouped in shared technical-layer packages. The tree below reflects the current layout rather than the target architecture.
+The source tree is currently a **hybrid modular monolith**. Multiple domains now own their HTTP controllers, while shared technical-layer packages still contain many DTOs, entities, mappers, repositories and services. The tree below reflects the current layout rather than the target architecture.
 
 ```text
 src/
