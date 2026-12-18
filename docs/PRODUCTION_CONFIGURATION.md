@@ -17,3 +17,16 @@ The validator reports property names and validation reasons only. It does not in
 Supply all credentials through the deployment platform's secret/environment configuration. Do not copy development-profile credentials into a shared environment. Configure the production profile explicitly with `SPRING_PROFILES_ACTIVE=prod`, use a managed PostgreSQL endpoint and an HTTPS frontend origin.
 
 This startup validation is a guardrail, not a complete deployment audit. It does not prove database reachability, backup/restore readiness, gateway private networking, HTTPS termination, browser workflow parity or capacity. Those remain staging/release gates documented in [RELEASE_READINESS_73_83_85.md](RELEASE_READINESS_73_83_85.md).
+
+
+## Shared login throttling
+
+The backend stores authentication failure state in PostgreSQL so lockouts are consistent across replicas and survive restarts. Defaults are five failed attempts per normalized account and 25 failed attempts per client address within a 15-minute window, with a 15-minute lockout. Expired rows are removed during subsequent failed-login processing.
+
+- The database stores HMAC-SHA-256 fingerprints, not raw usernames or client addresses. Set `LOGIN_ATTEMPT_HASH_SECRET` to a dedicated high-entropy secret; if omitted, the application derives fingerprints using `JWT_SECRET`.
+- The throttle store is fail-closed: if PostgreSQL cannot be queried or updated, authentication is denied rather than silently bypassing the control.
+- Metrics are emitted as `ems.auth.login_attempts` and `ems.auth.login_throttled`, tagged only by throttle dimension (ACCOUNT or CLIENT), never by username or IP address.
+- Forwarded client addresses are ignored by default. Set `EMS_TRUSTED_PROXY_CIDRS` to a comma-separated list of exact proxy IPs/CIDRs only when the backend is reachable through those trusted proxies. The backend walks `X-Forwarded-For` from the trusted edge and selects the first untrusted address; untrusted peers cannot supply a client identity through headers.
+- Keep gateway-level IP throttling enabled as a complementary edge control. Do not trust arbitrary `X-Forwarded-For` values or expose the backend directly when relying on a proxy-provided client address.
+
+The PostgreSQL throttle table is created additively by Liquibase changeset 013. Do not create or edit the table manually. The lockout counters are operational security state, not employee records; tests must use disposable PostgreSQL databases.
