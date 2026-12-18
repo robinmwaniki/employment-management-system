@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.leave.controller;
 
 import com.ems.dto.request.LeaveRequest;
 import com.ems.dto.response.LeaveResponse;

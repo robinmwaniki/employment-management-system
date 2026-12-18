@@ -1,4 +1,4 @@
-package com.ems.controller;
+package com.ems.payroll.controller;
 
 import com.ems.service.interfaces.PdfService;
 import lombok.RequiredArgsConstructor;
