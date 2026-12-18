@@ -120,6 +120,7 @@ jwt:
   secret: ${JWT_SECRET}
   # Token lifetime in milliseconds.
   expiration: ${JWT_EXPIRATION_MS:3600000}
+  audience: ${JWT_AUDIENCE:ems-api}
 
 
 
