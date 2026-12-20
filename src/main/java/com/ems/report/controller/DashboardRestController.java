@@ -1,7 +1,7 @@
 package com.ems.report.controller;
 
 import com.ems.dto.response.DashboardResponse;
-import com.ems.service.interfaces.DashboardService;
+import com.ems.report.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
