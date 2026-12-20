@@ -3,7 +3,7 @@ package com.ems.employee.unit;
 import com.ems.controller.MeController;
 
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import com.ems.service.interfaces.AttendanceService;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.LeaveService;
