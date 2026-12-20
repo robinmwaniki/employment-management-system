@@ -1,6 +1,6 @@
 package com.ems.payroll.controller;
 
-import com.ems.service.interfaces.PdfService;
+import com.ems.payroll.service.PdfService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;

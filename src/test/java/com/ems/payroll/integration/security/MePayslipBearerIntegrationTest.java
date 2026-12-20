@@ -14,7 +14,7 @@ import com.ems.repository.AccessRoleRepository;
 import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.CustomUserDetailsService;
-import com.ems.service.interfaces.PdfService;
+import com.ems.payroll.service.PdfService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -19,7 +19,7 @@ import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.LeaveService;
 import com.ems.notification.service.NotificationService;
 import com.ems.service.interfaces.PayrollService;
-import com.ems.service.interfaces.PdfService;
+import com.ems.payroll.service.PdfService;
 import com.ems.service.interfaces.PhotoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
