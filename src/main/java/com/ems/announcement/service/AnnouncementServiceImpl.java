@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.announcement.service;
 
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.dto.response.AnnouncementResponse;
@@ -6,7 +6,7 @@ import com.ems.entity.Announcement;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.AnnouncementMapper;
 import com.ems.repository.AnnouncementRepository;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

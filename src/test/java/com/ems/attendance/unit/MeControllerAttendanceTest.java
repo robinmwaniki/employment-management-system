@@ -6,7 +6,7 @@ import com.ems.dto.response.AttendanceResponse;
 import com.ems.entity.Employee;
 import com.ems.entity.User;
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import com.ems.service.interfaces.AttendanceService;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.LeaveService;

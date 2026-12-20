@@ -7,7 +7,7 @@ import com.ems.entity.User;
 import com.ems.dto.response.PayrollResponse;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import com.ems.service.interfaces.AttendanceService;
 import com.ems.service.interfaces.EmployeeService;
 import com.ems.service.interfaces.LeaveService;

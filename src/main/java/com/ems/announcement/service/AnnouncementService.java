@@ -1,4 +1,4 @@
-package com.ems.service.interfaces;
+package com.ems.announcement.service;
 
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.dto.response.AnnouncementResponse;

@@ -3,7 +3,7 @@ package com.ems.announcement.controller;
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.dto.response.AnnouncementResponse;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
