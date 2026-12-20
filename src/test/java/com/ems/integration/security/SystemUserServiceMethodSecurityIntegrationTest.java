@@ -4,7 +4,7 @@ import com.ems.TestcontainersConfiguration;
 import com.ems.dto.request.UserRequest;
 import com.ems.entity.Role;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.service.interfaces.UserService;
+import com.ems.identity.service.UserAdministrationService;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class SystemUserServiceMethodSecurityIntegrationTest {
 
     @Autowired
-    private UserService userService;
+    private UserAdministrationService userService;
 
     @AfterEach
     void clearSecurityContext() {
