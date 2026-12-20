@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.notification.service;
 
 import com.ems.dto.response.NotificationResponse;
 import com.ems.entity.Employee;
@@ -11,7 +11,7 @@ import com.ems.repository.UserRepository;
 import com.ems.entity.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import com.ems.service.interfaces.NotificationService;
+import com.ems.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;

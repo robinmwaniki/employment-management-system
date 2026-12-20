@@ -54,7 +54,7 @@ Each business domain owns its relevant controllers, request/response DTOs, entit
 | leave | Leave requests, balances, approval and cancellation transitions |
 | payroll | Payroll generation, snapshots, statutory calculations and payslips |
 | performance | Performance reviews and employee review workflows |
-| notification | Notification persistence, delivery state and notification preferences |
+| notification | Notification persistence, delivery state and notification preferences | The service contract and implementation now live in `com.ems.notification.service`; notification REST controllers depend on that domain-owned contract.
 | announcement | Company announcements and employee visibility |
 | identity | Users, credentials, account status, roles, authentication and authorization assignments |
 | company | Company profile and organization-wide settings |

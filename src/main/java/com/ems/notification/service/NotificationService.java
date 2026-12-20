@@ -1,4 +1,4 @@
-package com.ems.service.interfaces;
+package com.ems.notification.service;
 
 import com.ems.dto.response.NotificationResponse;
 

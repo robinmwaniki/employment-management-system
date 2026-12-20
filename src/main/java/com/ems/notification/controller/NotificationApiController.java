@@ -1,7 +1,7 @@
 package com.ems.notification.controller;
 
 import com.ems.dto.response.NotificationResponse;
-import com.ems.service.interfaces.NotificationService;
+import com.ems.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
