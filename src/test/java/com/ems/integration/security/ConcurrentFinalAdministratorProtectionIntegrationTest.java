@@ -5,7 +5,7 @@ import com.ems.entity.Role;
 import com.ems.entity.User;
 import com.ems.exception.BusinessConflictException;
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.UserService;
+import com.ems.identity.service.UserAdministrationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,7 +39,7 @@ class ConcurrentFinalAdministratorProtectionIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
-    private UserService userService;
+    private UserAdministrationService userService;
 
     @Autowired
     private PlatformTransactionManager transactionManager;

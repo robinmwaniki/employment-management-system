@@ -1,9 +1,10 @@
-package com.ems.service.impl;
+package com.ems.identity.unit;
 
 import com.ems.dto.request.UserRequest;
 import com.ems.entity.Employee;
 import com.ems.entity.Role;
 import com.ems.entity.User;
+import com.ems.identity.service.UserAdministrationServiceImpl;
 import com.ems.exception.BusinessConflictException;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
@@ -26,14 +27,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class SystemUserServiceUuidTest {
+class UserAdministrationServiceUuidTest {
 
     @Mock private UserRepository userRepository;
     @Mock private EmployeeRepository employeeRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private AccessRoleAssignmentService accessRoleAssignmentService;
 
-    @InjectMocks private SystemUserServiceImpl service;
+    @InjectMocks private UserAdministrationServiceImpl service;
 
     @Test
     void cannotDisableTheLastEnabledAdministrator() {

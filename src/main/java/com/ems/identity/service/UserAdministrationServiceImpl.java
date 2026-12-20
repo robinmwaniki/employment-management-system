@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.identity.service;
 
 import com.ems.dto.request.UserRequest;
 import com.ems.dto.response.UserResponse;
@@ -10,7 +10,6 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.UserMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.UserService;
 import com.ems.security.service.AccessRoleAssignmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,8 +22,8 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-    @Transactional
-public class SystemUserServiceImpl implements UserService {
+@Transactional
+public class UserAdministrationServiceImpl implements UserAdministrationService {
 
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;

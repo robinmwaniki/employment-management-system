@@ -1,11 +1,11 @@
-package com.ems.service.interfaces;
+package com.ems.identity.service;
 
 import com.ems.dto.request.UserRequest;
 import com.ems.dto.response.UserResponse;
 import org.springframework.data.domain.Page;
 import java.util.UUID;
 
-public interface UserService {
+public interface UserAdministrationService {
 
     UserResponse createUser(UserRequest request);
 
