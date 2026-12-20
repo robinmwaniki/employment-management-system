@@ -2,7 +2,7 @@ package com.ems.payroll.unit;
 
 import com.ems.payroll.controller.PdfController;
 
-import com.ems.service.interfaces.PdfService;
+import com.ems.payroll.service.PdfService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
