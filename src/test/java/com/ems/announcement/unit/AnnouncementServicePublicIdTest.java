@@ -1,6 +1,6 @@
 package com.ems.announcement.unit;
 
-import com.ems.service.impl.AnnouncementServiceImpl;
+import com.ems.announcement.service.AnnouncementServiceImpl;
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.entity.Announcement;
 import com.ems.exception.ResourceNotFoundException;
