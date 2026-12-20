@@ -7,7 +7,7 @@ import com.ems.entity.Employee;
 import com.ems.entity.PerformanceReview;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PerformanceRepository;
-import com.ems.service.interfaces.NotificationService;
+import com.ems.notification.service.NotificationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
