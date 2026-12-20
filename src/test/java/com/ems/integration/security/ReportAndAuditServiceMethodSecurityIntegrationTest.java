@@ -1,7 +1,7 @@
 package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
-import com.ems.service.interfaces.ReportService;
+import com.ems.report.service.ReportService;
 import com.ems.service.impl.StatutoryRemittanceReportService;
 import java.time.YearMonth;
 import com.ems.service.interfaces.SystemLogService;
