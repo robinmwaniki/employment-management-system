@@ -12,7 +12,7 @@ import com.ems.dto.response.PayrollResponse;
 import com.ems.entity.User;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import com.ems.service.interfaces.PerformanceService;
 import com.ems.service.interfaces.AttendanceService;
 import com.ems.service.interfaces.EmployeeService;
