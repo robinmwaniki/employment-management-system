@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.report.service;
 
 import com.ems.dto.response.AttendanceResponse;
 import com.ems.employee.dto.response.EmployeeResponse;
@@ -15,7 +15,7 @@ import com.ems.repository.EmployeeRepository;
 import com.ems.repository.LeaveRepository;
 import com.ems.repository.PayrollRepository;
 import com.ems.repository.PerformanceRepository;
-import com.ems.service.interfaces.ReportService;
+import com.ems.report.service.ReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;

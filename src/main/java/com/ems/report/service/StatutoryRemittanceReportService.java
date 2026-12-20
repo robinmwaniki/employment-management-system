@@ -1,4 +1,4 @@
-package com.ems.service.impl;
+package com.ems.report.service;
 
 import com.ems.dto.response.CompanyProfileResponse;
 import com.ems.dto.response.StatutoryRemittanceReportResponse;

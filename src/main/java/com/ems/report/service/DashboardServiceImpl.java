@@ -1,9 +1,9 @@
-package com.ems.service.impl;
+package com.ems.report.service;
 
 import com.ems.department.repository.DepartmentRepository;
 import com.ems.dto.response.DashboardResponse;
 import com.ems.repository.EmployeeRepository;
-import com.ems.service.interfaces.DashboardService;
+import com.ems.report.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;

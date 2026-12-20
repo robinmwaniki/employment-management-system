@@ -2,7 +2,7 @@ package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.company.service.CompanyProfileServiceImpl;
-import com.ems.service.interfaces.DashboardService;
+import com.ems.report.service.DashboardService;
 import com.ems.service.interfaces.PdfService;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
