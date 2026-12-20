@@ -2,7 +2,7 @@ package com.ems.identity.controller;
 
 import com.ems.dto.request.UserRequest;
 import com.ems.dto.response.UserResponse;
-import com.ems.service.interfaces.UserService;
+import com.ems.identity.service.UserAdministrationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,7 +25,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final UserService systemUserService;
+    private final UserAdministrationService systemUserService;
 
     @GetMapping
     @PreAuthorize("hasAuthority('user.read')")
