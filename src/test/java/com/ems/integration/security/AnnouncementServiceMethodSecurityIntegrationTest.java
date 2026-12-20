@@ -3,7 +3,7 @@ package com.ems.integration.security;
 import com.ems.TestcontainersConfiguration;
 import com.ems.dto.request.AnnouncementRequest;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.service.interfaces.AnnouncementService;
+import com.ems.announcement.service.AnnouncementService;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
