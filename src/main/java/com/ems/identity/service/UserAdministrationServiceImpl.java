@@ -10,7 +10,6 @@ import com.ems.exception.ResourceNotFoundException;
 import com.ems.mapper.UserMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
-
 import com.ems.security.service.AccessRoleAssignmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,7 +22,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-    @Transactional
+@Transactional
 public class UserAdministrationServiceImpl implements UserAdministrationService {
 
     private final UserRepository userRepository;
