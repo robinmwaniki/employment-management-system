@@ -49,13 +49,13 @@ class LoginAttemptServiceFailureTest {
     @Test
     void successfulLoginResetFailsClosedWhenPostgresIsUnavailable() {
         org.mockito.Mockito.doThrow(new DataAccessResourceFailureException("database unavailable"))
-                .when(jdbcTemplate).update(anyString(), any(Object[].class));
+                .when(jdbcTemplate).update(anyString(), any(), any());
 
         AuthenticationServiceException exception = assertThrows(
                 AuthenticationServiceException.class,
                 () -> service.loginSucceeded("employee@example.test"));
 
         assertThat(exception).hasMessage("Authentication is temporarily unavailable.");
-        verify(jdbcTemplate).update(anyString(), any(Object[].class));
+        verify(jdbcTemplate).update(anyString(), any(), any());
     }
 }
