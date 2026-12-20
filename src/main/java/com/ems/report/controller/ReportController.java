@@ -2,7 +2,7 @@ package com.ems.report.controller;
 
 import com.ems.dto.response.*;
 import com.ems.employee.dto.response.EmployeeResponse;
-import com.ems.service.impl.StatutoryRemittanceReportService;
+import com.ems.report.service.StatutoryRemittanceReportService;
 import com.ems.report.service.ReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
