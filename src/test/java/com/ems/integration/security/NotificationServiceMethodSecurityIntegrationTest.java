@@ -2,7 +2,7 @@ package com.ems.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.exception.ResourceNotFoundException;
-import com.ems.service.interfaces.NotificationService;
+import com.ems.notification.service.NotificationService;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
