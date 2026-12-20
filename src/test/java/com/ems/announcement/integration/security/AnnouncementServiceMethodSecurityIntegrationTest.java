@@ -1,4 +1,4 @@
-package com.ems.integration.security;
+package com.ems.announcement.integration.security;
 
 import com.ems.TestcontainersConfiguration;
 import com.ems.dto.request.AnnouncementRequest;
