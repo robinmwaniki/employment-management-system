@@ -7,7 +7,7 @@ import com.ems.repository.LeaveRepository;
 import com.ems.repository.PayrollRepository;
 import com.ems.repository.PerformanceRepository;
 import com.ems.service.interfaces.EmailService;
-import com.ems.service.interfaces.NotificationService;
+import com.ems.notification.service.NotificationService;
 import com.ems.service.interfaces.SystemLogService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
