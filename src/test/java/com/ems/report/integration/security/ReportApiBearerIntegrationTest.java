@@ -10,7 +10,7 @@ import com.ems.repository.UserRepository;
 import com.ems.security.jwt.JwtService;
 import com.ems.security.service.AccessRoleAssignmentService;
 import com.ems.security.service.CustomUserDetailsService;
-import com.ems.service.impl.StatutoryRemittanceReportService;
+import com.ems.report.service.StatutoryRemittanceReportService;
 import com.ems.report.service.ReportService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
