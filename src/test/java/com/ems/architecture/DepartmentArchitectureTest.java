@@ -177,4 +177,18 @@ class DepartmentArchitectureTest {
                     .should().dependOnClassesThat()
                     .resideInAPackage("com.ems.access.controller..");
 
+    @ArchTest
+    static final ArchRule announcementControllersMustUseDomainServices =
+            noClasses()
+                    .that().resideInAPackage("com.ems.announcement.controller..")
+                    .should().dependOnClassesThat()
+                    .resideInAPackage("com.ems.service..");
+
+    @ArchTest
+    static final ArchRule announcementServicesMustNotDependOnControllers =
+            noClasses()
+                    .that().resideInAPackage("com.ems.announcement.service..")
+                    .should().dependOnClassesThat()
+                    .resideInAPackage("com.ems.announcement.controller..");
+
 }
