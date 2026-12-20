@@ -9,7 +9,7 @@ import com.ems.mapper.PerformanceMapper;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PerformanceRepository;
 import com.ems.repository.UserRepository;
-import com.ems.service.interfaces.NotificationService;
+import com.ems.notification.service.NotificationService;
 import com.ems.service.interfaces.PerformanceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
