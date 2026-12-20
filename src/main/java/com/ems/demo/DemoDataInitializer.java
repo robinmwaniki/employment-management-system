@@ -19,7 +19,7 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.UUID;
-import com.ems.service.impl.KenyanPayrollCalculator;
+import com.ems.payroll.service.KenyanPayrollCalculator;
 import com.ems.security.service.AccessRoleAssignmentService;
 
 /**

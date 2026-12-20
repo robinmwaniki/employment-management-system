@@ -1,6 +1,6 @@
 package com.ems.payroll.unit;
 
-import com.ems.service.impl.KenyanPayrollCalculator;
+import com.ems.payroll.service.KenyanPayrollCalculator;
 
 import org.junit.jupiter.api.Test;
 

@@ -8,7 +8,7 @@ import com.ems.entity.Payroll;
 import com.ems.repository.DepartmentRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.PayrollRepository;
-import com.ems.service.impl.KenyanPayrollCalculator;
+import com.ems.payroll.service.KenyanPayrollCalculator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
