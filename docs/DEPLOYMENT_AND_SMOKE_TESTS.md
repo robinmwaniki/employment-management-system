@@ -159,6 +159,23 @@ Expected: payroll calculations and statutory fields are returned by the backend;
 - Verify multipart employee photo upload and binary payslip download through the gateway using synthetic test data.
 - Confirm the backend is not reachable directly from the public internet.
 
+### 8. Configurable access bundles, roles and administrator safeguards
+
+Run this sequence with synthetic accounts only. Use an administrator identity with `access.read`, `access.manage`, `user.read` and `user.manage` as appropriate; do not use a real employee account.
+
+1. Read the permission catalog with `GET /api/access/permissions`, then read configured bundles and roles with `GET /api/access/bundles` and `GET /api/access/roles`.
+2. Create a disposable least-privilege custom bundle with `POST /api/access/bundles`. Read it using `GET /api/access/bundles/by-public-id/{publicId}`.
+3. Create a disposable custom role with `POST /api/access/roles`, referencing that bundle. Read it using `GET /api/access/roles/by-public-id/{publicId}`.
+4. Assign the role to a disposable user using `PUT /api/access/users/{userPublicId}/roles`. Verify with `GET /api/access/users/{userPublicId}/roles` and `GET /api/auth/me` for that user.
+5. With a user assigned two roles, verify effective permissions are the union of their grants and contain no permission absent from both roles.
+6. Revoke one role and repeat the protected API request using the same still-valid access token. Confirm the backend uses authoritative account state and denies access when the removed role was the only grant.
+7. Attempt bundle/role create, update, assign and delete operations with a read-only identity. Each mutation must return 403. Confirm built-in bundles and roles cannot be modified or deleted.
+8. Verify an administrator cannot disable or remove the final enabled administrator. Exercise concurrent final-administrator changes with two synthetic administrator sessions and confirm the database-backed invariant prevents both from removing the last enabled administrator.
+9. Confirm assignments, revocations and bundle/role mutations produce the expected audit events without storing passwords, bearer tokens or credentials.
+10. Remove only disposable custom roles/bundles after unassigning them, and remove synthetic accounts only after all checks finish.
+
+Expected: the backend is authoritative for every decision; hidden frontend controls are not proof of authorization. Record HTTP outcomes, synthetic test identifiers and correlation IDs only. Never include tokens, passwords or real employee data.
+
 ## Evidence record
 
 For each run, attach a redacted record containing:
