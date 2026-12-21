@@ -136,6 +136,8 @@ The source tree is currently a hybrid, not yet fully domain-oriented:
 - A department architecture test already provides a starting point for package-boundary verification.
 - Root-level tests currently cover application bootstrap, migration/cutover, security, reports and cross-domain workflows. Shared Testcontainers setup remains in a root test-support class.
 
+The payroll HTTP controller, statutory calculator and payslip PDF service are domain-owned, but the main payroll application service contract (`PayrollService`) and implementation (`PayrollServiceImpl`) remain in the shared `com.ems.service.interfaces` and `com.ems.service.impl` packages. The focused dependency inventory is recorded in `docs/PAYROLL_SERVICE_MIGRATION_INVENTORY.md`. Treat that inventory as a starting point only: complete a repository-wide production and test reference audit before moving either class, and move the service and its tests together in a package-only PR.
+
 The package map above is the target, not a claim that these migrations are complete. Do not create empty folders simply to match the diagram.
 
 ## Additional dependency guardrails
