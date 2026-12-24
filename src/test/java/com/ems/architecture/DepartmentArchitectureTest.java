@@ -36,6 +36,25 @@ class DepartmentArchitectureTest {
                             "com.ems.employee.controller..");
 
     @ArchTest
+    static final ArchRule departmentServicesMustNotAccessOtherDomainRepositories =
+            noClasses()
+                    .that().resideInAPackage("com.ems.department.service..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.ems.employee.repository..",
+                            "com.ems.attendance.repository..",
+                            "com.ems.leave.repository..",
+                            "com.ems.payroll.repository..",
+                            "com.ems.performance.repository..",
+                            "com.ems.notification.repository..",
+                            "com.ems.announcement.repository..",
+                            "com.ems.identity.repository..",
+                            "com.ems.access.repository..",
+                            "com.ems.company.repository..",
+                            "com.ems.audit.repository..",
+                            "com.ems.report.repository..");
+
+    @ArchTest
     static final ArchRule departmentMappersMustNotDependOnApplicationServices =
             noClasses()
                     .that().resideInAPackage("com.ems.department.mapper..")
