@@ -6,16 +6,16 @@ This index tracks the incremental package inventory work for issue #133. An inve
 
 | Domain | Inventory | Current state |
 | --- | --- | --- |
-| Department | [Department inventory](DEPARTMENT_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` |
-| Employee | [Employee inventory](EMPLOYEE_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` |
-| Attendance | [Attendance inventory](ATTENDANCE_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` |
-| Leave | [Leave inventory](LEAVE_DOMAIN_MIGRATION_INVENTORY.md) | PR #415 |
-| Performance | [Performance inventory](PERFORMANCE_DOMAIN_MIGRATION_INVENTORY.md) | PR #416 |
-| Notification | [Notification inventory](NOTIFICATION_DOMAIN_MIGRATION_INVENTORY.md) | PR #417 |
-| Announcement | [Announcement inventory](ANNOUNCEMENT_DOMAIN_MIGRATION_INVENTORY.md) | PR #418 |
-| Company | [Company inventory](COMPANY_DOMAIN_MIGRATION_INVENTORY.md) | PR #419 |
-| Reporting | [Reporting inventory](REPORTING_DOMAIN_MIGRATION_INVENTORY.md) | PR #420 |
-| Payroll | [Payroll inventory](PAYROLL_SERVICE_MIGRATION_INVENTORY.md) | Partial service dependency inventory |
+| Department | [Department inventory](DEPARTMENT_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #412) |
+| Employee | [Employee inventory](EMPLOYEE_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #413) |
+| Attendance | [Attendance inventory](ATTENDANCE_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #414) |
+| Leave | [Leave inventory](LEAVE_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #415) |
+| Performance | [Performance inventory](PERFORMANCE_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #416) |
+| Notification | [Notification inventory](NOTIFICATION_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #417) |
+| Announcement | [Announcement inventory](ANNOUNCEMENT_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #418) |
+| Company | [Company inventory](COMPANY_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #419) |
+| Reporting | [Reporting inventory](REPORTING_DOMAIN_MIGRATION_INVENTORY.md) | Merged into `develop` (PR #420) |
+| Payroll | [Payroll inventory](PAYROLL_SERVICE_MIGRATION_INVENTORY.md) | Partial service dependency inventory; not exhaustive |
 
 ## Interpretation and next steps
 
