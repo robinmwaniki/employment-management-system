@@ -4,6 +4,10 @@
 
 EMS is a modular monolith. Organize code around business capabilities rather than technical layers so a domain's HTTP API, application rules, persistence, and tests can be understood together. This is an incremental refactor: preserve existing REST routes, JSON payloads, authorization, Liquibase history, database mappings, and runtime behavior.
 
+## Inventory tracking
+
+The repository's domain-by-domain package snapshots and their merge status are tracked in [DOMAIN_MIGRATION_INVENTORY_INDEX.md](DOMAIN_MIGRATION_INVENTORY_INDEX.md). Those inventories are planning aids, not proof of complete reference audits or end-to-end migrations. Issue #133 remains open until the agreed migrations and architecture guardrails are completed.
+
 ## Target production package map
 
 Root package: `com.ems`.
@@ -54,7 +58,7 @@ Each business domain owns its relevant controllers, request/response DTOs, entit
 | leave | Leave requests, balances, approval and cancellation transitions |
 | payroll | Payroll generation, snapshots, statutory calculations and payslips |
 | performance | Performance reviews and employee review workflows |
-| notification | Notification persistence, delivery state and notification preferences | The service contract and implementation now live in `com.ems.notification.service`; notification REST controllers depend on that domain-owned contract.
+| notification | Notification persistence, delivery state and notification preferences. The service contract and implementation now live in `com.ems.notification.service`; notification REST controllers depend on that domain-owned contract. |
 | announcement | Company announcements and employee visibility |
 | identity | User administration, credentials, account status, roles, authentication and authorization assignments |
 | company | Company profile and organization-wide settings |
@@ -122,7 +126,6 @@ All PostgreSQL integration tests must remain part of `mvn verify`. Required suit
 - Tests move with the domain and remain discoverable by Maven.
 - `mvn verify` and all CI checks pass.
 - Documentation reflects the actual migrated package map.
-
 
 ## Verified current repository baseline (December 2026)
 
