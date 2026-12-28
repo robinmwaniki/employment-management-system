@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -208,7 +209,7 @@ class DepartmentServiceImplTest {
                 .name("Engineering")
                 .code("ENG")
                 .build();
-        department.setPublicId(publicId);
+        ReflectionTestUtils.setField(department, "publicId", publicId);
         return department;
     }
 
