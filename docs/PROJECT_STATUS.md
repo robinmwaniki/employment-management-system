@@ -120,7 +120,7 @@ Previously tracked gateway issues #4 (discovery-based load balancing), #13 (aggr
 
 ## Remaining work and release gates
 
-- Complete the stable public UUID endpoint/client acceptance inventory under issue #132. Frontend PR ems_frontend#127 is CI-green but must remain unmerged until the backend `master` contract and coordinated Render deployment order are explicitly approved.
+- Complete the stable public UUID endpoint/client acceptance inventory under issue #132. Frontend PR ems_frontend#127 merged into `Develop` on 24 December 2026, completing the tracked client-source migration. This does not establish deployed backend `master` compatibility: the backend production branch remains behind the documented UUID contract, so verify the live client/backend contract and approve a coordinated backend release before treating production migration as complete.
 - Continue migrating remaining backend domains incrementally under issue #133; Department is the reference implementation, not a reason to move all packages in one change.
 - Complete backend/frontend end-to-end custom-role workflows and any remaining ownership/service-level edge cases under issue #151.
 - Complete external Sentry event-ingestion and source-map verification for frontend issue #5 when the required non-production credentials are configured.
