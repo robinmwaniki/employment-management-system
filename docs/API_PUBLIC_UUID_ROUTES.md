@@ -113,7 +113,7 @@ Self-service routes derive the employee identity from the authenticated principa
 
 ## Deployment compatibility
 
-The connected Render account currently deploys the frontend from `Develop` and the backend from `master`. The deployed backend `master` revision does not yet expose the full UUID and permission contract documented here. The frontend caller migration is tracked in [ems_frontend PR #127](https://github.com/robinmwaniki/ems_frontend/pull/127), which passes CI but is intentionally not merged until backend release compatibility and deployment order are approved. Do not promote this contract based on backend `develop` tests alone.
+The connected Render account deploys the frontend from `Develop` and the backend from `master`. Frontend caller migration [PR #127](https://github.com/robinmwaniki/ems_frontend/pull/127) merged into `Develop` on 24 December 2026 after required frontend checks passed. The backend `master` revision has not been verified to expose the complete UUID and permission contract documented here; its branch is behind `develop`. Because frontend `Develop` auto-deploys, verify the live frontend/backend contract before treating the migration as production-complete or promoting backend `develop`. Do not infer production compatibility from backend `develop` tests alone.
 
 ## Full resource inventory
 
