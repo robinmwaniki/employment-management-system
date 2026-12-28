@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -85,6 +86,60 @@ class DepartmentServiceImplTest {
     }
 
     @Test
+    void getDepartmentByPublicId_whenFound_returnsDepartmentWithPublicId() {
+        UUID publicId = UUID.randomUUID();
+        Department department = department(publicId);
+        when(departmentRepository.findByPublicId(publicId)).thenReturn(Optional.of(department));
+
+        DepartmentResponse response = departmentService.getDepartmentByPublicId(publicId);
+
+        assertEquals(publicId, response.getPublicId());
+        assertEquals("Engineering", response.getName());
+        verify(departmentRepository).findByPublicId(publicId);
+    }
+
+    @Test
+    void getDepartmentByPublicId_whenMissing_throwsResourceNotFoundException() {
+        UUID publicId = UUID.randomUUID();
+        when(departmentRepository.findByPublicId(publicId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> departmentService.getDepartmentByPublicId(publicId));
+    }
+
+    @Test
+    void updateDepartment_byPublicId_resolvesInternalIdAndUpdatesDepartment() {
+        UUID publicId = UUID.randomUUID();
+        Department department = department(publicId);
+        DepartmentRequest request = request();
+        request.setName("Platform");
+        request.setCode("PLT");
+        when(departmentRepository.findByPublicId(publicId)).thenReturn(Optional.of(department));
+        when(departmentRepository.findById(5L)).thenReturn(Optional.of(department));
+        when(departmentRepository.save(department)).thenReturn(department);
+
+        DepartmentResponse response = departmentService.updateDepartment(publicId, request);
+
+        assertEquals(publicId, response.getPublicId());
+        assertEquals("Platform", response.getName());
+        assertEquals("PLT", response.getCode());
+        verify(departmentRepository).findByPublicId(publicId);
+        verify(systemLogService).saveLog(
+                "Administrator", "ADMIN", "UPDATE DEPARTMENT", "Updated department: Platform");
+    }
+
+    @Test
+    void updateDepartment_byPublicId_whenMissing_throwsResourceNotFoundException() {
+        UUID publicId = UUID.randomUUID();
+        when(departmentRepository.findByPublicId(publicId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> departmentService.updateDepartment(publicId, request()));
+
+        verify(departmentRepository, never()).save(any(Department.class));
+    }
+
+    @Test
     void updateDepartment_whenFound_updatesFieldsAndWritesAuditLog() {
         Department department = Department.builder()
                 .id(5L)
@@ -106,6 +161,32 @@ class DepartmentServiceImplTest {
     }
 
     @Test
+    void deleteDepartment_byPublicId_resolvesInternalIdAndDeletesDepartment() {
+        UUID publicId = UUID.randomUUID();
+        Department department = department(publicId);
+        when(departmentRepository.findByPublicId(publicId)).thenReturn(Optional.of(department));
+        when(departmentRepository.findById(5L)).thenReturn(Optional.of(department));
+
+        departmentService.deleteDepartment(publicId);
+
+        verify(departmentRepository).findByPublicId(publicId);
+        verify(departmentRepository).delete(department);
+        verify(systemLogService).saveLog(
+                "Administrator", "ADMIN", "DELETE DEPARTMENT", "Deleted department: Engineering");
+    }
+
+    @Test
+    void deleteDepartment_byPublicId_whenMissing_doesNotDelete() {
+        UUID publicId = UUID.randomUUID();
+        when(departmentRepository.findByPublicId(publicId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> departmentService.deleteDepartment(publicId));
+
+        verify(departmentRepository, never()).delete(any(Department.class));
+    }
+
+    @Test
     void deleteDepartment_whenFound_deletesAndWritesAuditLog() {
         Department department = Department.builder()
                 .id(5L)
@@ -119,6 +200,16 @@ class DepartmentServiceImplTest {
         verify(departmentRepository).delete(department);
         verify(systemLogService).saveLog(
                 "Administrator", "ADMIN", "DELETE DEPARTMENT", "Deleted department: Engineering");
+    }
+
+    private Department department(UUID publicId) {
+        Department department = Department.builder()
+                .id(5L)
+                .name("Engineering")
+                .code("ENG")
+                .build();
+        department.setPublicId(publicId);
+        return department;
     }
 
     private DepartmentRequest request() {
