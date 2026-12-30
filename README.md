@@ -1,6 +1,6 @@
 # Employee Management System
 
-A role-based HR and workforce management **REST API** built with Java 21, Spring Boot, Spring Security, PostgreSQL and Liquibase. The separately maintained React application is the user interface; this repository contains the backend and the standalone reactive API gateway.
+A role-based HR and workforce management **REST API** built with Java 21, Spring Boot, Spring Security, PostgreSQL and Liquibase. This repository contains the backend API. The React application and reactive API gateway are maintained in separate repositories; gateway implementation notes and local integration support are documented here.
 
 > **Project status: IN PROGRESS.** Development is integrated through `develop`. Changes are delivered through reviewed pull requests and must pass the applicable CI and Docker checks. A green CI run does not establish production readiness.
 
@@ -22,8 +22,8 @@ flowchart TD
 ```
 
 - Frontend: [ems_frontend](https://github.com/robinmwaniki/ems_frontend)
-- In-repository gateway implementation notes: [gateway/README.md](gateway/README.md)
-- Separately maintained gateway repository: [ems-gateway](https://github.com/robinmwaniki/ems-gateway)
+- Gateway integration notes: [gateway/README.md](gateway/README.md)
+- Separately maintained gateway implementation: [ems-gateway](https://github.com/robinmwaniki/ems-gateway)
 - Current delivery record: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 - External testing and release gates: [docs/RELEASE_READINESS_73_83_85.md](docs/RELEASE_READINESS_73_83_85.md)
 - Database migration and cutover procedure: [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)
@@ -96,7 +96,7 @@ cd employment-management-system
 docker compose up --build
 ```
 
-The Compose stack starts PostgreSQL, the backend, Redis and the gateway. Check the service health endpoints/logs before testing requests. Stop it with `docker compose down`. Use `docker compose down -v` only when you intentionally want to delete local database and upload volumes.
+The Compose stack starts the local PostgreSQL, backend, Redis and gateway integration components defined in this repository's Compose configuration. The independently maintained gateway repository remains the source of truth for the separately deployed gateway service. Check the service health endpoints/logs before testing requests. Stop it with `docker compose down`. Use `docker compose down -v` only when you intentionally want to delete local database and upload volumes.
 
 ## Configuration reference
 
