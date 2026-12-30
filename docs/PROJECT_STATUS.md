@@ -6,6 +6,8 @@
 
 ## Project overview
 
+The repository-boundary clarification in the root README was merged through PR #431 on 30 December 2026. The README now distinguishes this backend REST API from the separately maintained React frontend and gateway repository; in-repository gateway notes and local Compose support are not the separately deployed gateway source.
+
 EMS consists of an API-only Spring MVC backend, a separately maintained React frontend and an independently deployable Spring Cloud Gateway. The backend remains authoritative for authentication, current account state, resource ownership and authorization.
 
 ## Current open backend issues
