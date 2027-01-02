@@ -21,8 +21,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = {
         "user.read",
+        "user.manage",
         "employee.read",
+        "employee.delete",
         "department.read",
+        "department.delete",
         "access.read",
         "announcement.read",
         "performance.read",
@@ -91,6 +94,27 @@ class PublicUuidValidationIntegrationTest {
                 "/api/access/bundles/by-public-id/", "", "DELETE");
         assertMalformedAndUnknownMutation(
                 "/api/access/roles/by-public-id/", "", "DELETE");
+    }
+
+    @Test
+    void employeeAndDepartmentUuidDeletesRejectMalformedAndUnknownIds() throws Exception {
+        assertMalformedAndUnknownMutation("/api/employees/public/", "", "DELETE");
+        assertMalformedAndUnknownMutation("/api/departments/public/", "", "DELETE");
+    }
+
+    @Test
+    void userUuidLifecycleMutationsRejectMalformedAndUnknownIds() throws Exception {
+        assertMalformedAndUnknownMutation("/api/users/public/", "", "DELETE");
+        assertMalformedAndUnknownPost("/api/users/public/", "/enable");
+        assertMalformedAndUnknownPost("/api/users/public/", "/disable");
+    }
+
+    private void assertMalformedAndUnknownPost(String routePrefix, String suffix)
+            throws Exception {
+        mockMvc.perform(post(routePrefix + "not-a-uuid" + suffix))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(routePrefix + UUID.randomUUID() + suffix))
+                .andExpect(status().isNotFound());
     }
 
     private void assertMalformedAndUnknownMutation(
