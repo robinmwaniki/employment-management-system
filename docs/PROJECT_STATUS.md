@@ -1,12 +1,12 @@
 # Employee Management System — Project Status
 
 **Overall status: IN PROGRESS**  
-**Last updated: 30 December 2026**  
+**Last updated: 2 January 2027**  
 **Integration branch: develop**
 
 ## Project overview
 
-The repository-boundary clarification in the root README was merged through PR #431 on 30 December 2026. The README now distinguishes this backend REST API from the separately maintained React frontend and gateway repository; in-repository gateway notes and local Compose support are not the separately deployed gateway source.
+The repository-boundary clarification in the root README was merged through PR #431 on 30 December 2026. The authorization acceptance reconciliation (PR #433) and project-status refresh (PR #434) were subsequently merged into `develop`; PR #434 passed the reported build/test, Docker image, Trivy and dependency/secret/configuration checks. The README now distinguishes this backend REST API from the separately maintained React frontend and gateway repository; in-repository gateway notes and local Compose support are not the separately deployed gateway source.
 
 EMS consists of an API-only Spring MVC backend, a separately maintained React frontend and an independently deployable Spring Cloud Gateway. The backend remains authoritative for authentication, current account state, resource ownership and authorization.
 
