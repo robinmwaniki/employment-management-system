@@ -96,7 +96,6 @@ class PublicUuidValidationIntegrationTest {
                 "/api/access/roles/by-public-id/", "", "DELETE");
     }
 
-
     @Test
     void employeeAndDepartmentUuidDeletesRejectMalformedAndUnknownIds() throws Exception {
         assertMalformedAndUnknownMutation("/api/employees/public/", "", "DELETE");
